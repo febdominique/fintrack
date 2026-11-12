@@ -1,0 +1,36 @@
+<?php
+
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BudgetController;
+use App\Http\Controllers\Api\GoalController;
+use App\Http\Controllers\Api\ResetDataController;
+use App\Http\Controllers\Api\StateController;
+use App\Http\Controllers\Api\TransactionController;
+use App\Http\Controllers\Api\WalletController;
+use Illuminate\Support\Facades\Route;
+
+// Public Routes
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+Route::get('/check-availability', [AuthController::class, 'checkAvailability'])->middleware('throttle:30,1');
+Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1');
+Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:5,1');
+
+// Protected Routes (Sanctum)
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/me', [AuthController::class, 'me']);
+    Route::put('/profile', [AuthController::class, 'updateProfile']);
+    Route::put('/password', [AuthController::class, 'updatePassword']);
+
+    // State Synchronization (Atomic State Sync for FinTrack)
+    Route::get('/state', [StateController::class, 'index']);
+    Route::put('/state', [StateController::class, 'update']);
+    Route::post('/reset-data', ResetDataController::class);
+
+    // Individual CRUD Resources
+    Route::apiResource('wallets', WalletController::class)->except('show');
+    Route::apiResource('transactions', TransactionController::class);
+    Route::apiResource('budgets', BudgetController::class)->except('show');
+    Route::apiResource('goals', GoalController::class)->except('show');
+});

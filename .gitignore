@@ -1,0 +1,33 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Dependencies
+vendor/
+node_modules/
+
+# Frontend build outputs in backend/public
+backend/public/assets/
+backend/public/index.html
+
+# Storage and logs
+backend/storage/logs/*.log
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/bootstrap/cache/*.php
+
+# SQLite database files
+*.sqlite
+*.sqlite-journal
+
+# PHPUnit & testing caches
+.phpunit.result.cache
+backend/.phpunit.result.cache
+
+# IDE and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

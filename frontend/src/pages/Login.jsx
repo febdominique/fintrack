@@ -1790,16 +1790,6 @@ export default function Login({ onLogin }) {
                       </p>
                     </div>
                   </div>
-                  <div className={`flex items-center justify-between pt-2 border-t border-rose-200/60`}>
-                    <span className={`text-[10px] font-medium text-rose-600`}>{t.defaultCreds}</span>
-                    <button
-                      type="button"
-                      onClick={handleUseDemoAccount}
-                      className="rounded-lg bg-rose-600 px-3 py-1 text-[10px] font-bold text-white hover:bg-rose-700 shadow-sm transition-all cursor-pointer"
-                    >
-                      {t.useDemo}
-                    </button>
-                  </div>
                 </div>
               )}
 
@@ -1832,7 +1822,7 @@ export default function Login({ onLogin }) {
                         ? 'bg-rose-50/50 border border-rose-300 ring-2 ring-rose-200'
                         : 'bg-[#f4f5f7] border border-transparent text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-blue-600/30'
                     }`}
-                    placeholder="demo@fintrack.local"
+                    placeholder="nama@email.com"
                   />
                 </div>
 

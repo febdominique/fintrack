@@ -242,16 +242,6 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-3">
-            <span
-              className={`hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold ${
-                syncStatus === 'error' ? 'text-rose-400' : 'text-slate-400'
-              }`}
-              title="Status sinkronisasi data ke server"
-            >
-              {syncStatus === 'saving' && <><Loader2 size={13} className="animate-spin" /> Menyimpan...</>}
-              {syncStatus === 'saved' && <><Cloud size={13} /> Tersimpan</>}
-              {syncStatus === 'error' && <><CloudOff size={13} /> Gagal sinkron</>}
-            </span>
             <button
               onClick={() => { setEditingTransaction(null); setShowForm(true); }}
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#1d4ed8] px-3.5 py-1.5 text-xs font-bold text-white shadow-md shadow-blue-600/25 hover:bg-[#1e40af] hover:scale-105 active:scale-95 transition-all"

@@ -9,7 +9,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
-import CinemaHeroBanner from '../components/CinemaHeroBanner';
+import PageTitle from '../components/ui/PageTitle';
 
 /**
  * Halaman Bantuan (FAQ dan Panduan Alur Sistem).
@@ -22,37 +22,9 @@ export default function Help({ setActive }) {
   const [openFaq, setOpenFaq] = useState(null);
   const [activeGuideId, setActiveGuideId] = useState('cashflow');
 
-  const helpMetricCards = [
-    {
-      id: 'faq',
-      tab: 'faq',
-      label: appT.help.cards.faq.label,
-      detail: appT.help.cards.faq.detail,
-      value: appT.help.cards.faq.value,
-      icon: BookOpen,
-      insight: appT.help.cards.faq.insight,
-    },
-    {
-      id: 'guides',
-      tab: 'panduan',
-      label: appT.help.cards.guides.label,
-      detail: appT.help.cards.guides.detail,
-      value: appT.help.cards.guides.value,
-      icon: Compass,
-      insight: appT.help.cards.guides.insight,
-    },
-  ];
-
   return (
     <div className="space-y-6">
-      <CinemaHeroBanner
-        badge={appT.help.heroBadge}
-        title={appT.help.heroTitle}
-        cards={helpMetricCards}
-        onSelectCard={(_idx, card) => {
-          if (card.tab) setHelpTab(card.tab);
-        }}
-      />
+      <PageTitle title={appT.help.heroTitle} subtitle={appT.help.heroBadge} />
 
       <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
         {[

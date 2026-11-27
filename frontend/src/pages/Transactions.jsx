@@ -4,13 +4,12 @@ import {
   Search,
   ArrowDownLeft,
   ArrowUpRight,
-  Sparkles,
   ReceiptText,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
 import TransactionTable from '../components/TransactionTable';
-import CinemaHeroBanner, { CINEMA_PRIMARY_BTN } from '../components/CinemaHeroBanner';
+import PageTitle, { PRIMARY_BTN } from '../components/ui/PageTitle';
 import { money } from '../utils/helpers';
 import { useI18n } from '../i18n/I18nContext';
 
@@ -24,8 +23,6 @@ export default function Transactions({ data, totals, onOpenAddModal, onEdit, onD
   const [searchTerm, setSearchTerm] = useState('');
   const [typeFilter, setTypeFilter] = useState('all');
   const [page, setPage] = useState(1);
-
-  const transActiveCard = typeFilter === 'income' ? 1 : typeFilter === 'expense' ? 2 : 0;
 
   useEffect(() => {
     setPage(1);
@@ -64,52 +61,49 @@ export default function Transactions({ data, totals, onOpenAddModal, onEdit, onD
   const transMetricCards = [
     {
       id: 'all',
-      filter: 'all',
       label: appT.transactions.cards.all.label,
       detail: appT.transactions.cards.all.detail,
       value: tr(appT.transactions.cards.all.value, { count: (data.transactions || []).length }),
       icon: ReceiptText,
-      insight: appT.transactions.cards.all.insight,
+      active: typeFilter === 'all',
+      onClick: () => setTypeFilter('all'),
     },
     {
       id: 'income',
-      filter: 'income',
       label: appT.transactions.cards.income.label,
       detail: appT.transactions.cards.income.detail,
       value: money(totals.income),
       icon: ArrowDownLeft,
-      insight: tr(appT.transactions.cards.income.insight, { amount: money(totals.income) }),
+      active: typeFilter === 'income',
+      onClick: () => setTypeFilter('income'),
     },
     {
       id: 'expense',
-      filter: 'expense',
       label: appT.transactions.cards.expense.label,
       detail: appT.transactions.cards.expense.detail,
       value: money(totals.expense),
       icon: ArrowUpRight,
-      insight: tr(appT.transactions.cards.expense.insight, { amount: money(totals.expense) }),
+      active: typeFilter === 'expense',
+      onClick: () => setTypeFilter('expense'),
     },
   ];
 
   return (
     <div className="space-y-6">
-      <CinemaHeroBanner
-        badge={appT.transactions.heroBadge}
+      <PageTitle
+        title={appT.transactions.heroTitle}
+        subtitle={appT.transactions.heroBadge}
         actions={
           <button
             type="button"
             onClick={onOpenAddModal}
-            className={CINEMA_PRIMARY_BTN}
+            className={PRIMARY_BTN}
           >
             <Plus size={15} />
             <span>{appT.transactions.addTx}</span>
           </button>
         }
-        title={appT.transactions.heroTitle}
-        insight={transMetricCards[transActiveCard].insight}
-        cards={transMetricCards}
-        activeIndex={transActiveCard}
-        onSelectCard={(_idx, card) => setTypeFilter(card.filter)}
+        stats={transMetricCards}
       />
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.11] bg-[#081026]/78 p-3.5 backdrop-blur-2xl shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.1)]">

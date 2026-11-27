@@ -121,22 +121,18 @@
   "dashboard": {
     "heroTitle": "Start Your Journey",
     "addTx": "Add Transaction",
-    "goTo": "Go to {target} →",
     "cards": {
       "balance": {
         "label": "Total Cash Balance",
-        "detail": "Combined across all wallets & net cash",
-        "insight": "Your combined balance across all accounts and wallets is ready to use."
+        "detail": "Combined across all wallets & net cash"
       },
       "income": {
         "label": "Monthly Income",
-        "detail": "Active period: {month}",
-        "insight": "Total income recorded during the {month} period."
+        "detail": "Active period: {month}"
       },
       "expense": {
         "label": "Monthly Expenses",
-        "detail": "Net cash flow: {net}",
-        "insight": "Net cash flow (income - expenses): {net}."
+        "detail": "Net cash flow: {net}"
       }
     },
     "chartCashflowTitle": "Cash flow this year",
@@ -170,19 +166,15 @@
     "cards": {
       "totalBalance": {
         "label": "Total Balance Across Wallets",
-        "detail": "Active cash ready to use",
-        "insight": "Your combined balance across all accounts and wallets currently totals {amount}."
+        "detail": "Active cash ready to use"
       },
       "connected": {
         "label": "Connected Wallets",
         "detail": "Banks, E-Wallets & Cash",
-        "value": "{count} Accounts",
-        "insight": "Connected to {count} financial accounts synced automatically."
+        "value": "{count} Accounts"
       },
       "topWallet": {
-        "label": "Highest Balance Wallet",
-        "insight": "Your highest active wallet balance is currently {name} at {amount}.",
-        "emptyInsight": "Add your first wallet to start tracking balances."
+        "label": "Highest Balance Wallet"
       }
     },
     "editTitle": "Edit Wallet",
@@ -228,18 +220,15 @@
       "all": {
         "label": "Total Transactions",
         "detail": "Synced automatically",
-        "value": "{count} Items",
-        "insight": "Showing all recorded income and expense transactions."
+        "value": "{count} Items"
       },
       "income": {
         "label": "Total Income",
-        "detail": "Cumulative cash inflow",
-        "insight": "Total recorded inflow of {amount} across all wallet accounts."
+        "detail": "Cumulative cash inflow"
       },
       "expense": {
         "label": "Total Expenses",
-        "detail": "Cumulative cash outflow",
-        "insight": "Total recorded expenses of {amount} across spending categories."
+        "detail": "Cumulative cash outflow"
       }
     },
     "searchLabel": "Search transactions, categories, or wallets",
@@ -255,18 +244,15 @@
     "cards": {
       "limit": {
         "label": "Total Budget Limit",
-        "detail": "{count} Active categories",
-        "insight": "Your total monthly spending cap across all budget categories is {amount}."
+        "detail": "{count} Active categories"
       },
       "spent": {
         "label": "Budget Used",
-        "detail": "{percent}% used",
-        "insight": "Actual spending used so far totals {amount}."
+        "detail": "{percent}% used"
       },
       "safe": {
         "label": "Remaining Safe Quota",
-        "detail": "Available spending room",
-        "insight": "Remaining safe budget available this month is {amount}."
+        "detail": "Available spending room"
       }
     },
     "editTitle": "Edit Budget",
@@ -296,18 +282,15 @@
     "cards": {
       "current": {
         "label": "Saved So Far",
-        "detail": "Across all goals",
-        "insight": "Total savings accumulated across your goals has reached {amount}."
+        "detail": "Across all goals"
       },
       "target": {
         "label": "Overall Target",
-        "detail": "{count} Savings goals",
-        "insight": "Combined target amount for all your financial goals is {amount}."
+        "detail": "{count} Savings goals"
       },
       "percent": {
         "label": "Average Progress",
-        "detail": "Overall goal completion",
-        "insight": "On average, your savings progress is currently at {percent}% toward completion."
+        "detail": "Overall goal completion"
       }
     },
     "itemType": "Financial Goal",
@@ -343,18 +326,15 @@
         "label": "Net Cash Balance",
         "currentBalanceLabel": "Total Current Balance",
         "periodLabel": "Period Net Cashflow",
-        "detail": "Current available funds",
-        "insight": "Real net cash remaining after accounting for all recorded transactions."
+        "detail": "Current available funds"
       },
       "incomeWallets": {
         "label": "Total Income (+ Balances)",
-        "detail": "Initial balance {amount}",
-        "insight": "Total inflow plus initial wallet balances equals {amount}."
+        "detail": "Initial balance {amount}"
       },
       "expenseTotal": {
         "label": "Total Expenses",
-        "detail": "Cumulative cash outflow",
-        "insight": "Total recorded expenses have reached {amount}."
+        "detail": "Cumulative cash outflow"
       }
     },
     "breakdownTitle": "Expense Breakdown by Category",
@@ -400,25 +380,6 @@
   "settings": {
     "heroBadge": "Account, Security & Preferences",
     "heroTitle": "Account & Preference Settings",
-    "cards": {
-      "userProfile": {
-        "label": "User Profile",
-        "insight": "Financial portfolio for {name} is synced automatically."
-      },
-      "security": {
-        "label": "Account Security",
-        "pinActiveValue": "PIN Active",
-        "pinUnsetValue": "PIN Not Set",
-        "privacyOnDetail": "Privacy Mode On",
-        "privacyOffDetail": "Privacy Mode Off",
-        "insight": "Manage your 6-digit security PIN and Balance Privacy Mode in Security & Privacy."
-      },
-      "preferences": {
-        "label": "Active Preferences",
-        "detail": "Payday cycle: Day {day}",
-        "insight": "Primary currency {currency} with payday cycle on day {day} each month."
-      }
-    },
     "tabs": {
       "profil": "Profile & Account",
       "preferensi": "Financial Preferences",
@@ -593,20 +554,6 @@
   "help": {
     "heroBadge": "Guides & System FAQ Hub",
     "heroTitle": "Help Center",
-    "cards": {
-      "faq": {
-        "label": "Frequently Asked Questions",
-        "detail": "Quick feature usage guides",
-        "value": "System FAQ",
-        "insight": "Find answers to common questions about transactions, wallets, budgets, and backups."
-      },
-      "guides": {
-        "label": "System Workflow Guides",
-        "detail": "Core operational steps",
-        "value": "Workflows",
-        "insight": "Learn how to record cash flow, manage budgets, and secure your data backups."
-      }
-    },
     "tabs": {
       "faq": "FAQ",
       "panduan": "System Guides"

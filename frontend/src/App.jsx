@@ -394,26 +394,6 @@ export default function App() {
 
   return (
     <div className="relative flex min-h-screen bg-[#040714] text-slate-100 selection:bg-cyan-400 selection:text-slate-950 print:bg-white print:text-slate-900 print:min-h-0 print:h-auto">
-      {/* Ambient Dark-Cinema Backdrop matching LoginShowreelStage */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden print:hidden">
-        <div className="absolute -top-40 -left-32 h-[540px] w-[540px] rounded-full bg-blue-600/22 blur-[140px]" />
-        <div className="absolute -top-24 left-1/3 h-[460px] w-[460px] rounded-full bg-cyan-500/18 blur-[130px]" />
-        <div className="absolute -bottom-40 -right-24 h-[560px] w-[560px] rounded-full bg-indigo-600/24 blur-[140px]" />
-        <div className="absolute bottom-0 left-1/4 h-[420px] w-[420px] rounded-full bg-emerald-500/10 blur-[130px]" />
-        <div
-          className="absolute inset-x-[-20%] bottom-[-24%] h-[46%] opacity-20 sr-perspective-grid"
-          style={{ transform: 'perspective(760px) rotateX(67deg)' }}
-        />
-        <div className="absolute inset-0 sr-scanlines opacity-20" />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(circle at 50% 30%, transparent 32%, rgba(3,6,18,0.78) 100%)',
-          }}
-        />
-      </div>
-
       <Sidebar 
         active={active} 
         setActive={setActive} 

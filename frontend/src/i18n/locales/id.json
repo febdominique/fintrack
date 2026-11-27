@@ -3,26 +3,6 @@
   "flag": "🇮🇩",
   "name": "Bahasa Indonesia",
   "brand": "FinTrack Manajemen Keuangan",
-  "heroBadge": "Kelola Keuangan Anda",
-  "heroTitle": "Mulai Perjalanan Anda",
-  "stepProgressLabel": "Sorotan fitur",
-  "steps": [
-    {
-      "num": 1,
-      "title": "Masuk atau daftarkan akun Anda",
-      "desc": "Ikuti langkah mudah berikut untuk mulai mengatur arus kas dan anggaran Anda."
-    },
-    {
-      "num": 2,
-      "title": "Atur saldo dompet & anggaran",
-      "desc": "Kelola alokasi saldo rekening, dompet digital, dan pos pengeluaran bulanan."
-    },
-    {
-      "num": 3,
-      "title": "Pantau laporan transaksi harian",
-      "desc": "Dapatkan grafik waktu nyata dan ringkasan keuangan Anda secara otomatis."
-    }
-  ],
   "welcomeBack": "Selamat Datang",
   "loginSubtitle": "Masuk ke akun FinTrack Anda untuk melanjutkan.",
   "loginFailed": "Gagal Masuk",
@@ -149,44 +129,5 @@
   "errWalletReq": "Nama dompet / rekening pertama tidak boleh kosong.",
   "errTermsReq": "Anda wajib menyetujui Ketentuan Layanan & Kebijakan Privasi.",
   "errPinReq": "PIN Transaksi wajib 6 digit angka.",
-  "errRegisterFailed": "Pendaftaran gagal. Periksa kembali data Anda.",
-  "stepAriaLabel": "Langkah {num}: {title}",
-  "showreel": {
-    "subtitle": "TAMPILAN GERAK · 20 DETIK",
-    "realtimeBadge": "60 FPS · REALTIME",
-    "sceneLabel": "ADEGAN",
-    "scene1Tag": "INTRO KINETIK",
-    "scene2Tag": "ARUS KAS LANGSUNG",
-    "scene3Tag": "PORTOFOLIO 3D",
-    "scene4Tag": "TARGET FINANSIAL",
-    "kinetic1": "JELAS.",
-    "kinetic2": "CEPAT.",
-    "kinetic3": "TERKENDALI.",
-    "marquee1": "SINKRON MULTI-DOMPET",
-    "marquee2": "ANGGARAN PINTAR",
-    "marquee3": "ARUS KAS REALTIME",
-    "marquee4": "BUKU KAS TERENKRIPSI",
-    "watermark1": "FINTRACK KEUANGAN",
-    "watermark2": "JELAS · TERKENDALI",
-    "liquidityLabel": "ALIRAN LIKUIDITAS BERSIH",
-    "autoSyncBadge": "SINKRON OTOMATIS",
-    "allocationBadge": "ALOKASI 3D",
-    "cardEwalletTag": "E-WALLET",
-    "cardEwalletName": "Dompet Digital",
-    "cardSavingsTag": "TABUNGAN",
-    "cardSavingsName": "Dana Darurat",
-    "cardPrimaryTag": "UTAMA",
-    "cardActiveBadge": "AKTIF",
-    "cardPrimaryName": "Rekening Utama",
-    "ringNeeds": "Kebutuhan",
-    "ringSavings": "Tabungan",
-    "ringLifestyle": "Gaya Hidup",
-    "onTrackLabel": "{pct}% SESUAI TARGET",
-    "badgePin": "Proteksi PIN 6-Digit",
-    "badgeSync": "Sinkronisasi Instan",
-    "badgeGoals": "Target Pintar",
-    "switcherAria": "Pilih desain halaman masuk",
-    "designShowreel": "Showreel",
-    "designClassic": "Klasik"
-  }
+  "errRegisterFailed": "Pendaftaran gagal. Periksa kembali data Anda."
 }

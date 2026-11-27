@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -14,7 +13,53 @@ class FinTrackIntegrationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed(DatabaseSeeder::class);
+        $this->seedTestFixture();
+    }
+
+    private function seedTestFixture(): void
+    {
+        $today = now()->toDateString();
+
+        $user = User::create([
+            'name' => 'Yoga May Suhendra',
+            'username' => 'yogamays',
+            'email' => 'demo@fintrack.local',
+            'phone' => '+62 812 3456 7890',
+            'currency' => 'IDR',
+            'payday_cycle' => 25,
+            'pin' => '123456',
+            'two_factor' => true,
+            'privacy_mode' => false,
+            'email_verified_at' => now(),
+            'password' => 'fintrack123',
+        ]);
+
+        $w1 = $user->wallets()->create(['name' => 'BCA Utama', 'balance' => 14500000]);
+        $w2 = $user->wallets()->create(['name' => 'Mandiri Prioritas', 'balance' => 8200000]);
+        $w3 = $user->wallets()->create(['name' => 'GoPay / E-Wallet', 'balance' => 1650000]);
+        $user->wallets()->create(['name' => 'Uang Tunai (Cash)', 'balance' => 850000]);
+
+        $user->transactions()->createMany([
+            ['wallet_id' => $w1->id, 'title' => 'Gaji Bulanan Software Engineer', 'type' => 'income', 'category' => 'Gaji', 'amount' => 18500000, 'date' => $today],
+            ['wallet_id' => $w2->id, 'title' => 'Bonus Project Freelance UI/UX', 'type' => 'income', 'category' => 'Freelance', 'amount' => 4500000, 'date' => $today],
+            ['wallet_id' => $w1->id, 'title' => 'Belanja Bulanan & Kebutuhan Rumah', 'type' => 'expense', 'category' => 'Belanja', 'amount' => 1250000, 'date' => $today],
+            ['wallet_id' => $w3->id, 'title' => 'Makan Siang & Kopi Mingguan', 'type' => 'expense', 'category' => 'Makanan', 'amount' => 420000, 'date' => $today],
+            ['wallet_id' => $w2->id, 'title' => 'Tagihan Listrik & WiFi Internet', 'type' => 'expense', 'category' => 'Tagihan', 'amount' => 850000, 'date' => $today],
+            ['wallet_id' => $w3->id, 'title' => 'Bensin & Transportasi', 'type' => 'expense', 'category' => 'Transportasi', 'amount' => 350000, 'date' => $today],
+        ]);
+
+        $user->budgets()->createMany([
+            ['category' => 'Makanan', 'limit_amount' => 3000000],
+            ['category' => 'Belanja', 'limit_amount' => 2500000],
+            ['category' => 'Tagihan', 'limit_amount' => 1500000],
+            ['category' => 'Transportasi', 'limit_amount' => 1000000],
+        ]);
+
+        $user->goals()->createMany([
+            ['title' => 'MacBook Pro M3 Max', 'target' => 35000000, 'current' => 22000000],
+            ['title' => 'Dana Darurat 6 Bulan', 'target' => 50000000, 'current' => 31500000],
+            ['title' => 'Liburan Akhir Tahun Jepang', 'target' => 25000000, 'current' => 14000000],
+        ]);
     }
 
     public function test_can_login_with_demo_email(): void
@@ -76,6 +121,7 @@ class FinTrackIntegrationTest extends TestCase
         // 2. Put state (atomic sync)
         $newState = [
             'base_version' => $res->json('state_version'),
+            'pin' => '123456',
             'wallets' => [
                 ['name' => 'BCA Utama', 'balance' => 20000000],
                 ['name' => 'Jago Savings', 'balance' => 5000000],
@@ -146,6 +192,7 @@ class FinTrackIntegrationTest extends TestCase
 
         $payload = [
             'base_version' => $userA->state_version,
+            'pin' => '123456',
             'wallets' => [
                 ['name' => 'BCA Utama', 'balance' => 1000000],
             ],
@@ -163,7 +210,8 @@ class FinTrackIntegrationTest extends TestCase
         ];
 
         $res = $this->actingAs($userA)->putJson('/api/state', $payload);
-        $res->assertStatus(422);
+        $res->assertStatus(422)
+            ->assertJsonValidationErrors(['transactions']);
     }
 
     public function test_state_sync_rejects_empty_transactions_without_confirmation(): void
@@ -173,6 +221,7 @@ class FinTrackIntegrationTest extends TestCase
 
         $payload = [
             'base_version' => $user->state_version,
+            'pin' => '123456',
             'wallets' => [
                 ['name' => 'BCA Utama', 'balance' => 1000000],
             ],
@@ -181,7 +230,8 @@ class FinTrackIntegrationTest extends TestCase
         ];
 
         $res = $this->actingAs($user)->putJson('/api/state', $payload);
-        $res->assertStatus(422);
+        $res->assertStatus(422)
+            ->assertJsonValidationErrors(['transactions']);
     }
 
     public function test_state_sync_version_conflict_returns_409(): void
@@ -190,6 +240,7 @@ class FinTrackIntegrationTest extends TestCase
 
         $payload = [
             'base_version' => 999, // versi usang / tidak cocok
+            'pin' => '123456',
             'wallets' => [
                 ['name' => 'BCA Utama', 'balance' => 1000000],
             ],
@@ -346,12 +397,12 @@ class FinTrackIntegrationTest extends TestCase
 
     public function test_throttle_returns_429_when_limit_exceeded(): void
     {
-        for ($i = 0; $i < 30; $i++) {
+        for ($i = 0; $i < 10; $i++) {
             $this->getJson('/api/check-availability?username=test' . $i)->assertOk();
         }
 
-        // Request ke-31 harus menerima 429 Too Many Requests
-        $res = $this->getJson('/api/check-availability?username=test31');
+        // Request ke-11 harus menerima 429 Too Many Requests
+        $res = $this->getJson('/api/check-availability?username=test11');
         $res->assertStatus(429);
     }
 
@@ -558,6 +609,7 @@ class FinTrackIntegrationTest extends TestCase
 
         $payload = [
             'base_version' => $baseVersion,
+            'pin' => '123456',
             'wallets' => [
                 ['name' => 'BCA Utama', 'balance' => 15000000],
             ],
@@ -611,5 +663,1817 @@ class FinTrackIntegrationTest extends TestCase
             ->assertExitCode(\Illuminate\Console\Command::FAILURE);
 
         \Illuminate\Support\Facades\DB::prohibitDestructiveCommands(false);
+    }
+
+    public function test_pin_is_hashed_and_hidden_on_user_serialization(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->first();
+
+        $this->assertNotEquals('123456', $user->pin);
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('123456', $user->pin));
+        $this->assertArrayNotHasKey('pin', $user->toArray());
+    }
+
+    public function test_new_user_without_wallets_gets_zero_balance_utama_wallet(): void
+    {
+        $user = User::create([
+            'name' => 'Tanpa Dompet',
+            'username' => 'tanpadompet',
+            'email' => 'tanpa@example.com',
+            'password' => 'secret123',
+        ]);
+
+        $res = $this->actingAs($user)->getJson('/api/state');
+        $res->assertOk();
+        $wallets = $res->json('wallets');
+        $this->assertCount(1, $wallets);
+        $this->assertSame('Utama', $wallets[0]['name']);
+        $this->assertSame(0, $wallets[0]['balance']);
+    }
+
+    public function test_reset_data_requires_valid_password_and_resets_without_dummy_balances(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->first();
+
+        $missing = $this->actingAs($user)->postJson('/api/reset-data', []);
+        $missing->assertStatus(422)->assertJsonValidationErrors(['password']);
+
+        $wrong = $this->actingAs($user)->postJson('/api/reset-data', ['password' => 'salah']);
+        $wrong->assertStatus(422)->assertJsonValidationErrors(['password']);
+
+        // Akun memiliki PIN aktif ('123456') -> wajib kirim PIN valid
+        $missingPin = $this->actingAs($user)->postJson('/api/reset-data', ['password' => 'fintrack123']);
+        $missingPin->assertStatus(422)->assertJsonValidationErrors(['pin']);
+
+        $wrongPin = $this->actingAs($user)->postJson('/api/reset-data', [
+            'password' => 'fintrack123',
+            'pin' => '000000',
+        ]);
+        $wrongPin->assertStatus(422)->assertJsonValidationErrors(['pin']);
+
+        $ok = $this->actingAs($user)->postJson('/api/reset-data', [
+            'password' => 'fintrack123',
+            'pin' => '123456',
+        ]);
+        $ok->assertOk();
+        $this->assertCount(1, $ok->json('wallets'));
+        $this->assertSame('Utama', $ok->json('wallets.0.name'));
+        $this->assertSame(0, $ok->json('wallets.0.balance'));
+        $this->assertEmpty($ok->json('transactions'));
+
+        // Akun tanpa PIN tetap bisa reset hanya dengan password
+        $noPinUser = User::create([
+            'name' => 'No Pin User',
+            'username' => 'nopinuser',
+            'email' => 'nopin@example.com',
+            'password' => 'secret123',
+        ]);
+        $noPinUser->wallets()->create(['name' => 'Dompet Lama', 'balance' => 500000]);
+        $this->actingAs($noPinUser)->postJson('/api/reset-data', ['password' => 'secret123'])
+            ->assertOk()
+            ->assertJsonPath('wallets.0.name', 'Utama');
+    }
+
+    public function test_transaction_crud_keeps_wallet_initial_balance_unchanged_and_bumps_state_version(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->first();
+        $wallet = $user->wallets()->first();
+        $initialBalance = (int) $wallet->balance;
+        $initialVersion = (int) $user->state_version;
+
+        $res = $this->actingAs($user)->postJson('/api/transactions', [
+            'title' => 'Bonus Proyek',
+            'type' => 'income',
+            'category' => 'Gaji',
+            'amount' => 1000000,
+            'wallet_id' => $wallet->id,
+            'date' => '2026-11-13',
+        ]);
+
+        $res->assertCreated();
+        $this->assertSame($initialBalance, (int) $wallet->fresh()->balance);
+        $this->assertGreaterThan($initialVersion, (int) $user->fresh()->state_version);
+    }
+
+    public function test_state_sync_can_rename_wallet_by_id_without_duplication(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->first();
+        $wallet = $user->wallets()->first();
+
+        $res = $this->actingAs($user)->putJson('/api/state', [
+            'base_version' => (int) $user->state_version,
+            'pin' => '123456',
+            'wallets' => [
+                ['id' => $wallet->id, 'name' => 'BCA Renamed', 'balance' => 123456],
+            ],
+            'transactions' => [
+                [
+                    'title' => 'Transaksi Tetap Terhubung',
+                    'type' => 'expense',
+                    'category' => 'Belanja',
+                    'amount' => 50000,
+                    'wallet' => 'BCA Renamed',
+                    'date' => '2026-11-13',
+                ],
+            ],
+        ]);
+
+        $res->assertOk();
+        $this->assertDatabaseHas('wallets', [
+            'id' => $wallet->id,
+            'user_id' => $user->id,
+            'name' => 'BCA Renamed',
+            'balance' => 123456,
+        ]);
+    }
+
+    public function test_forgot_password_ignores_untrusted_host_header_and_uses_app_url(): void
+    {
+        $logFile = storage_path('logs/laravel.log');
+        if (file_exists($logFile)) {
+            unlink($logFile);
+        }
+
+        \Illuminate\Support\Facades\Config::set('app.url', 'https://fintrack.example.com/');
+        \Illuminate\Support\Facades\Config::set('mail.default', 'log');
+
+        $res = $this->withHeaders([
+            'Host' => 'evil.example',
+        ])->postJson('/api/forgot-password', [
+            'email' => 'demo@fintrack.local',
+        ]);
+
+        $res->assertOk();
+        $this->assertFileExists($logFile);
+
+        $logContent = file_get_contents($logFile);
+        $this->assertStringContainsString('https://fintrack.example.com/#reset_token=', $logContent);
+        $this->assertStringNotContainsString('evil.example', $logContent);
+    }
+
+    public function test_register_defaults_two_factor_to_false(): void
+    {
+        $res = $this->postJson('/api/register', [
+            'name' => 'Siti Aminah',
+            'username' => 'sitiaminah',
+            'email' => 'siti@example.com',
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+            'two_factor' => true,
+        ]);
+
+        $res->assertCreated();
+        $user = User::where('email', 'siti@example.com')->firstOrFail();
+        $this->assertFalse($user->two_factor);
+    }
+
+    public function test_register_requires_exact_six_digit_pin(): void
+    {
+        foreach (['12345', 'abcdef', '1234567'] as $idx => $invalidPin) {
+            $res = $this->postJson('/api/register', [
+                'name' => 'Test Pin',
+                'username' => "testpin{$idx}",
+                'email' => "testpin{$idx}@example.com",
+                'password' => 'rahasia123',
+                'password_confirmation' => 'rahasia123',
+                'pin' => $invalidPin,
+            ]);
+
+            $res->assertStatus(422)->assertJsonValidationErrors(['pin']);
+        }
+
+        $ok = $this->postJson('/api/register', [
+            'name' => 'Valid Pin',
+            'username' => 'validpinuser',
+            'email' => 'validpin@example.com',
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+            'pin' => '654321',
+        ]);
+
+        $ok->assertCreated();
+    }
+
+    public function test_state_sync_rejects_non_ymd_transaction_date(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->first();
+
+        foreach (['tomorrow', '13-11-2026', '2026/11/13'] as $badDate) {
+            $res = $this->actingAs($user)->putJson('/api/state', [
+                'base_version' => (int) $user->state_version,
+                'wallets' => [['name' => 'BCA Utama', 'balance' => 1000]],
+                'transactions' => [[
+                    'title' => 'Test',
+                    'type' => 'expense',
+                    'category' => 'Makan',
+                    'amount' => 10000,
+                    'date' => $badDate,
+                ]],
+            ]);
+
+            $res->assertStatus(422)->assertJsonValidationErrors(['transactions.0.date']);
+        }
+    }
+
+    public function test_monetary_amounts_above_max_are_rejected(): void
+    {
+        $tooBig = 1000000000000;
+
+        $this->postJson('/api/register', [
+            'name' => 'Overflow User',
+            'username' => 'overflowuser',
+            'email' => 'overflow@example.com',
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+            'initial_balance' => $tooBig,
+        ])->assertStatus(422)->assertJsonValidationErrors(['initial_balance']);
+
+        $user = User::where('email', 'demo@fintrack.local')->first();
+
+        $this->actingAs($user)->putJson('/api/state', [
+            'base_version' => (int) $user->state_version,
+            'wallets' => [['name' => 'BCA Utama', 'balance' => $tooBig]],
+            'transactions' => [[
+                'title' => 'Big Tx',
+                'type' => 'expense',
+                'category' => 'Lainnya',
+                'amount' => $tooBig,
+                'date' => '2026-11-13',
+            ]],
+            'budgets' => [['category' => 'Lainnya', 'limit' => $tooBig]],
+            'goals' => [['title' => 'Big Goal', 'target' => $tooBig, 'current' => $tooBig]],
+        ])->assertStatus(422)->assertJsonValidationErrors([
+            'wallets.0.balance',
+            'transactions.0.amount',
+            'budgets.0.limit',
+            'goals.0.target',
+            'goals.0.current',
+        ]);
+
+        $this->actingAs($user)->postJson('/api/wallets', [
+            'name' => 'Big Wallet',
+            'balance' => $tooBig,
+        ])->assertStatus(422)->assertJsonValidationErrors(['balance']);
+
+        $this->actingAs($user)->postJson('/api/budgets', [
+            'category' => 'BigBudget',
+            'limit' => $tooBig,
+        ])->assertStatus(422)->assertJsonValidationErrors(['limit']);
+
+        $this->actingAs($user)->postJson('/api/goals', [
+            'title' => 'BigGoal',
+            'target' => $tooBig,
+            'current' => $tooBig,
+        ])->assertStatus(422)->assertJsonValidationErrors(['target', 'current']);
+    }
+
+    public function test_update_profile_requires_current_password_when_email_changes(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->first();
+
+        // Update nama/telepon tanpa mengubah email -> tidak perlu current_password
+        $this->actingAs($user)->putJson('/api/profile', [
+            'name' => 'Yoga Updated',
+            'email' => 'demo@fintrack.local',
+            'phone' => '+62 811 0000 1111',
+        ])->assertOk()->assertJsonPath('name', 'Yoga Updated');
+
+        // Ubah email tanpa current_password -> 422
+        $this->actingAs($user)->putJson('/api/profile', [
+            'name' => 'Yoga Updated',
+            'email' => 'new@example.com',
+        ])->assertStatus(422)->assertJsonValidationErrors(['current_password']);
+
+        // Ubah email dengan current_password salah -> 422
+        $this->actingAs($user)->putJson('/api/profile', [
+            'name' => 'Yoga Updated',
+            'email' => 'new@example.com',
+            'current_password' => 'salah123',
+        ])->assertStatus(422)->assertJsonValidationErrors(['current_password']);
+
+        // Ubah email dengan current_password benar -> 200 & tersimpan lowercase
+        $this->actingAs($user)->putJson('/api/profile', [
+            'name' => 'Yoga Updated',
+            'email' => 'NEW@EXAMPLE.COM',
+            'current_password' => 'fintrack123',
+        ])->assertOk()->assertJsonPath('email', 'new@example.com');
+    }
+
+    public function test_authenticated_endpoints_and_state_sync_are_rate_limited(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->first();
+
+        // /reset-data dibatasi 5 per menit
+        for ($i = 0; $i < 5; $i++) {
+            $this->actingAs($user)->postJson('/api/reset-data', ['password' => 'salah']);
+        }
+        $this->actingAs($user)->postJson('/api/reset-data', ['password' => 'salah'])
+            ->assertStatus(429);
+
+        // PUT /state dibatasi 20 per menit
+        for ($i = 0; $i < 20; $i++) {
+            $this->actingAs($user)->putJson('/api/state', ['base_version' => 999, 'wallets' => []]);
+        }
+        $this->actingAs($user)->putJson('/api/state', ['base_version' => 999, 'wallets' => []])
+            ->assertStatus(429);
+
+        // Group auth:sanctum dibatasi 60 per menit (sudah terpakai 26 dari request di atas)
+        for ($i = 0; $i < 34; $i++) {
+            $this->actingAs($user)->getJson('/api/me');
+        }
+        $this->actingAs($user)->getJson('/api/me')->assertStatus(429);
+    }
+
+    public function test_login_with_stateful_origin_header_does_not_trigger_csrf_419(): void
+    {
+        $res = $this->withHeaders([
+            'Origin' => 'http://localhost:8000',
+            'Referer' => 'http://localhost:8000/',
+        ])->postJson('/api/login', [
+            'login' => 'demo@fintrack.local',
+            'password' => 'fintrack123',
+        ]);
+
+        $res->assertOk()->assertJsonStructure(['token']);
+    }
+
+    public function test_security_headers_are_present_on_responses(): void
+    {
+        $res = $this->getJson('/up');
+
+        $res->assertOk()
+            ->assertHeader('X-Frame-Options', 'DENY')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+        $csp = (string) $res->headers->get('Content-Security-Policy');
+        $this->assertStringContainsString("default-src 'self'", $csp);
+        $this->assertStringNotContainsString('fonts.googleapis.com', $csp);
+        $this->assertStringNotContainsString('fonts.gstatic.com', $csp);
+    }
+
+    public function test_sanctum_prune_expired_command_is_scheduled(): void
+    {
+        $schedule = app(\Illuminate\Console\Scheduling\Schedule::class);
+        $events = collect($schedule->events())->map(fn ($event) => $event->command);
+
+        $this->assertTrue(
+            $events->contains(fn ($cmd) => is_string($cmd) && str_contains($cmd, 'sanctum:prune-expired'))
+        );
+    }
+
+    public function test_trust_proxies_middleware_is_registered(): void
+    {
+        $router = app(\Illuminate\Contracts\Http\Kernel::class);
+        $this->assertTrue($router->hasMiddleware(\Illuminate\Http\Middleware\TrustProxies::class));
+    }
+
+    public function test_login_rate_limiter_locks_per_account_and_ip_without_blocking_other_users(): void
+    {
+        $other = User::create([
+            'name' => 'Other User',
+            'username' => 'otheruser',
+            'email' => 'other@example.com',
+            'password' => 'rahasia123',
+        ]);
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/login', [
+                'login' => 'demo@fintrack.local',
+                'password' => 'wrong-pass',
+            ])->assertStatus(422);
+        }
+
+        $this->postJson('/api/login', [
+            'login' => 'demo@fintrack.local',
+            'password' => 'fintrack123',
+        ])->assertStatus(429);
+
+        $this->postJson('/api/login', [
+            'login' => $other->email,
+            'password' => 'rahasia123',
+        ])->assertOk();
+    }
+
+    public function test_register_sends_email_verification_and_signed_verify_route_works(): void
+    {
+        \Illuminate\Support\Facades\Notification::fake();
+
+        $res = $this->postJson('/api/register', [
+            'name' => 'Verif User',
+            'username' => 'verifuser',
+            'email' => 'verif@example.com',
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+        ]);
+
+        $res->assertCreated();
+        $this->assertNull($res->json('user.email_verified_at'));
+
+        $user = User::where('email', 'verif@example.com')->firstOrFail();
+        \Illuminate\Support\Facades\Notification::assertSentTo(
+            $user,
+            \Illuminate\Auth\Notifications\VerifyEmail::class
+        );
+
+        // Tampered hash must be rejected even with valid signature structure
+        $invalidUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(30),
+            ['id' => $user->id, 'hash' => sha1('wrong@example.com')]
+        );
+        $this->getJson($invalidUrl)->assertStatus(403);
+
+        $validUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(30),
+            ['id' => $user->id, 'hash' => sha1($user->getEmailForVerification())]
+        );
+        $this->getJson($validUrl)->assertOk();
+        $this->assertTrue($user->fresh()->hasVerifiedEmail());
+
+        // Second user testing resend verification
+        $unverified = User::create([
+            'name' => 'Resend User',
+            'username' => 'resenduser',
+            'email' => 'resend@example.com',
+            'password' => 'rahasia123',
+        ]);
+        \Illuminate\Support\Facades\Notification::fake();
+        $this->actingAs($unverified, 'sanctum')
+            ->postJson('/api/email/verification-notification')
+            ->assertOk();
+        \Illuminate\Support\Facades\Notification::assertSentTo(
+            $unverified,
+            \Illuminate\Auth\Notifications\VerifyEmail::class
+        );
+    }
+
+    public function test_delete_account_requires_valid_password_and_removes_all_user_data(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $userId = $user->id;
+        $token = $user->createToken('test-delete')->plainTextToken;
+
+        $this->withToken($token)->deleteJson('/api/account', [
+            'password' => 'salah-password',
+        ])->assertStatus(422)->assertJsonValidationErrors(['password']);
+
+        // Akun memiliki PIN aktif ('123456') -> wajib kirim PIN valid
+        $this->withToken($token)->deleteJson('/api/account', [
+            'password' => 'fintrack123',
+        ])->assertStatus(422)->assertJsonValidationErrors(['pin']);
+
+        $this->withToken($token)->deleteJson('/api/account', [
+            'password' => 'fintrack123',
+            'pin' => '999999',
+        ])->assertStatus(422)->assertJsonValidationErrors(['pin']);
+
+        $this->withToken($token)->deleteJson('/api/account', [
+            'password' => 'fintrack123',
+            'pin' => '123456',
+        ])->assertOk();
+
+        $this->assertDatabaseMissing('users', ['id' => $userId]);
+        $this->assertDatabaseMissing('wallets', ['user_id' => $userId]);
+        $this->assertDatabaseMissing('transactions', ['user_id' => $userId]);
+        $this->assertDatabaseMissing('budgets', ['user_id' => $userId]);
+        $this->assertDatabaseMissing('goals', ['user_id' => $userId]);
+        $this->assertDatabaseMissing('personal_access_tokens', ['tokenable_id' => $userId]);
+    }
+
+    public function test_preferences_endpoint_persists_user_preferences_and_validates_ratio_sum(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/preferences', [
+                'preferences' => [
+                    'ratio_needs' => 60,
+                    'ratio_wants' => 30,
+                    'ratio_savings' => 20,
+                ],
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['preferences.ratio_needs']);
+
+        $res = $this->actingAs($user, 'sanctum')
+            ->putJson('/api/preferences', [
+                'currency' => 'USD',
+                'payday_cycle' => 1,
+                'privacy_mode' => true,
+                'preferences' => [
+                    'number_format' => 'comma',
+                    'ratio_needs' => 55,
+                    'ratio_wants' => 25,
+                    'ratio_savings' => 20,
+                    'notify_budget_80' => false,
+                    'notify_low_balance' => true,
+                ],
+            ]);
+
+        $res->assertOk()
+            ->assertJsonPath('currency', 'USD')
+            ->assertJsonPath('payday_cycle', 1)
+            ->assertJsonPath('privacy_mode', true)
+            ->assertJsonPath('preferences.number_format', 'comma')
+            ->assertJsonPath('preferences.ratio_needs', 55)
+            ->assertJsonPath('preferences.notify_budget_80', false)
+            ->assertJsonPath('preferences.notify_low_balance', true);
+
+        $this->actingAs($user, 'sanctum')
+            ->getJson('/api/me')
+            ->assertOk()
+            ->assertJsonPath('preferences.ratio_savings', 20)
+            ->assertJsonPath('privacy_mode', true);
+    }
+
+    public function test_goal_rejects_current_exceeding_target_in_crud_and_state_sync(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/goals', [
+                'title' => 'Over Target Goal',
+                'target' => 1000000,
+                'current' => 1500000,
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['current']);
+
+        $state = $this->actingAs($user, 'sanctum')->getJson('/api/state')->json();
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/state', [
+                'base_version' => $state['state_version'],
+                'wallets' => $state['wallets'],
+                'transactions' => $state['transactions'],
+                'budgets' => $state['budgets'],
+                'goals' => [
+                    ['title' => 'Over Target Sync', 'target' => 500000, 'current' => 700000],
+                ],
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['goals.0.current']);
+    }
+
+    public function test_transactions_endpoint_paginates_and_escapes_like_wildcards(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $wallet = $user->wallets()->firstOrFail();
+
+        $user->transactions()->create([
+            'wallet_id' => $wallet->id,
+            'title' => '100% Bonus',
+            'type' => 'income',
+            'category' => 'Bonus',
+            'amount' => 100000,
+            'date' => '2026-05-01',
+        ]);
+        $user->transactions()->create([
+            'wallet_id' => $wallet->id,
+            'title' => 'Normal Lunch',
+            'type' => 'expense',
+            'category' => 'Makan',
+            'amount' => 25000,
+            'date' => '2026-05-02',
+        ]);
+        $user->transactions()->create([
+            'wallet_id' => $wallet->id,
+            'title' => 'Underscore_Item',
+            'type' => 'expense',
+            'category' => 'Belanja',
+            'amount' => 30000,
+            'date' => '2026-05-03',
+        ]);
+
+        $paged = $this->actingAs($user, 'sanctum')
+            ->getJson('/api/transactions?per_page=2')
+            ->assertOk()
+            ->assertJsonStructure([
+                'data',
+                'links',
+                'meta' => ['current_page', 'last_page', 'per_page', 'total'],
+            ]);
+        $this->assertCount(2, $paged->json('data'));
+
+        $percentSearch = $this->actingAs($user, 'sanctum')
+            ->getJson('/api/transactions?q=' . urlencode('%'))
+            ->assertOk();
+        $titlesPercent = array_column($percentSearch->json('data'), 'title');
+        $this->assertEquals(['100% Bonus'], $titlesPercent);
+
+        $underscoreSearch = $this->actingAs($user, 'sanctum')
+            ->getJson('/api/transactions?q=_')
+            ->assertOk();
+        $titlesUnderscore = array_column($underscoreSearch->json('data'), 'title');
+        $this->assertEquals(['Underscore_Item'], $titlesUnderscore);
+    }
+
+    public function test_state_sync_allows_empty_transactions_with_allow_empty_true(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $this->assertGreaterThan(0, $user->transactions()->count());
+
+        $state = $this->actingAs($user, 'sanctum')->getJson('/api/state')->json();
+
+        $res = $this->actingAs($user, 'sanctum')
+            ->putJson('/api/state', [
+                'base_version' => $state['state_version'],
+                'allow_empty' => true,
+                'pin' => '123456',
+                'wallets' => $state['wallets'],
+                'transactions' => [],
+                'budgets' => $state['budgets'],
+                'goals' => $state['goals'],
+            ]);
+
+        $res->assertOk();
+        $this->assertCount(0, $res->json('transactions'));
+        $this->assertSame(0, $user->transactions()->count());
+    }
+
+    public function test_state_sync_rejects_duplicate_wallet_names_and_handles_wallet_rename(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $state = $this->actingAs($user, 'sanctum')->getJson('/api/state')->json();
+        $wallets = $state['wallets'];
+
+        // 1. Duplikasi nama dompet (case-insensitive) ditolak 422 bukan 500
+        $dupWallets = $wallets;
+        $dupWallets[1]['name'] = strtolower($dupWallets[0]['name']);
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/state', [
+                'base_version' => $state['state_version'],
+                'pin' => '123456',
+                'wallets' => $dupWallets,
+                'transactions' => $state['transactions'],
+                'budgets' => $state['budgets'],
+                'goals' => $state['goals'],
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['wallets.1.name']);
+
+        // 2. Rename dompet yang sudah ada ke nama baru berhasil tanpa error
+        $freshState = $this->actingAs($user, 'sanctum')->getJson('/api/state')->json();
+        $renamedWallets = $freshState['wallets'];
+        $oldName = $renamedWallets[0]['name'];
+        $renamedWallets[0]['name'] = 'BCA Baru Renamed';
+        $updatedTx = array_map(
+            fn ($t) => $t['wallet'] === $oldName ? array_merge($t, ['wallet' => 'BCA Baru Renamed']) : $t,
+            $freshState['transactions']
+        );
+
+        $renameRes = $this->actingAs($user, 'sanctum')
+            ->putJson('/api/state', [
+                'base_version' => $freshState['state_version'],
+                'pin' => '123456',
+                'wallets' => $renamedWallets,
+                'transactions' => $updatedTx,
+                'budgets' => $freshState['budgets'],
+                'goals' => $freshState['goals'],
+            ]);
+
+        $renameRes->assertOk();
+        $this->assertDatabaseHas('wallets', [
+            'id' => $renamedWallets[0]['id'],
+            'user_id' => $user->id,
+            'name' => 'BCA Baru Renamed',
+        ]);
+    }
+
+    public function test_browser_verify_email_redirects_to_frontend_instead_of_json(): void
+    {
+        $unverified = User::create([
+            'name' => 'Redirect Verif User',
+            'username' => 'redirectverif',
+            'email' => 'redirectverif@example.com',
+            'password' => 'rahasia123',
+        ]);
+
+        $validUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(30),
+            ['id' => $unverified->id, 'hash' => sha1($unverified->getEmailForVerification())]
+        );
+
+        $res = $this->get($validUrl);
+        $res->assertRedirect(rtrim((string) config('app.url'), '/') . '/?email_verified=1');
+        $this->assertTrue($unverified->fresh()->hasVerifiedEmail());
+    }
+
+    public function test_state_sync_matches_wallet_names_case_insensitively(): void
+    {
+        $user = User::create([
+            'name' => 'Case Wallet User',
+            'username' => 'casewalletuser',
+            'email' => 'casewallet@example.com',
+            'password' => 'rahasia123',
+        ]);
+        $bcaWallet = $user->wallets()->create(['name' => 'BCA Utama', 'balance' => 100000]);
+        $mandiriWallet = $user->wallets()->create(['name' => 'Mandiri Prioritas', 'balance' => 200000]);
+
+        $res = $this->actingAs($user, 'sanctum')
+            ->putJson('/api/state', [
+                'base_version' => (int) ($user->state_version ?? 1),
+                'wallets' => [
+                    ['name' => 'bca utama', 'balance' => 999000],
+                    ['id' => $mandiriWallet->id, 'name' => 'Mandiri Prioritas', 'balance' => 500000],
+                ],
+                'transactions' => [
+                    [
+                        'title' => 'Kopi Pagi',
+                        'type' => 'expense',
+                        'category' => 'Makanan',
+                        'amount' => 25000,
+                        'wallet' => 'mandiri prioritas',
+                        'date' => '2026-11-22',
+                    ],
+                ],
+            ]);
+
+        $res->assertOk();
+
+        $this->assertSame(2, $user->wallets()->count());
+        $this->assertDatabaseHas('wallets', [
+            'id' => $bcaWallet->id,
+            'user_id' => $user->id,
+            'name' => 'bca utama',
+            'balance' => 999000,
+        ]);
+
+        $tx = $user->transactions()->where('title', 'Kopi Pagi')->firstOrFail();
+        $this->assertSame($mandiriWallet->id, $tx->wallet_id);
+    }
+
+    public function test_disabling_privacy_mode_requires_valid_pin_when_user_has_pin(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+
+        // Aktifkan privacy_mode terlebih dahulu
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/preferences', ['privacy_mode' => true])
+            ->assertOk()
+            ->assertJsonPath('privacy_mode', true);
+
+        // Nonaktifkan tanpa PIN -> harus ditolak 422 pada field pin
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/preferences', ['privacy_mode' => false])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['pin']);
+        $this->assertTrue((bool) $user->fresh()->privacy_mode);
+
+        // Nonaktifkan dengan PIN salah -> harus ditolak 422 pada field pin
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/preferences', ['privacy_mode' => false, 'pin' => '000000'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['pin']);
+        $this->assertTrue((bool) $user->fresh()->privacy_mode);
+
+        // Nonaktifkan dengan PIN valid ('123456') -> berhasil 200
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/preferences', ['privacy_mode' => false, 'pin' => '123456'])
+            ->assertOk()
+            ->assertJsonPath('privacy_mode', false);
+        $this->assertFalse((bool) $user->fresh()->privacy_mode);
+    }
+
+    public function test_public_auth_routes_use_isolated_rate_limit_buckets(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/forgot-password', [
+                'email' => 'demo@fintrack.local',
+            ])->assertOk();
+        }
+
+        // Request ke-6 pada bucket forgot-password kena 429
+        $this->postJson('/api/forgot-password', [
+            'email' => 'demo@fintrack.local',
+        ])->assertStatus(429);
+
+        // Bucket reset-password dan register tetap independen (tidak kena 429)
+        $this->postJson('/api/reset-password', [
+            'token' => 'invalid-token',
+            'email' => 'demo@fintrack.local',
+            'password' => 'newpassword123',
+            'password_confirmation' => 'newpassword123',
+        ])->assertStatus(422);
+
+        $this->postJson('/api/register', [
+            'name' => 'Bucket User',
+            'username' => 'bucketuser1',
+            'email' => 'bucketuser1@example.com',
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+        ])->assertCreated();
+    }
+
+    public function test_can_disable_pin_with_valid_current_password(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $this->assertNotEmpty($user->pin);
+
+        // Password salah -> ditolak 422
+        $this->actingAs($user, 'sanctum')
+            ->deleteJson('/api/pin', ['current_password' => 'salah123'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['current_password']);
+        $this->assertNotEmpty($user->fresh()->pin);
+
+        // Password benar -> PIN dihapus & has_pin false
+        $this->actingAs($user, 'sanctum')
+            ->deleteJson('/api/pin', ['current_password' => 'fintrack123'])
+            ->assertOk()
+            ->assertJsonPath('has_pin', false);
+        $this->assertNull($user->fresh()->pin);
+    }
+
+    public function test_state_sync_removes_deleted_wallets_whose_transactions_were_removed_in_same_sync(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $bca = $user->wallets()->where('name', 'BCA Utama')->firstOrFail();
+        $mandiri = $user->wallets()->where('name', 'Mandiri Prioritas')->firstOrFail();
+
+        $res = $this->actingAs($user, 'sanctum')
+            ->putJson('/api/state', [
+                'base_version' => (int) $user->state_version,
+                'pin' => '123456',
+                'wallets' => [
+                    ['id' => $bca->id, 'name' => 'BCA Utama', 'balance' => 14500000],
+                    ['id' => $mandiri->id, 'name' => 'Mandiri Prioritas', 'balance' => 8200000],
+                ],
+                'transactions' => [
+                    [
+                        'title' => 'Saldo Tersisa',
+                        'type' => 'income',
+                        'category' => 'Gaji',
+                        'amount' => 1000000,
+                        'wallet' => 'BCA Utama',
+                        'date' => '2026-11-22',
+                    ],
+                ],
+            ]);
+
+        $res->assertOk();
+        $this->assertCount(2, $res->json('wallets'));
+        $this->assertSame(2, $user->wallets()->count());
+        $this->assertDatabaseMissing('wallets', [
+            'user_id' => $user->id,
+            'name' => 'GoPay / E-Wallet',
+        ]);
+        $this->assertDatabaseMissing('wallets', [
+            'user_id' => $user->id,
+            'name' => 'Uang Tunai (Cash)',
+        ]);
+    }
+
+    public function test_granular_crud_endpoints_expose_x_state_version_and_resolve_wallet_name(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $initialVersion = (int) $user->state_version;
+
+        // 1. Create transaction via wallet name (case-insensitive)
+        $txRes = $this->actingAs($user, 'sanctum')->postJson('/api/transactions', [
+            'title' => 'Granular Kopi',
+            'type' => 'expense',
+            'category' => 'Makanan',
+            'amount' => 35000,
+            'wallet' => 'mandiri prioritas',
+            'date' => '2026-11-22',
+        ]);
+        $txRes->assertCreated();
+        $txVersion = (int) $txRes->headers->get('X-State-Version');
+        $this->assertSame($initialVersion + 1, $txVersion);
+        $this->assertSame('Mandiri Prioritas', $txRes->json('data.wallet'));
+
+        $txId = $txRes->json('data.id');
+
+        // 2. Update transaction bumps X-State-Version
+        $txUpdate = $this->actingAs($user, 'sanctum')->putJson("/api/transactions/{$txId}", [
+            'title' => 'Granular Kopi Update',
+            'type' => 'expense',
+            'category' => 'Makanan',
+            'amount' => 45000,
+            'wallet' => 'bca utama',
+            'date' => '2026-11-22',
+        ]);
+        $txUpdate->assertOk();
+        $this->assertSame($txVersion + 1, (int) $txUpdate->headers->get('X-State-Version'));
+
+        // 3. Create wallet, budget, and goal bump X-State-Version
+        $wRes = $this->actingAs($user, 'sanctum')->postJson('/api/wallets', [
+            'name' => 'Tabungan Baru',
+            'balance' => 100000,
+        ]);
+        $wRes->assertCreated();
+        $wVersion = (int) $wRes->headers->get('X-State-Version');
+        $this->assertSame($txVersion + 2, $wVersion);
+
+        $bRes = $this->actingAs($user, 'sanctum')->postJson('/api/budgets', [
+            'category' => 'Hiburan',
+            'limit' => 500000,
+        ]);
+        $bRes->assertCreated();
+        $bVersion = (int) $bRes->headers->get('X-State-Version');
+        $this->assertSame($wVersion + 1, $bVersion);
+
+        $gRes = $this->actingAs($user, 'sanctum')->postJson('/api/goals', [
+            'title' => 'Kamera Mirrorless',
+            'target' => 12000000,
+            'current' => 2000000,
+        ]);
+        $gRes->assertCreated();
+        $this->assertSame($bVersion + 1, (int) $gRes->headers->get('X-State-Version'));
+
+        // 4. Delete transaction bumps X-State-Version
+        $delRes = $this->actingAs($user, 'sanctum')->deleteJson("/api/transactions/{$txId}");
+        $delRes->assertNoContent();
+        $this->assertSame($bVersion + 2, (int) $delRes->headers->get('X-State-Version'));
+    }
+
+    public function test_logout_revokes_current_token_only(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $tokenA = $user->createToken('device-a')->plainTextToken;
+        $tokenB = $user->createToken('device-b')->plainTextToken;
+
+        $this->withToken($tokenA)
+            ->postJson('/api/logout')
+            ->assertOk()
+            ->assertJsonPath('message', 'Berhasil keluar.');
+
+        $this->assertEquals(1, $user->tokens()->count());
+        $this->assertFalse($user->tokens()->where('name', 'device-a')->exists());
+        $this->assertTrue($user->tokens()->where('name', 'device-b')->exists());
+
+        app('auth')->forgetGuards();
+        $this->withToken($tokenA)->getJson('/api/me')->assertStatus(401);
+
+        app('auth')->forgetGuards();
+        $this->withToken($tokenB)->getJson('/api/me')->assertOk();
+    }
+
+    public function test_can_update_and_verify_pin_with_validation(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/pin', [
+                'current_password' => 'salah123',
+                'pin' => '654321',
+                'pin_confirmation' => '654321',
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['current_password']);
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/pin', [
+                'current_password' => 'fintrack123',
+                'pin' => '12345',
+                'pin_confirmation' => '12345',
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['pin']);
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/pin', [
+                'current_password' => 'fintrack123',
+                'pin' => '654321',
+                'pin_confirmation' => '654321',
+            ])
+            ->assertOk()
+            ->assertJsonPath('has_pin', true);
+
+        $freshPin = $user->fresh()->pin;
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('654321', $freshPin));
+        $this->assertFalse(\Illuminate\Support\Facades\Hash::check('123456', $freshPin));
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/verify-pin', ['pin' => '000000'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['pin']);
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/verify-pin', ['pin' => '654321'])
+            ->assertOk()
+            ->assertJsonPath('verified', true);
+    }
+
+    public function test_verify_pin_is_rate_limited_after_5_attempts_across_pin_endpoints(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $user->update(['privacy_mode' => true]);
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->actingAs($user, 'sanctum')
+                ->postJson('/api/verify-pin', ['pin' => '000000'])
+                ->assertStatus(422);
+        }
+
+        // Percobaan ke-6 pada /api/verify-pin terkunci 429
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/verify-pin', ['pin' => '123456'])
+            ->assertStatus(429);
+
+        // Kunci PIN terpusat juga berlaku pada /api/preferences (nonaktifkan mode privasi)
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/preferences', ['privacy_mode' => false, 'pin' => '123456'])
+            ->assertStatus(429);
+    }
+
+    public function test_wallet_crud_index_and_delete_rules_including_idor(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+
+        $this->actingAs($user, 'sanctum')
+            ->getJson('/api/wallets')
+            ->assertOk()
+            ->assertJsonCount(4)
+            ->assertJsonStructure([['id', 'name', 'balance']]);
+
+        $walletWithTx = $user->wallets()->where('name', 'BCA Utama')->firstOrFail();
+        $this->actingAs($user, 'sanctum')
+            ->deleteJson("/api/wallets/{$walletWithTx->id}")
+            ->assertStatus(422);
+        $this->assertDatabaseHas('wallets', ['id' => $walletWithTx->id]);
+
+        $emptyWallet = $user->wallets()->where('name', 'Uang Tunai (Cash)')->firstOrFail();
+        $version = (int) $user->state_version;
+        $delRes = $this->actingAs($user, 'sanctum')
+            ->deleteJson("/api/wallets/{$emptyWallet->id}");
+        $delRes->assertNoContent();
+        $this->assertSame($version + 1, (int) $delRes->headers->get('X-State-Version'));
+        $this->assertDatabaseMissing('wallets', ['id' => $emptyWallet->id]);
+
+        $userB = User::create([
+            'name' => 'Korban Wallet Delete',
+            'username' => 'walletkorban',
+            'email' => 'walletkorban@example.com',
+            'password' => 'secret123',
+        ]);
+        $walletB = $userB->wallets()->create(['name' => 'Dompet B', 'balance' => 500000]);
+
+        $this->actingAs($user, 'sanctum')
+            ->deleteJson("/api/wallets/{$walletB->id}")
+            ->assertStatus(403);
+        $this->assertDatabaseHas('wallets', ['id' => $walletB->id]);
+    }
+
+    public function test_transaction_show_and_delete_enforce_ownership(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $txA = $user->transactions()->firstOrFail();
+
+        $this->actingAs($user, 'sanctum')
+            ->getJson("/api/transactions/{$txA->id}")
+            ->assertOk()
+            ->assertJsonPath('data.id', $txA->id)
+            ->assertJsonStructure(['data' => ['id', 'title', 'type', 'category', 'amount', 'wallet_id', 'wallet', 'date']]);
+
+        $userB = User::create([
+            'name' => 'Korban Tx Show Delete',
+            'username' => 'txkorban',
+            'email' => 'txkorban@example.com',
+            'password' => 'secret123',
+        ]);
+        $walletB = $userB->wallets()->create(['name' => 'Dompet Tx B', 'balance' => 500000]);
+        $txB = $userB->transactions()->create([
+            'wallet_id' => $walletB->id,
+            'title' => 'Transaksi Rahasia B',
+            'type' => 'expense',
+            'category' => 'Belanja',
+            'amount' => 50000,
+            'date' => '2026-11-22',
+        ]);
+
+        $this->actingAs($user, 'sanctum')
+            ->getJson("/api/transactions/{$txB->id}")
+            ->assertStatus(403);
+
+        $this->actingAs($user, 'sanctum')
+            ->deleteJson("/api/transactions/{$txB->id}")
+            ->assertStatus(403);
+        $this->assertDatabaseHas('transactions', ['id' => $txB->id]);
+    }
+
+    public function test_budget_crud_index_update_delete_and_idor(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $budgetA = $user->budgets()->firstOrFail();
+
+        $this->actingAs($user, 'sanctum')
+            ->getJson('/api/budgets')
+            ->assertOk()
+            ->assertJsonCount(4, 'data');
+
+        $v0 = (int) $user->state_version;
+        $updateRes = $this->actingAs($user, 'sanctum')
+            ->putJson("/api/budgets/{$budgetA->id}", [
+                'category' => 'Makanan & Minuman',
+                'limit' => 3500000,
+            ]);
+        $updateRes->assertOk()
+            ->assertJsonPath('data.category', 'Makanan & Minuman')
+            ->assertJsonPath('data.limit', 3500000);
+        $this->assertSame($v0 + 1, (int) $updateRes->headers->get('X-State-Version'));
+
+        $delRes = $this->actingAs($user, 'sanctum')
+            ->deleteJson("/api/budgets/{$budgetA->id}");
+        $delRes->assertNoContent();
+        $this->assertSame($v0 + 2, (int) $delRes->headers->get('X-State-Version'));
+        $this->assertDatabaseMissing('budgets', ['id' => $budgetA->id]);
+
+        $userB = User::create([
+            'name' => 'Korban Budget Delete',
+            'username' => 'budgetkorban',
+            'email' => 'budgetkorban@example.com',
+            'password' => 'secret123',
+        ]);
+        $budgetB = $userB->budgets()->create([
+            'category' => 'Kategori Rahasia B',
+            'limit_amount' => 1000000,
+        ]);
+
+        $this->actingAs($user, 'sanctum')
+            ->deleteJson("/api/budgets/{$budgetB->id}")
+            ->assertStatus(403);
+        $this->assertDatabaseHas('budgets', ['id' => $budgetB->id]);
+    }
+
+    public function test_goal_crud_index_update_delete_and_idor(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $goalA = $user->goals()->firstOrFail();
+
+        $this->actingAs($user, 'sanctum')
+            ->getJson('/api/goals')
+            ->assertOk()
+            ->assertJsonCount(3)
+            ->assertJsonStructure([['id', 'title', 'target', 'current']]);
+
+        $v0 = (int) $user->state_version;
+        $updateRes = $this->actingAs($user, 'sanctum')
+            ->putJson("/api/goals/{$goalA->id}", [
+                'title' => 'MacBook Pro M4',
+                'target' => 40000000,
+                'current' => 25000000,
+            ]);
+        $updateRes->assertOk()
+            ->assertJsonPath('title', 'MacBook Pro M4')
+            ->assertJsonPath('current', 25000000);
+        $this->assertSame($v0 + 1, (int) $updateRes->headers->get('X-State-Version'));
+
+        $delRes = $this->actingAs($user, 'sanctum')
+            ->deleteJson("/api/goals/{$goalA->id}");
+        $delRes->assertNoContent();
+        $this->assertSame($v0 + 2, (int) $delRes->headers->get('X-State-Version'));
+        $this->assertDatabaseMissing('goals', ['id' => $goalA->id]);
+
+        $userB = User::create([
+            'name' => 'Korban Goal Delete',
+            'username' => 'goalkorban',
+            'email' => 'goalkorban@example.com',
+            'password' => 'secret123',
+        ]);
+        $goalB = $userB->goals()->create([
+            'title' => 'Target Rahasia B',
+            'target' => 10000000,
+            'current' => 2000000,
+        ]);
+
+        $this->actingAs($user, 'sanctum')
+            ->deleteJson("/api/goals/{$goalB->id}")
+            ->assertStatus(403);
+        $this->assertDatabaseHas('goals', ['id' => $goalB->id]);
+    }
+
+    public function test_budget_update_rejects_changing_category_to_existing_other_budget_case_insensitively(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $makanan = $user->budgets()->where('category', 'Makanan')->firstOrFail();
+        $belanja = $user->budgets()->where('category', 'Belanja')->firstOrFail();
+
+        $res = $this->actingAs($user, 'sanctum')
+            ->putJson("/api/budgets/{$belanja->id}", [
+                'category' => '  makanan  ',
+                'limit' => 9999999,
+            ]);
+
+        $res->assertStatus(422)
+            ->assertJsonValidationErrors(['category']);
+
+        $this->assertSame(3000000, (int) $makanan->fresh()->limit_amount);
+        $this->assertSame('Belanja', $belanja->fresh()->category);
+        $this->assertSame(2500000, (int) $belanja->fresh()->limit_amount);
+    }
+
+    public function test_register_profile_wallet_and_budget_normalize_case_and_trim_before_unique_check(): void
+    {
+        $this->postJson('/api/register', [
+            'name' => 'Duplikat Case User',
+            'username' => '  YOGAMAYS  ',
+            'email' => '  DEMO@FINTRACK.LOCAL  ',
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+        ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['username', 'email']);
+
+        $other = User::create([
+            'name' => 'Other Profile User',
+            'username' => 'otherprofile',
+            'email' => 'otherprofile@example.com',
+            'password' => 'rahasia123',
+        ]);
+
+        $this->actingAs($other, 'sanctum')
+            ->putJson('/api/profile', [
+                'name' => 'Other Profile User',
+                'email' => '  DEMO@FINTRACK.LOCAL  ',
+                'current_password' => 'rahasia123',
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['email']);
+
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $mandiri = $user->wallets()->where('name', 'Mandiri Prioritas')->firstOrFail();
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/wallets', [
+                'name' => '  bca utama  ',
+                'balance' => 100000,
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['name']);
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson("/api/wallets/{$mandiri->id}", [
+                'name' => '  bca utama  ',
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['name']);
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/budgets', [
+                'category' => '  makanan  ',
+                'limit' => 1000000,
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['category']);
+    }
+
+    public function test_state_sync_put_returns_fresh_x_state_version_header_matching_body(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $state = $this->actingAs($user, 'sanctum')->getJson('/api/state')->json();
+        $v0 = (int) $state['state_version'];
+
+        $res = $this->actingAs($user, 'sanctum')
+            ->putJson('/api/state', [
+                'base_version' => $v0,
+                'pin' => '123456',
+                'wallets' => $state['wallets'],
+                'transactions' => $state['transactions'],
+                'budgets' => $state['budgets'],
+                'goals' => $state['goals'],
+            ]);
+
+        $res->assertOk()
+            ->assertJsonPath('state_version', $v0 + 1);
+        $this->assertSame($v0 + 1, (int) $res->headers->get('X-State-Version'));
+
+        // Konflik versi (409) juga mengembalikan X-State-Version terbaru
+        $conflictRes = $this->actingAs($user, 'sanctum')
+            ->putJson('/api/state', [
+                'base_version' => $v0,
+                'pin' => '123456',
+                'wallets' => $state['wallets'],
+                'transactions' => $state['transactions'],
+                'budgets' => $state['budgets'],
+                'goals' => $state['goals'],
+            ]);
+
+        $conflictRes->assertStatus(409)
+            ->assertJsonPath('current_version', $v0 + 1);
+        $this->assertSame($v0 + 1, (int) $conflictRes->headers->get('X-State-Version'));
+    }
+
+    public function test_check_availability_only_checks_username_and_does_not_enumerate_registered_emails(): void
+    {
+        $res = $this->getJson('/api/check-availability?username=YOGAMAYS&email=demo@fintrack.local');
+
+        $res->assertOk()
+            ->assertExactJson([
+                'username_taken' => true,
+                'email_taken' => false,
+            ]);
+
+        $resEmailOnly = $this->getJson('/api/check-availability?email=demo@fintrack.local');
+        $resEmailOnly->assertOk()
+            ->assertExactJson([
+                'username_taken' => false,
+                'email_taken' => false,
+            ]);
+    }
+
+    public function test_register_and_preferences_reject_unsupported_currency_codes(): void
+    {
+        $regRes = $this->postJson('/api/register', [
+            'name' => 'Invalid Currency User',
+            'username' => 'invalidcurr',
+            'email' => 'invalidcurr@example.com',
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+            'currency' => 'INVALID',
+        ]);
+        $regRes->assertStatus(422)
+            ->assertJsonValidationErrors(['currency']);
+
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $prefRes = $this->actingAs($user, 'sanctum')->putJson('/api/preferences', [
+            'currency' => 'XYZ',
+        ]);
+        $prefRes->assertStatus(422)
+            ->assertJsonValidationErrors(['currency']);
+    }
+
+    public function test_state_sync_remaps_old_backup_wallet_ids_and_stale_ids_safely(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+
+        // Reset akun terlebih dahulu sehingga ID dompet lama sudah terhapus
+        $reset = $this->actingAs($user, 'sanctum')->postJson('/api/reset-data', [
+            'password' => 'fintrack123',
+            'pin' => '123456',
+        ]);
+        $reset->assertOk();
+
+        $freshState = $this->actingAs($user, 'sanctum')->getJson('/api/state')->json();
+
+        // Simulasi impor backup JSON dengan wallet_id lama (9991, 9992) dan transaksi tanpa nama wallet + 1 stale ID (88888)
+        $res = $this->actingAs($user, 'sanctum')->putJson('/api/state', [
+            'base_version' => (int) $freshState['state_version'],
+            'pin' => '123456',
+            'wallets' => [
+                ['id' => 9991, 'name' => 'Dompet Backup A', 'balance' => 1000000],
+                ['id' => 9992, 'name' => 'Dompet Backup B', 'balance' => 250000],
+            ],
+            'transactions' => [
+                [
+                    'title' => 'Tx via old payload wallet_id',
+                    'type' => 'expense',
+                    'category' => 'Makanan',
+                    'amount' => 45000,
+                    'wallet_id' => 9992,
+                    'wallet' => '',
+                    'date' => '2026-11-20',
+                ],
+                [
+                    'title' => 'Tx via stale orphan wallet_id',
+                    'type' => 'income',
+                    'category' => 'Gaji',
+                    'amount' => 500000,
+                    'wallet_id' => 88888,
+                    'wallet' => '',
+                    'date' => '2026-11-21',
+                ],
+            ],
+            'budgets' => [],
+            'goals' => [],
+        ]);
+
+        $res->assertOk();
+
+        $walletA = $user->wallets()->where('name', 'Dompet Backup A')->firstOrFail();
+        $walletB = $user->wallets()->where('name', 'Dompet Backup B')->firstOrFail();
+
+        $txMapped = $user->transactions()->where('title', 'Tx via old payload wallet_id')->firstOrFail();
+        $this->assertSame($walletB->id, $txMapped->wallet_id);
+
+        $txFallback = $user->transactions()->where('title', 'Tx via stale orphan wallet_id')->firstOrFail();
+        $this->assertSame($walletA->id, $txFallback->wallet_id);
+    }
+
+    public function test_invalid_email_verification_signature_redirects_for_browser_and_returns_403_for_json(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $tamperedUrl = '/api/email/verify/' . $user->id . '/' . sha1($user->getEmailForVerification()) . '?expires=1&signature=invalid';
+
+        $browserRes = $this->get($tamperedUrl);
+        $browserRes->assertRedirect('/?email_verified=invalid');
+
+        $jsonRes = $this->getJson($tamperedUrl);
+        $jsonRes->assertStatus(403);
+    }
+
+    public function test_spa_entry_route_sends_no_cache_and_security_headers(): void
+    {
+        $res = $this->get('/');
+        $res->assertOk();
+        $res->assertHeader('X-Frame-Options', 'DENY');
+        if (file_exists(public_path('index.html'))) {
+            $cacheControl = (string) $res->headers->get('Cache-Control');
+            $this->assertStringContainsString('no-cache', $cacheControl);
+            $this->assertStringContainsString('no-store', $cacheControl);
+        }
+    }
+
+    public function test_state_sync_rejects_zero_amount_limit_and_goal_target(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $state = $this->actingAs($user, 'sanctum')->getJson('/api/state')->json();
+        $v0 = (int) $state['state_version'];
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/state', [
+                'base_version' => $v0,
+                'wallets' => [['name' => 'BCA Utama', 'balance' => 1000]],
+                'transactions' => [[
+                    'title' => 'Nol',
+                    'type' => 'expense',
+                    'category' => 'Makanan',
+                    'amount' => 0,
+                    'wallet' => 'BCA Utama',
+                    'date' => '2026-11-25',
+                ]],
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['transactions.0.amount']);
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/state', [
+                'base_version' => $v0,
+                'wallets' => [['name' => 'BCA Utama', 'balance' => 1000]],
+                'transactions' => [],
+                'allow_empty' => true,
+                'budgets' => [['category' => 'Makanan', 'limit' => 0]],
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['budgets.0.limit']);
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/state', [
+                'base_version' => $v0,
+                'wallets' => [['name' => 'BCA Utama', 'balance' => 1000]],
+                'transactions' => [],
+                'allow_empty' => true,
+                'goals' => [['title' => 'Target Nol', 'target' => 0, 'current' => 0]],
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['goals.0.target']);
+    }
+
+    public function test_granular_transaction_rejects_unknown_wallet_name_and_returns_fresh_state_version_header(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $v0 = (int) $user->state_version;
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/transactions', [
+                'title' => 'Dompet Tidak Ada',
+                'type' => 'expense',
+                'category' => 'Makanan',
+                'amount' => 15000,
+                'wallet' => 'Dompet Fiktif XYZ',
+                'date' => '2026-11-25',
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['wallet']);
+
+        $wallet = $user->wallets()->firstOrFail();
+        $created = $this->actingAs($user, 'sanctum')
+            ->postJson('/api/transactions', [
+                'title' => 'Dompet Valid',
+                'type' => 'expense',
+                'category' => 'Makanan',
+                'amount' => 15000,
+                'wallet_id' => $wallet->id,
+                'date' => '2026-11-25',
+            ]);
+        $created->assertCreated();
+        $this->assertSame($v0 + 1, (int) $created->headers->get('X-State-Version'));
+    }
+
+    public function test_usd_user_can_store_and_retrieve_decimal_cents_across_resources(): void
+    {
+        $usdUser = User::create([
+            'name' => 'USD Tester',
+            'username' => 'usdtester',
+            'email' => 'usd@example.com',
+            'currency' => 'USD',
+            'password' => 'secret123',
+        ]);
+
+        $walletRes = $this->actingAs($usdUser, 'sanctum')->postJson('/api/wallets', [
+            'name' => 'Chase Checking',
+            'balance' => 1250.75,
+        ]);
+        $walletRes->assertCreated()->assertJsonPath('balance', 1250.75);
+        $walletId = $walletRes->json('id');
+
+        $txRes = $this->actingAs($usdUser, 'sanctum')->postJson('/api/transactions', [
+            'title' => 'Coffee & Bagel',
+            'type' => 'expense',
+            'category' => 'Makanan',
+            'amount' => 12.45,
+            'wallet_id' => $walletId,
+            'date' => '2026-11-25',
+        ]);
+        $txRes->assertCreated()->assertJsonPath('data.amount', 12.45);
+
+        $budgetRes = $this->actingAs($usdUser, 'sanctum')->postJson('/api/budgets', [
+            'category' => 'Makanan',
+            'limit' => 300.5,
+        ]);
+        $budgetRes->assertCreated()->assertJsonPath('data.limit', 300.5);
+
+        $goalRes = $this->actingAs($usdUser, 'sanctum')->postJson('/api/goals', [
+            'title' => 'Emergency Fund',
+            'target' => 5000.25,
+            'current' => 1500.1,
+        ]);
+        $goalRes->assertCreated()
+            ->assertJsonPath('target', 5000.25)
+            ->assertJsonPath('current', 1500.1);
+
+        $stateRes = $this->actingAs($usdUser, 'sanctum')->getJson('/api/state');
+        $stateRes->assertOk()
+            ->assertJsonPath('wallets.0.balance', 1250.75)
+            ->assertJsonPath('transactions.0.amount', 12.45)
+            ->assertJsonPath('budgets.0.limit', 300.5)
+            ->assertJsonPath('goals.0.target', 5000.25)
+            ->assertJsonPath('goals.0.current', 1500.1);
+    }
+
+    public function test_backend_localizes_default_wallet_and_error_messages_via_accept_language(): void
+    {
+        $enUser = User::create([
+            'name' => 'English User',
+            'username' => 'enuser',
+            'email' => 'en@example.com',
+            'password' => 'secret123',
+        ]);
+
+        // Default wallet follows Accept-Language: en
+        $this->actingAs($enUser, 'sanctum')
+            ->withHeader('Accept-Language', 'en-US')
+            ->getJson('/api/state')
+            ->assertOk()
+            ->assertJsonPath('wallets.0.name', 'Main');
+
+        // Login error localized in English & Japanese
+        $this->withHeader('Accept-Language', 'en')
+            ->postJson('/api/login', ['login' => 'en@example.com', 'password' => 'wrong'])
+            ->assertStatus(422)
+            ->assertJsonPath('errors.login.0', 'Email/Username or password is incorrect.');
+
+        $this->withHeader('Accept-Language', 'ja')
+            ->postJson('/api/login', ['login' => 'en@example.com', 'password' => 'wrong'])
+            ->assertStatus(422)
+            ->assertJsonPath('errors.login.0', 'メール/ユーザー名またはパスワードが正しくありません。');
+    }
+
+    public function test_wallet_transfer_moves_balance_atomically_without_inflating_income_or_expense(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $wallets = $user->wallets()->orderBy('id')->get();
+        $from = $wallets[0];
+        $to = $wallets[1];
+
+        $initialFromBalance = (float) $from->balance;
+        $initialToBalance = (float) $to->balance;
+        $initialTxCount = $user->transactions()->count();
+        $v0 = (int) $user->state_version;
+
+        // Same wallet rejected
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/wallets/transfer', [
+                'from_wallet_id' => $from->id,
+                'to_wallet_id' => $from->id,
+                'amount' => 100000,
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['to_wallet_id']);
+
+        // Insufficient balance rejected
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/wallets/transfer', [
+                'from_wallet_id' => $from->id,
+                'to_wallet_id' => $to->id,
+                'amount' => 999999999,
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['amount']);
+
+        // Valid transfer
+        $res = $this->actingAs($user, 'sanctum')
+            ->postJson('/api/wallets/transfer', [
+                'from_wallet_id' => $from->id,
+                'to_wallet_id' => $to->id,
+                'amount' => 500000,
+            ]);
+
+        $res->assertOk()
+            ->assertJsonPath('from_wallet.id', $from->id)
+            ->assertJsonPath('to_wallet.id', $to->id);
+
+        $this->assertSame($initialFromBalance - 500000, (float) $from->fresh()->balance);
+        $this->assertSame($initialToBalance + 500000, (float) $to->fresh()->balance);
+        $this->assertSame($initialTxCount, $user->transactions()->count());
+        $this->assertSame($v0 + 1, (int) $res->headers->get('X-State-Version'));
+    }
+
+    public function test_state_sync_preserves_multibyte_utf8_strings_over_40_chars(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $state = $this->actingAs($user, 'sanctum')->getJson('/api/state')->json();
+
+        // > 40 karakter Jepang & Mandarin (> 120 byte UTF-8) yang sebelumnya rusak oleh substr()
+        $longJaWallet = str_repeat('日本語銀行口座貯蓄用', 5); // 50 chars (150 bytes)
+        $longZhTitle = str_repeat('中文财务管理日常开销记录测试项目', 4); // 64 chars (192 bytes)
+        $longJaCat = str_repeat('食費外食カフェ飲料費', 5); // 50 chars (150 bytes)
+        $longZhGoal = str_repeat('长期旅行教育应急储蓄目标计划书', 4); // 60 chars (180 bytes)
+
+        $res = $this->actingAs($user, 'sanctum')->putJson('/api/state', [
+            'base_version' => $state['state_version'],
+            'pin' => '123456',
+            'wallets' => [
+                ['name' => $longJaWallet, 'balance' => 100000],
+            ],
+            'transactions' => [
+                [
+                    'title' => $longZhTitle,
+                    'type' => 'expense',
+                    'category' => $longJaCat,
+                    'amount' => 50000,
+                    'wallet' => $longJaWallet,
+                    'date' => '2026-11-27',
+                ],
+            ],
+            'budgets' => [
+                ['category' => $longJaCat, 'limit' => 500000],
+            ],
+            'goals' => [
+                ['title' => $longZhGoal, 'target' => 1000000, 'current' => 250000],
+            ],
+        ]);
+
+        $res->assertOk()
+            ->assertJsonPath('wallets.0.name', $longJaWallet)
+            ->assertJsonPath('transactions.0.title', $longZhTitle)
+            ->assertJsonPath('transactions.0.category', $longJaCat)
+            ->assertJsonPath('budgets.0.category', $longJaCat)
+            ->assertJsonPath('goals.0.title', $longZhGoal);
+
+        $this->assertTrue(mb_check_encoding($res->json('wallets.0.name'), 'UTF-8'));
+        $this->assertTrue(mb_check_encoding($res->json('transactions.0.title'), 'UTF-8'));
+    }
+
+    public function test_state_sync_allow_empty_requires_valid_pin_when_user_has_pin(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $state = $this->actingAs($user, 'sanctum')->getJson('/api/state')->json();
+
+        // Tanpa PIN -> ditolak 422
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/state', [
+                'base_version' => $state['state_version'],
+                'allow_empty' => true,
+                'wallets' => $state['wallets'],
+                'transactions' => [],
+                'budgets' => [],
+                'goals' => [],
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['pin']);
+
+        // PIN salah -> ditolak 422
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/state', [
+                'base_version' => $state['state_version'],
+                'allow_empty' => true,
+                'pin' => '000000',
+                'wallets' => $state['wallets'],
+                'transactions' => [],
+                'budgets' => [],
+                'goals' => [],
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['pin']);
+
+        // Transaksi tetap utuh
+        $this->assertGreaterThan(0, $user->transactions()->count());
+
+        // User tanpa PIN tetap boleh allow_empty tanpa PIN
+        $noPinUser = User::create([
+            'name' => 'No Pin State',
+            'username' => 'nopinstate',
+            'email' => 'nopinstate@example.com',
+            'password' => 'secret123',
+        ]);
+        $w = $noPinUser->wallets()->create(['name' => 'Utama', 'balance' => 1000]);
+        $noPinUser->transactions()->create([
+            'wallet_id' => $w->id,
+            'title' => 'Tx 1',
+            'type' => 'income',
+            'category' => 'Gaji',
+            'amount' => 1000,
+            'date' => '2026-11-27',
+        ]);
+        $this->actingAs($noPinUser, 'sanctum')
+            ->putJson('/api/state', [
+                'base_version' => (int) $noPinUser->state_version,
+                'allow_empty' => true,
+                'wallets' => [['id' => $w->id, 'name' => 'Utama', 'balance' => 1000]],
+                'transactions' => [],
+            ])
+            ->assertOk();
+    }
+
+    public function test_wallet_destroy_rejects_deleting_last_remaining_wallet(): void
+    {
+        $soloUser = User::create([
+            'name' => 'Solo Wallet User',
+            'username' => 'solowallet',
+            'email' => 'solo@example.com',
+            'password' => 'secret123',
+        ]);
+        $onlyWallet = $soloUser->wallets()->create(['name' => 'Dompet Tunggal', 'balance' => 0]);
+
+        $this->actingAs($soloUser, 'sanctum')
+            ->deleteJson("/api/wallets/{$onlyWallet->id}")
+            ->assertStatus(422);
+
+        $this->assertDatabaseHas('wallets', ['id' => $onlyWallet->id]);
+    }
+
+    public function test_state_sync_requires_pin_even_with_non_empty_transactions_and_allow_empty_false(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $state = $this->actingAs($user, 'sanctum')->getJson('/api/state')->json();
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/state', [
+                'base_version' => $state['state_version'],
+                'allow_empty' => false,
+                'wallets' => [
+                    ['name' => 'BCA Utama', 'balance' => 1000000],
+                ],
+                'transactions' => [
+                    [
+                        'title' => 'Satu Transaksi',
+                        'type' => 'expense',
+                        'category' => 'Makanan',
+                        'amount' => 15000,
+                        'wallet' => 'BCA Utama',
+                        'date' => '2026-11-27',
+                    ],
+                ],
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['pin']);
+    }
+
+    public function test_usd_user_with_sub_unit_amount_can_sync_state_after_switching_to_idr(): void
+    {
+        $user = User::create([
+            'name' => 'USD Switcher',
+            'username' => 'usdswitcher',
+            'email' => 'usdswitcher@example.com',
+            'currency' => 'USD',
+            'password' => 'secret123',
+        ]);
+
+        $wallet = $user->wallets()->create(['name' => 'Main', 'balance' => 10]);
+        $user->transactions()->create([
+            'wallet_id' => $wallet->id,
+            'title' => 'Small USD Tip',
+            'type' => 'expense',
+            'category' => 'Makanan',
+            'amount' => 0.50,
+            'date' => '2026-11-27',
+        ]);
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/preferences', ['currency' => 'IDR'])
+            ->assertOk()
+            ->assertJsonPath('currency', 'IDR');
+
+        $state = $this->actingAs($user->fresh(), 'sanctum')->getJson('/api/state')->json();
+        $this->assertEquals(0.5, $state['transactions'][0]['amount']);
+
+        $res = $this->actingAs($user->fresh(), 'sanctum')->putJson('/api/state', [
+            'base_version' => $state['state_version'],
+            'wallets' => $state['wallets'],
+            'transactions' => $state['transactions'],
+            'budgets' => [['category' => 'Makanan', 'limit' => 0.50]],
+            'goals' => [['title' => 'Mini Goal', 'target' => 0.50, 'current' => 0.25]],
+        ]);
+
+        $res->assertOk();
+        $this->assertEquals(0.5, $res->json('transactions.0.amount'));
+        $this->assertEquals(0.5, $res->json('budgets.0.limit'));
+        $this->assertEquals(0.5, $res->json('goals.0.target'));
     }
 }

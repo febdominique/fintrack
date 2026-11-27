@@ -11,13 +11,6 @@ npm run dev
 
 Buka alamat lokal yang ditampilkan Vite (biasanya `http://localhost:5173`).
 
-## Login demo
-
-- Email: `demo@fintrack.local`
-- Password: `fintrack123`
-
-Form login/register pada versi ini hanya simulasi front-end. Validasi dilakukan di browser dan sesi disimpan di `localStorage`; belum ada autentikasi aman atau koneksi ke Laravel/MySQL.
-
 ## Fitur prototipe
 
 - Login dan register simulasi, dengan halaman login sebelum dashboard.

@@ -12,7 +12,7 @@ class Transaction extends Model
     protected function casts(): array
     {
         return [
-            'amount' => 'integer',
+            'amount' => 'float',
             'date' => 'date:Y-m-d',
         ];
     }
@@ -25,11 +25,5 @@ class Transaction extends Model
     public function wallet(): BelongsTo
     {
         return $this->belongsTo(Wallet::class);
-    }
-
-    /** Pengaruh transaksi ini ke saldo dompet: pemasukan (+), pengeluaran (-). */
-    public function signedAmount(): int
-    {
-        return $this->type === 'income' ? $this->amount : -$this->amount;
     }
 }

@@ -1,0 +1,871 @@
+{
+  "common": {
+    "loading": "Memuat...",
+    "loadingData": "Memuat data dari server...",
+    "loadingPage": "Memuat halaman...",
+    "loadingDashboard": "Memuat Dashboard...",
+    "loadingWallets": "Memuat Dompet...",
+    "cancel": "Batal",
+    "save": "Simpan",
+    "saving": "Menyimpan...",
+    "close": "Tutup",
+    "all": "Semua",
+    "clearSearch": "Hapus pencarian",
+    "userFallback": "Pengguna FinTrack",
+    "confirmDeleteTx": "Apakah Anda yakin ingin menghapus transaksi ini?",
+    "months": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "Mei",
+      "Jun",
+      "Jul",
+      "Agu",
+      "Sep",
+      "Okt",
+      "Nov",
+      "Des"
+    ],
+    "chartK": "rb",
+    "chartM": "jt",
+    "yes": "Ya",
+    "no": "Tidak"
+  },
+  "api": {
+    "genericError": "Terjadi kesalahan. Silakan coba lagi.",
+    "networkError": "Tidak dapat terhubung ke server. Periksa koneksi Anda.",
+    "rateLimited": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
+    "saveServerFailed": "Gagal menyimpan data ke server.",
+    "serverUpdated": "Data telah diperbarui di perangkat atau sesi lain.",
+    "serverUpdatedRetry": "Data di server kembali diperbarui oleh sesi lain saat proses penyimpanan."
+  },
+  "nav": {
+    "financeGroup": "KEUANGAN",
+    "otherGroup": "LAINNYA",
+    "items": {
+      "Dashboard": "Dashboard",
+      "Transaksi": "Transaksi",
+      "Dompet": "Dompet",
+      "Anggaran": "Anggaran",
+      "Target Tabungan": "Target Tabungan",
+      "Laporan": "Laporan",
+      "Pengaturan": "Pengaturan",
+      "Bantuan": "Bantuan"
+    }
+  },
+  "header": {
+    "recordTx": "Catat Transaksi",
+    "openMenu": "Buka menu",
+    "closeMenu": "Tutup menu",
+    "verifyEmailNotice": "Email Anda ({email}) belum terverifikasi.",
+    "resendVerify": "Kirim Ulang Verifikasi",
+    "sending": "Mengirim...",
+    "verifySent": "Tautan verifikasi email telah dikirim ulang.",
+    "verifyFailed": "Gagal mengirim ulang email verifikasi. Coba lagi nanti.",
+    "emailVerifiedSuccess": "Email Anda berhasil diverifikasi.",
+    "emailVerifiedInvalid": "Tautan verifikasi email tidak valid atau sudah kedaluwarsa.",
+    "refreshTitle": "Muat Ulang FinTrack",
+    "refreshing": "Memuat Ulang...",
+    "financialManagement": "Financial Management",
+    "logoutTitle": "Keluar dari Akun FinTrack",
+    "logoutLabel": "Keluar",
+    "loggingOut": "Mengeluarkan Akun...",
+    "closingSession": "Menutup sesi...",
+    "logoutSubUser": "Keluar ({name})",
+    "logoutSubDefault": "Akhiri sesi FinTrack"
+  },
+  "conflict": {
+    "title": "Konflik Versi Sinkronisasi",
+    "body": "Data di server telah berubah. Anda dapat memuat versi terbaru dari server atau menimpa server dengan perubahan lokal Anda.",
+    "loadServer": "Muat Data Server",
+    "overwrite": "Timpa dengan Data Saya"
+  },
+  "categories": {
+    "Makanan": "Makanan",
+    "Transportasi": "Transportasi",
+    "Belanja": "Belanja",
+    "Tagihan": "Tagihan",
+    "Hiburan": "Hiburan",
+    "Kesehatan": "Kesehatan",
+    "Lainnya": "Lainnya",
+    "Gaji": "Gaji",
+    "Freelance": "Freelance",
+    "Investasi": "Investasi",
+    "Hadiah": "Hadiah",
+    "Pendapatan Lain": "Pendapatan Lain"
+  },
+  "txForm": {
+    "createTitle": "Catat Transaksi Baru",
+    "editTitle": "Perbarui Transaksi",
+    "subtitle": "Masukkan rincian arus kas masuk atau keluar Anda.",
+    "income": "Pemasukan",
+    "expense": "Pengeluaran",
+    "amountLabel": "Nominal Transaksi",
+    "titleLabel": "Judul / Deskripsi",
+    "titlePlaceholder": "Contoh: Belanja Bulanan / Gaji Pokok",
+    "categoryLabel": "Kategori",
+    "walletLabel": "Pilih Dompet / Akun",
+    "dateLabel": "Tanggal Transaksi",
+    "monthPrefix": "Bulan",
+    "submitCreate": "Catat Transaksi",
+    "submitEdit": "Simpan Perubahan",
+    "defaultCash": "Tunai"
+  },
+  "txTable": {
+    "emptyTitle": "Belum Ada Transaksi",
+    "emptyDesc": "Riwayat pemasukan dan pengeluaran Anda akan muncul rapi di tabel ini setelah dicatat.",
+    "colTx": "Transaksi",
+    "colCatWallet": "Kategori & Dompet",
+    "colDate": "Tanggal",
+    "colAmount": "Jumlah",
+    "colAction": "Aksi",
+    "income": "Pemasukan",
+    "expense": "Pengeluaran",
+    "editTitle": "Edit Transaksi",
+    "deleteTitle": "Hapus Transaksi"
+  },
+  "dashboard": {
+    "heroTitle": "Mulai Perjalanan Anda",
+    "addTx": "Tambah Transaksi",
+    "goTo": "Ke {target} →",
+    "cards": {
+      "balance": {
+        "label": "Total Saldo Kas",
+        "detail": "Akumulasi seluruh dompet & kas bersih",
+        "insight": "Saldo kas gabungan dari semua rekening & dompet Anda siap digunakan."
+      },
+      "income": {
+        "label": "Pemasukan Bulan Ini",
+        "detail": "Periode aktif: {month}",
+        "insight": "Total pemasukan yang berhasil dicatat pada periode {month}."
+      },
+      "expense": {
+        "label": "Pengeluaran Bulan Ini",
+        "detail": "Sisa arus kas: {net}",
+        "insight": "Sisa arus kas bersih (pemasukan - pengeluaran): {net}."
+      }
+    },
+    "chartCashflowTitle": "Arus kas tahun ini",
+    "chartCashflowSub": "Total pemasukan dan pengeluaran per bulan",
+    "chartIncomeName": "Pemasukan",
+    "chartExpenseName": "Pengeluaran",
+    "chartCompTitle": "Komposisi pengeluaran",
+    "chartCompSub": "Berdasarkan kategori keseluruhan",
+    "totalOut": "Total keluar",
+    "noExpense": "Belum ada pengeluaran tercatat",
+    "recentTitle": "Transaksi terbaru",
+    "recentSub": "Aktivitas keuangan terakhir",
+    "viewAll": "Lihat semua →",
+    "alerts": {
+      "lowBalanceTitle": "Peringatan Saldo Kas Rendah",
+      "lowBalanceDesc": "Total saldo kas Anda ({balance}) berada di bawah batas aman {threshold}.",
+      "checkWallets": "Lihat Dompet",
+      "budgetAlertTitle": "Peringatan Kuota Anggaran",
+      "budgetAlertDesc": "Pengeluaran kategori berikut telah mencapai ≥80% batas bulanan: {items}.",
+      "checkBudgets": "Tinjau Anggaran"
+    }
+  },
+  "wallets": {
+    "duplicateAlert": "Nama dompet sudah ada. Gunakan nama lain.",
+    "minOneAlert": "Minimal harus ada 1 dompet aktif!",
+    "hasTxAlert": "Dompet ini masih memiliki transaksi. Hapus atau pindahkan transaksinya terlebih dahulu sebelum menghapus dompet.",
+    "confirmDelete": "Hapus dompet ini?",
+    "heroBadge": "Rekening & Saldo Kas Aktif",
+    "addWallet": "Tambah Dompet Baru",
+    "heroTitle": "Manajemen Dompet & Kas",
+    "cards": {
+      "totalBalance": {
+        "label": "Total Saldo Semua Dompet",
+        "detail": "Saldo kas aktif siap digunakan",
+        "insight": "Saldo gabungan dari seluruh rekening & dompet Anda saat ini berjumlah {amount}."
+      },
+      "connected": {
+        "label": "Dompet Terhubung",
+        "detail": "Bank, Dompet Digital & Kas Tunai",
+        "value": "{count} Akun",
+        "insight": "Tersambung dengan {count} pos rekening finansial yang tersinkronisasi otomatis."
+      },
+      "topWallet": {
+        "label": "Dompet Saldo Tertinggi",
+        "insight": "Dompet dengan saldo aktif terbesar saat ini adalah {name} sebesar {amount}.",
+        "emptyInsight": "Tambahkan dompet pertama Anda untuk mulai melacak saldo."
+      }
+    },
+    "editTitle": "Edit Dompet",
+    "deleteTitle": "Hapus Dompet",
+    "activeBalance": "Saldo Aktif",
+    "inPrefix": "Masuk: +{amount}",
+    "outPrefix": "Keluar: -{amount}",
+    "modalEditTitle": "Edit Rincian Dompet",
+    "modalCreateTitle": "Tambah Dompet / Rekening Baru",
+    "modalSubtitle": "Atur nama rekening bank, dompet digital, atau pos saldo kas Anda.",
+    "presets": {
+      "bank": "Bank",
+      "ewallet": "Dompet Digital",
+      "cash": "Tunai",
+      "bankDefault": "Bank BCA",
+      "ewalletDefault": "GoPay / OVO",
+      "cashDefault": "Uang Tunai"
+    },
+    "initialBalanceLabel": "Saldo Awal Dompet",
+    "walletNameLabel": "Nama Dompet / Bank / Rekening",
+    "walletNamePlaceholder": "Contoh: BCA Utama / Mandiri / GoPay",
+    "saveEdit": "Perbarui Dompet",
+    "saveCreate": "Simpan Dompet"
+  },
+  "transactions": {
+    "heroBadge": "Riwayat Arus Kas Waktu Nyata",
+    "addTx": "Tambah Transaksi",
+    "heroTitle": "Riwayat Transaksi Finansial",
+    "cards": {
+      "all": {
+        "label": "Total Transaksi",
+        "detail": "Tersinkronisasi otomatis",
+        "value": "{count} Aktivitas",
+        "insight": "Menampilkan seluruh riwayat transaksi pemasukan dan pengeluaran yang tercatat."
+      },
+      "income": {
+        "label": "Total Pemasukan",
+        "detail": "Akumulasi arus masuk",
+        "insight": "Total akumulasi dana masuk sebesar {amount} dari seluruh rekening dompet."
+      },
+      "expense": {
+        "label": "Total Pengeluaran",
+        "detail": "Akumulasi arus keluar",
+        "insight": "Total pengeluaran tercatat sebesar {amount} untuk berbagai pos kebutuhan."
+      }
+    },
+    "searchLabel": "Cari transaksi, kategori, atau dompet",
+    "searchPlaceholder": "Cari transaksi, kategori, atau dompet...",
+    "filterAll": "Semua ({count})",
+    "filterIncome": "Pemasukan",
+    "filterExpense": "Pengeluaran"
+  },
+  "budgets": {
+    "heroBadge": "Kontrol Pengeluaran Bulanan",
+    "createBtn": "Buat Anggaran Baru",
+    "heroTitle": "Manajemen Batas Anggaran",
+    "cards": {
+      "limit": {
+        "label": "Total Limit Anggaran",
+        "detail": "{count} Kategori aktif",
+        "insight": "Total batas plafon belanja bulanan Anda dari seluruh pos kategori adalah {amount}."
+      },
+      "spent": {
+        "label": "Anggaran Terpakai",
+        "detail": "{percent}% terpakai",
+        "insight": "Pengeluaran aktual yang sudah terpakai saat ini mencapai {amount}."
+      },
+      "safe": {
+        "label": "Sisa Kuota Aman",
+        "detail": "Cadangan kuota belanja",
+        "insight": "Sisa anggaran belanja yang masih aman digunakan bulan ini adalah {amount}."
+      }
+    },
+    "editTitle": "Edit Anggaran",
+    "deleteTitle": "Hapus Anggaran",
+    "usedLabel": "Terpakai:",
+    "limitLabel": "Batas Limit:",
+    "ofLimit": "{percent}% dari batas limit",
+    "overBudget": "Melebihi Anggaran!",
+    "modalEditTitle": "Edit Batas Anggaran Kategori",
+    "modalTitle": "Buat Anggaran Kategori Baru",
+    "modalSubtitle": "Tentukan batas maksimal pengeluaran per pos kategori.",
+    "limitFieldLabel": "Batas Limit Maksimal",
+    "limitPlaceholder": "Contoh: 1500000",
+    "categoryFieldLabel": "Pilih Kategori Pos Pengeluaran",
+    "saveBtn": "Simpan Anggaran",
+    "nearLimit": "Mendekati Batas",
+    "duplicateAlert": "Kategori anggaran sudah ada. Pilih kategori lain atau edit anggaran yang bersangkutan.",
+    "confirmDelete": "Hapus anggaran kategori ini?",
+    "emptyTitle": "Belum Ada Anggaran Kategori",
+    "emptyDesc": "Tetapkan batas pengeluaran bulanan per kategori untuk menjaga arus kas tetap terkendali."
+  },
+  "goals": {
+    "exceedAlert": "Dana terkumpul tidak boleh melebihi nominal target.",
+    "heroBadge": "Wujudkan Impian Finansial",
+    "addBtn": "Tambah Target Impian",
+    "heroTitle": "Target Tabungan & Impian",
+    "cards": {
+      "current": {
+        "label": "Dana Terkumpul",
+        "detail": "Dari total semua impian",
+        "insight": "Total tabungan yang sudah terkumpul sejauh ini mencapai {amount}."
+      },
+      "target": {
+        "label": "Target Keseluruhan",
+        "detail": "{count} Sasaran impian",
+        "insight": "Akumulasi total target dana untuk seluruh impian finansial Anda adalah {amount}."
+      },
+      "percent": {
+        "label": "Rata-rata Capaian",
+        "detail": "Tingkat progres tabungan",
+        "insight": "Secara rata-rata, progres tabungan Anda saat ini berada di angka {percent}% menuju terwujud."
+      }
+    },
+    "itemType": "Target Finansial",
+    "editTitle": "Edit / Tambah Saldo",
+    "deleteTitle": "Hapus Target",
+    "collectedLabel": "Terkumpul",
+    "finalTargetLabel": "Target Akhir",
+    "progressLabel": "Progres Pencapaian",
+    "modalEditTitle": "Edit / Tambah Saldo Target Tabungan",
+    "modalCreateTitle": "Tambah Target Impian Baru",
+    "modalSubtitle": "Rencanakan sasaran nominal dan pantau akumulasi tabungan Anda.",
+    "presets": [
+      "Gadget",
+      "Liburan",
+      "Dana Darurat",
+      "Kendaraan"
+    ],
+    "nameFieldLabel": "Nama Target / Rencana Impian",
+    "namePlaceholder": "Contoh: MacBook Pro M3 / Liburan Bali",
+    "targetFieldLabel": "Target Nominal Akhir",
+    "currentFieldLabel": "Dana Terkumpul Saat Ini",
+    "saveBtn": "Simpan Target",
+    "confirmDelete": "Hapus target tabungan ini?",
+    "emptyTitle": "Belum Ada Target Tabungan",
+    "emptyDesc": "Tambahkan target impian finansial Anda untuk mulai memantau progres tabungan."
+  },
+  "reports": {
+    "heroBadge": "Audit & Rekapitulasi Kas Bersih",
+    "printBtn": "Cetak / Ekspor Laporan",
+    "heroTitle": "Laporan Keuangan Komprehensif",
+    "cards": {
+      "net": {
+        "label": "Sisa Arus Kas Bersih",
+        "currentBalanceLabel": "Total Saldo Saat Ini",
+        "periodLabel": "Arus Kas Bersih Periode",
+        "detail": "Dana kas aktif saat ini",
+        "insight": "Sisa akumulasi arus kas riil yang tersedia saat ini setelah memperhitungkan seluruh transaksi."
+      },
+      "incomeWallets": {
+        "label": "Total Pemasukan (+ Saldo)",
+        "detail": "Saldo awal {amount}",
+        "insight": "Akumulasi total dana masuk ditambah saldo awal dompet sebesar {amount}."
+      },
+      "expenseTotal": {
+        "label": "Total Pengeluaran",
+        "detail": "Akumulasi transaksi keluar",
+        "insight": "Total realisasi pengeluaran yang telah dicatat mencapai {amount}."
+      }
+    },
+    "breakdownTitle": "Rincian Pengeluaran Berdasarkan Kategori",
+    "ofTotalExpense": "({percent}% dari total pengeluaran)",
+    "print": {
+      "subtitle": "Financial Management & Audit Statement",
+      "badge": "Struk / Laporan Sah",
+      "ownerLabel": "Pemilik Rekening / Pengguna",
+      "userFallback": "Pengguna",
+      "printTimeLabel": "Waktu Pencetakan",
+      "auditVerified": "Status Audit: Terverifikasi Otomatis",
+      "sec1Title": "1. Ringkasan Arus Kas",
+      "initialWalletRow": "Saldo Awal Semua Dompet & Rekening",
+      "totalIncomeRow": "Total Akumulasi Pemasukan (+)",
+      "totalExpenseRow": "Total Realisasi Pengeluaran (-)",
+      "netCashflowRow": "Sisa Arus Kas Riil (Bersih)",
+      "currentBalanceRow": "Total Saldo Saat Ini",
+      "periodNetCashflowRow": "Arus Kas Bersih Periode",
+      "sec2Title": "2. Rekapitulasi Pengeluaran per Kategori Pos",
+      "colNo": "No",
+      "colCategory": "Kategori Kebutuhan",
+      "colShare": "Porsi (%)",
+      "colSubtotal": "Subtotal Pengeluaran",
+      "totalRecordedRow": "Total Pengeluaran Tercatat:",
+      "sec3Title": "3. Buku Besar Mutasi Transaksi Lengkap",
+      "colDate": "Tanggal",
+      "colTxTitle": "Judul Transaksi",
+      "colCatShort": "Kategori",
+      "colWallet": "Akun Dompet",
+      "colType": "Tipe",
+      "colAmount": "Nominal",
+      "typeIn": "Masuk",
+      "typeOut": "Keluar",
+      "footerBrand": "FinTrack Personal Financial Management",
+      "footerAuto": "Dokumen rekapitulasi sah ini dicetak otomatis secara waktu nyata.",
+      "footerPrivacy": "Kerahasiaan data finansial dilindungi oleh sistem akun pengguna.",
+      "signedBy": "Mengetahui / Penanggung Jawab,",
+      "ownerRole": "Pemilik Portofolio Keuangan"
+    },
+    "emptyTitle": "Belum Ada Pengeluaran Tercatat",
+    "emptyDesc": "Rincian persentase pengeluaran per kategori akan muncul di sini setelah Anda mencatat transaksi pengeluaran."
+  },
+  "settings": {
+    "heroBadge": "Akun, Keamanan & Preferensi",
+    "loadDemoBtn": "Isi Data Contoh Sekarang",
+    "demoConfirmAlert": "Memuat data contoh akan menimpa seluruh dompet, transaksi, anggaran, dan target tabungan Anda saat ini. Lanjutkan?",
+    "demoLoadedAlert": "Data contoh berhasil dimuat! Semua grafik dan tabel terisi lengkap.",
+    "demoData": {
+      "walletBank1": "BCA Utama",
+      "walletBank2": "Mandiri Prioritas",
+      "walletEwallet": "GoPay / OVO",
+      "walletCash": "Uang Tunai",
+      "txSalary": "Gaji Bulanan Software Engineer",
+      "txFreelance": "Bonus Proyek Freelance UI/UX",
+      "txGroceries": "Belanja Supermarket & Kebutuhan Rumah",
+      "txLunch": "Makan Siang & Kopi Mingguan",
+      "txBills": "Tagihan Listrik & WiFi Fiber Optic",
+      "txTransport": "Bensin & Tol Transportasi",
+      "goalLaptop": "MacBook Pro M3 Max",
+      "goalEmergency": "Dana Darurat 6 Bulan",
+      "goalVacation": "Liburan Akhir Tahun ke Jepang"
+    },
+    "heroTitle": "Pengaturan Akun & Preferensi",
+    "cards": {
+      "userProfile": {
+        "label": "Profil Pengguna",
+        "insight": "Portofolio finansial atas nama {name} tersinkronisasi otomatis."
+      },
+      "security": {
+        "label": "Keamanan Akun",
+        "pinActiveValue": "PIN Aktif",
+        "pinUnsetValue": "PIN Belum Diatur",
+        "privacyOnDetail": "Mode Privasi Aktif",
+        "privacyOffDetail": "Mode Privasi Nonaktif",
+        "insight": "Kelola PIN keamanan 6-digit dan Mode Privasi Saldo di tab Keamanan & Privasi."
+      },
+      "preferences": {
+        "label": "Preferensi Aktif",
+        "detail": "Siklus gajian: Tgl {day}",
+        "insight": "Mata uang utama {currency} dengan siklus gajian setiap tanggal {day}."
+      }
+    },
+    "tabs": {
+      "profil": "Profil & Akun",
+      "preferensi": "Preferensi Finansial",
+      "keamanan": "Keamanan & Privasi",
+      "notifikasi": "Notifikasi & Peringatan",
+      "data": "Cadangan & Pemulihan"
+    },
+    "profile": {
+      "defaultRole": "Analis Keuangan Pribadi",
+      "defaultBio": "Pengelola arus kas dan portofolio aset FinTrack personal.",
+      "activeBadge": "Aktif",
+      "savedSuccess": "Profil berhasil disimpan ke akun Anda!",
+      "saveFailed": "Gagal menyimpan profil.",
+      "currentPwdRequiredAlert": "Masukkan kata sandi saat ini untuk mengubah alamat email.",
+      "nameLabel": "Nama Lengkap",
+      "emailLabel": "Alamat Email",
+      "currentPwdForEmailLabel": "Kata Sandi Saat Ini (wajib untuk ubah email)",
+      "currentPwdPlaceholder": "Masukkan kata sandi saat ini",
+      "phoneLabel": "No. Telepon / WA",
+      "roleLabel": "Profesi / Jabatan",
+      "bioLabel": "Bio / Catatan Keuangan",
+      "saveBtn": "Simpan Perubahan Profil"
+    },
+    "password": {
+      "title": "Kata Sandi & Kredensial",
+      "subtitle": "Perbarui kata sandi masuk akun FinTrack Anda",
+      "mismatchMsg": "Konfirmasi kata sandi baru tidak cocok!",
+      "successMsg": "Kata sandi berhasil diperbarui dengan aman!",
+      "failedMsg": "Gagal memperbarui kata sandi.",
+      "currentLabel": "Kata Sandi Saat Ini",
+      "newLabel": "Kata Sandi Baru",
+      "newPlaceholder": "Minimal 8 karakter unik",
+      "confirmLabel": "Konfirmasi Kata Sandi Baru",
+      "confirmPlaceholder": "Ketik ulang kata sandi baru",
+      "securityTitle": "Standar Keamanan:",
+      "rule1": "Minimal kombinasi 8 karakter",
+      "rule2": "Disimpan aman dengan hash di server",
+      "submitBtn": "Perbarui Kata Sandi"
+    },
+    "preferences": {
+      "languageTitle": "Bahasa & Wilayah Tampilan",
+      "languageSubtitle": "Sesuaikan bahasa dan format tanggal di seluruh aplikasi FinTrack",
+      "languageLabel": "Bahasa & Wilayah Aktif",
+      "currencyTitle": "Mata Uang & Format Angka",
+      "currencySubtitle": "Penyajian nominal portofolio",
+      "mainCurrencyLabel": "Mata Uang Utama",
+      "currencies": {
+        "IDR": "Rupiah",
+        "USD": "US Dollar",
+        "EUR": "Euro",
+        "SGD": "SG Dollar"
+      },
+      "paydayLabel": "Hari Siklus Gajian",
+      "payday1": "Tanggal 1 (Awal Bulan Kalender)",
+      "payday15": "Tanggal 15 (Tengah Bulan)",
+      "payday25": "Tanggal 25 (Gajian Korporat / Swasta)",
+      "payday28": "Tanggal 28 (Akhir Bulan Finansial)",
+      "paydayHint": "Perhitungan kuota limit anggaran disesuaikan dari tanggal siklus ini.",
+      "separatorLabel": "Format Pemisah Ribuan",
+      "dotTitle": "Titik (ID)",
+      "dotExample": "Contoh: Rp 15.500.000",
+      "commaTitle": "Koma (AS)",
+      "commaExample": "Contoh: $ 15,500,000",
+      "allocatorTitle": "Kalkulator Alokasi (Metode 50/30/20)",
+      "allocatorSubtitle": "Formula pembagian pendapatan bulanan",
+      "needsShort": "Kebutuhan ({pct}%)",
+      "wantsShort": "Keinginan ({pct}%)",
+      "savingsShort": "Tabungan ({pct}%)",
+      "needsLabel": "Kebutuhan Pokok (Needs)",
+      "wantsLabel": "Keinginan & Gaya Hidup (Wants)",
+      "savingsLabel": "Investasi & Dana Darurat (Savings)",
+      "ratioError": "Total rasio Kebutuhan + Keinginan + Tabungan harus tepat 100%.",
+      "savedSuccess": "Preferensi berhasil disimpan ke akun Anda.",
+      "saveFailed": "Gagal menyimpan preferensi.",
+      "hintText": "Simpan perubahan mata uang, format, siklus gajian, dan rasio anggaran ke akun.",
+      "saveBtn": "Simpan Preferensi",
+      "ratioTotalLabel": "Total: {total}%"
+    },
+    "security": {
+      "title": "Privasi Tampilan",
+      "subtitle": "Proteksi kerahasiaan nominal",
+      "privacyTitle": "Mode Privasi Saldo",
+      "privacyDesc": "Samarkan saldo dengan karakter bintang (••••••)",
+      "saveBtn": "Simpan Privasi",
+      "privacyDisablePinRequired": "Masukkan PIN 6-digit untuk menonaktifkan Mode Privasi Saldo.",
+      "privacyPinLabel": "Verifikasi PIN 6-Digit untuk Membuka Privasi Saldo",
+      "pinTitle": "PIN Keamanan Transaksi (6-Digit)",
+      "pinSubtitle": "Otorisasi pemulihan cadangan dan buka mode privasi",
+      "pinStatusActive": "Aktif",
+      "pinStatusUnset": "Belum Diatur",
+      "pinCurrentPwdRequired": "Masukkan kata sandi akun saat ini.",
+      "pinInvalidLength": "PIN baru harus terdiri dari tepat 6 digit angka.",
+      "pinMismatch": "Konfirmasi PIN baru tidak cocok.",
+      "pinUpdated": "PIN keamanan 6-digit berhasil diperbarui.",
+      "pinUpdateFailed": "Gagal memperbarui PIN keamanan.",
+      "pinCurrentPwdLabel": "Kata Sandi Akun Saat Ini",
+      "pinNewLabel": "PIN Baru (6 Digit)",
+      "pinConfirmLabel": "Konfirmasi PIN Baru",
+      "pinUpdateBtn": "Perbarui PIN",
+      "pinEnableBtn": "Aktifkan PIN",
+      "pinDisableBtn": "Nonaktifkan PIN",
+      "pinDisabled": "PIN keamanan 6-digit berhasil dinonaktifkan."
+    },
+    "notifications": {
+      "quotaTitle": "Peringatan Kuota Anggaran",
+      "quotaSubtitle": "Kontrol preventif pengeluaran",
+      "quota80Title": "Peringatan Kuota >80%",
+      "quota80Desc": "Beri peringatan saat belanja mendekati batas plafon",
+      "lowBalanceTitle": "Peringatan Saldo Kritis",
+      "lowBalanceDesc": "Beri peringatan saat total kas < {amount}",
+      "hintText": "Simpan pengaturan notifikasi ke akun Anda.",
+      "saveBtn": "Simpan Notifikasi"
+    },
+    "backup": {
+      "exportTitle": "Ekspor Cadangan Data (JSON)",
+      "exportSubtitle": "Unduh seluruh riwayat transaksi & dompet",
+      "exportDesc": "Amankan seluruh data keuangan Anda ke file format JSON standar. File ini dapat Anda simpan secara lokal atau dipulihkan kembali kapan saja.",
+      "exportBtn": "Unduh File Cadangan JSON",
+      "importTitle": "Pulihkan Data dari Cadangan",
+      "importSubtitle": "Pulihkan data dari file JSON",
+      "importDesc": "Pilih file cadangan JSON FinTrack yang telah Anda unduh sebelumnya untuk mengembalikan seluruh transaksi, rekening dompet, dan pos anggaran.",
+      "importBtn": "Pilih & Unggah File Cadangan JSON",
+      "fileTooLargeAlert": "Ukuran file cadangan melebihi batas 10 MB.",
+      "invalidFileAlert": "File cadangan tidak valid: {msg}",
+      "importSuccessAlert": "Data berhasil dipulihkan dari cadangan JSON dan akan disinkronkan ke server.",
+      "dangerResetTitle": "Zona Berbahaya: Reset Data Aplikasi",
+      "dangerResetDesc": "Hapus seluruh riwayat transaksi, dompet kustom, dan kembalikan portofolio ke pengaturan awal.",
+      "dangerResetBtn": "Reset Seluruh Data Sekarang",
+      "dangerDeleteTitle": "Zona Berbahaya: Hapus Akun Permanen",
+      "dangerDeleteDesc": "Hapus akun FinTrack beserta seluruh transaksi, dompet, anggaran, dan target tabungan secara permanen.",
+      "dangerDeleteBtn": "Hapus Akun Permanen",
+      "importModalTitle": "Konfirmasi Pulihkan Cadangan",
+      "importModalWarn": "Mengimpor file {file} akan menimpa seluruh data dompet, transaksi, anggaran, dan target tabungan di server.",
+      "walletsCount": "Dompet",
+      "txCount": "Transaksi",
+      "budgetsCount": "Anggaran",
+      "goalsCount": "Target Tabungan",
+      "exportedAt": "Tanggal ekspor: {date}",
+      "importConfirmBtn": "Timpa & Pulihkan Data",
+      "resetModalTitle": "Konfirmasi Reset Data",
+      "resetModalDesc": "Seluruh transaksi, dompet, anggaran, dan target tabungan akan dihapus permanen. Masukkan kata sandi akun Anda untuk melanjutkan.",
+      "accountPwdLabel": "Kata Sandi Akun",
+      "accountPwdPlaceholder": "Masukkan kata sandi Anda",
+      "resetConfirmPwdErr": "Masukkan kata sandi akun Anda untuk konfirmasi.",
+      "resetFailedErr": "Gagal mereset data.",
+      "resetting": "Mereset...",
+      "resetConfirmBtn": "Reset Permanen",
+      "deleteModalTitle": "Konfirmasi Hapus Akun Permanen",
+      "deleteModalDesc": "Tindakan ini tidak dapat dibatalkan. Seluruh akun, sesi aktif, transaksi, dompet, anggaran, dan target tabungan Anda akan dihapus permanen.",
+      "deletePwdErr": "Kata sandi tidak cocok atau gagal menghapus akun.",
+      "deleting": "Menghapus...",
+      "deleteConfirmBtn": "Hapus Akun Saya",
+      "validation": {
+        "rootObj": "Struktur root JSON harus berupa objek FinTrack yang valid.",
+        "walletsArray": "Daftar dompet wajib berupa array berisi 1–500 item.",
+        "finiteRange": "{label} harus berupa angka antara {min} dan {max}.",
+        "walletName": "Dompet #{idx} harus memiliki nama teks yang valid.",
+        "walletBalanceLabel": "Saldo dompet #{idx}",
+        "txArray": "Daftar transaksi harus berupa array maksimal 50.000 item.",
+        "txObject": "Transaksi #{idx} bukan objek yang valid.",
+        "txTitle": "Judul transaksi #{idx} tidak valid.",
+        "txType": "Tipe transaksi #{idx} harus berupa pemasukan (income) atau pengeluaran (expense).",
+        "txCategory": "Kategori transaksi #{idx} tidak valid.",
+        "txDate": "Tanggal transaksi #{idx} harus berformat YYYY-MM-DD.",
+        "txAmountLabel": "Nominal transaksi #{idx}",
+        "budgetArray": "Daftar anggaran harus berupa array maksimal 500 item.",
+        "budgetCategory": "Anggaran #{idx} harus memiliki kategori yang valid.",
+        "budgetLimitLabel": "Batas anggaran #{idx}",
+        "goalArray": "Daftar target tabungan harus berupa array maksimal 500 item.",
+        "goalTitle": "Target #{idx} harus memiliki judul yang valid.",
+        "goalTargetLabel": "Nominal target #{idx}",
+        "goalCurrentLabel": "Nominal terkumpul #{idx}",
+        "goalExceed": "Nominal terkumpul Target #{idx} tidak boleh melebihi target."
+      },
+      "pinRequired": "Masukkan PIN keamanan 6-digit untuk memulihkan data.",
+      "pinVerifyRequired": "Masukkan PIN keamanan 6-digit Anda.",
+      "pinMismatch": "PIN keamanan tidak cocok.",
+      "pinLabel": "Verifikasi PIN Keamanan (6-Digit)",
+      "pinVerifying": "Memverifikasi..."
+    }
+  },
+  "help": {
+    "heroBadge": "Pusat Panduan & FAQ Sistem",
+    "heroTitle": "Pusat Bantuan",
+    "cards": {
+      "faq": {
+        "label": "Tanya Jawab (FAQ)",
+        "detail": "Panduan cepat penggunaan fitur",
+        "value": "FAQ Sistem",
+        "insight": "Temukan jawaban atas pertanyaan umum mengenai transaksi, dompet, anggaran, dan cadangan data."
+      },
+      "guides": {
+        "label": "Panduan Alur Sistem",
+        "detail": "Langkah operasional utama",
+        "value": "Alur Kerja",
+        "insight": "Pelajari alur pencatatan arus kas, pengelolaan anggaran, dan keamanan cadangan data."
+      },
+      "downloads": {
+        "label": "Pusat Unduhan",
+        "detail": "Manual, Panduan Ringkas & Template CSV",
+        "value": "3 Dokumen",
+        "insight": "Unduh panduan pengguna, ringkasan 50/30/20, dan contoh template CSV."
+      }
+    },
+    "tabs": {
+      "faq": "Tanya Jawab (FAQ)",
+      "panduan": "Panduan Alur Sistem",
+      "unduhan": "Pusat Unduhan"
+    },
+    "searchLabel": "Cari solusi kendala",
+    "searchPlaceholder": "Cari solusi kendala transaksi, dompet, cetak...",
+    "faqCategories": [
+      {
+        "id": "all",
+        "label": "Semua Kategori"
+      },
+      {
+        "id": "Transaksi",
+        "label": "Transaksi"
+      },
+      {
+        "id": "Dompet",
+        "label": "Dompet"
+      },
+      {
+        "id": "Anggaran",
+        "label": "Anggaran"
+      },
+      {
+        "id": "Keamanan",
+        "label": "Keamanan"
+      },
+      {
+        "id": "Laporan",
+        "label": "Laporan"
+      }
+    ],
+    "faqs": [
+      {
+        "id": "faq-1",
+        "categoryId": "Transaksi",
+        "categoryLabel": "Transaksi",
+        "q": "Bagaimana cara mencatat mutasi pemasukan dan pengeluaran baru?",
+        "a": "Klik tombol \"+ Catat Transaksi\" di navigasi atas atau tombol \"+ Tambah Transaksi\" di menu Transaksi. Pilih jenis arus kas (Pemasukan atau Pengeluaran), masukkan nominal angka, tentukan tanggal, pilih dompet rekening penampung (misal: BCA Utama, Mandiri, GoPay, OVO), dan pilih kategori pos anggaran yang sesuai."
+      },
+      {
+        "id": "faq-2",
+        "categoryId": "Transaksi",
+        "categoryLabel": "Transaksi",
+        "q": "Apakah transaksi yang salah input bisa diubah atau dihapus?",
+        "a": "Bisa. Pada tabel riwayat di halaman Transaksi, klik ikon pensil untuk mengubah data nominal/kategori, atau klik ikon tempat sampah merah untuk menghapus transaksi. Saldo dompet yang bersangkutan akan langsung terkoreksi otomatis."
+      },
+      {
+        "id": "faq-3",
+        "categoryId": "Dompet",
+        "categoryLabel": "Dompet",
+        "q": "Bagaimana cara menambahkan rekening bank atau dompet digital?",
+        "a": "Buka menu \"Dompet\" di panel navigasi kiri, lalu klik tombol \"+ Tambah Dompet Baru\". Masukkan nama akun (contoh: BCA Utama, Mandiri Prioritas, GoPay, OVO), pilih tipe dompet (Bank, Dompet Digital, atau Kas Tunai), serta saldo awal Anda."
+      },
+      {
+        "id": "faq-4",
+        "categoryId": "Anggaran",
+        "categoryLabel": "Anggaran",
+        "q": "Bagaimana sistem peringatan kuota batas anggaran bekerja?",
+        "a": "Di menu \"Anggaran\", Anda dapat menentukan batas pengeluaran bulanan per kategori (misal: Belanja Rp 1.500.000, Makanan Rp 800.000). FinTrack akan menghitung akumulasi pengeluaran kategori tersebut secara otomatis dan memberi peringatan visual jika telah melampaui batas."
+      },
+      {
+        "id": "faq-5",
+        "categoryId": "Keamanan",
+        "categoryLabel": "Keamanan",
+        "q": "Bagaimana cara menyamarkan saldo saat di tempat umum?",
+        "a": "Buka menu \"Pengaturan\" -> pilih tab \"Keamanan & Privasi\" -> aktifkan opsi \"Mode Privasi Saldo\". Pengaturan privasi tersebut tersimpan di preferensi akun Anda."
+      },
+      {
+        "id": "faq-6",
+        "categoryId": "Laporan",
+        "categoryLabel": "Laporan",
+        "q": "Bagaimana cara mencetak struk audit atau mengekspor laporan ke format PDF?",
+        "a": "Buka menu \"Laporan\", periksa ringkasan mutasi dan buku besar audit, lalu klik tombol \"Cetak / Ekspor Laporan\" di pojok kanan atas. Dialog cetak peramban akan memunculkan pratinjau lembar laporan resmi yang siap dicetak atau disimpan sebagai PDF."
+      },
+      {
+        "id": "faq-7",
+        "categoryId": "Keamanan",
+        "categoryLabel": "Keamanan",
+        "q": "Di mana seluruh data transaksi saya disimpan, dan apakah aman?",
+        "a": "Seluruh riwayat finansial Anda tersimpan aman di server akun FinTrack Anda dan tidak dibagikan ke pihak ketiga mana pun. Anda juga dapat mengekspor seluruh data ke file cadangan JSON kapan saja melalui menu Pengaturan -> Cadangan & Pemulihan."
+      },
+      {
+        "id": "faq-8",
+        "categoryId": "Anggaran",
+        "categoryLabel": "Anggaran",
+        "q": "Bagaimana cara melacak target tabungan hingga tercapai?",
+        "a": "Masuk ke menu \"Target Tabungan\", klik tombol \"+ Tambah Target Impian\". Tentukan nama tujuan (misal: \"Dana Darurat 6 Bulan\"), target nominal, dan jumlah yang sudah terkumpul. FinTrack akan menampilkan persentase progres secara otomatis."
+      }
+    ],
+    "helpfulQuestion": "Apakah jawaban ini membantu?",
+    "helpfulThanks": "Terima kasih atas tanggapan Anda!",
+    "copySuccessAlert": "Teks tanya jawab berhasil disalin ke papan klip!",
+    "copyBtn": "Salin Solusi",
+    "tryReady": "Siap mencoba di sistem Anda?",
+    "guides": [
+      {
+        "id": "cashflow",
+        "title": "Manajemen Multi-Dompet & Arus Kas",
+        "tag": "Panduan Dasar",
+        "targetPage": "Dompet",
+        "actionLabel": "Buka Halaman Dompet",
+        "desc": "Panduan menyeluruh untuk mengatur rekening bank, dompet digital, dan kas tunai agar mutasi tercatat rapi dan saldo selalu sinkron otomatis.",
+        "steps": [
+          {
+            "no": "01",
+            "title": "Daftarkan Akun & Rekening Anda",
+            "desc": "Buka menu Dompet, tambahkan rekening bank (BCA, Mandiri) atau dompet digital (GoPay, OVO) dengan saldo awal terkini."
+          },
+          {
+            "no": "02",
+            "title": "Catat Mutasi Harian",
+            "desc": "Setiap kali menerima pemasukan gaji atau pengeluaran belanja, klik \"+ Catat Transaksi\" dan arahkan ke dompet tujuan."
+          },
+          {
+            "no": "03",
+            "title": "Pantau Saldo Bersih & Tren Mutasi",
+            "desc": "Periksa Dashboard utama untuk melihat pergerakan arus kas harian dan komposisi pengeluaran terbesar Anda."
+          }
+        ]
+      },
+      {
+        "id": "budgeting",
+        "title": "Menerapkan Pola Anggaran 50/30/20",
+        "tag": "Strategi Finansial",
+        "targetPage": "Anggaran",
+        "actionLabel": "Buka Halaman Anggaran",
+        "desc": "Strategi perencanaan keuangan modern: 50% alokasi kebutuhan pokok, 30% pengeluaran gaya hidup, dan 20% tabungan masa depan serta dana darurat.",
+        "steps": [
+          {
+            "no": "01",
+            "title": "Sesuaikan Rasio di Pengaturan",
+            "desc": "Buka tab Preferensi Finansial di Pengaturan dan sesuaikan penggeser alokasi 50% Kebutuhan, 30% Keinginan, 20% Tabungan."
+          },
+          {
+            "no": "02",
+            "title": "Kunci Batas Kuota Kategori",
+            "desc": "Masuk ke menu Anggaran, tentukan batas bulanan untuk pos belanja, makanan, tagihan, dan transportasi."
+          },
+          {
+            "no": "03",
+            "title": "Evaluasi Peringatan Batas",
+            "desc": "Sistem memberi peringatan visual saat pengeluaran melebihi batas kuota bulanan agar tidak mengalami defisit."
+          }
+        ]
+      },
+      {
+        "id": "reporting",
+        "title": "Audit Keuangan & Cetak Struk Resmi",
+        "tag": "Pelaporan & Arsip",
+        "targetPage": "Laporan",
+        "actionLabel": "Buka Halaman Laporan",
+        "desc": "Proses verifikasi buku besar transaksi dan penerbitan lembar laporan formal bersih yang siap dicetak atau diekspor ke PDF.",
+        "steps": [
+          {
+            "no": "01",
+            "title": "Pilih Rentang Periode Laporan",
+            "desc": "Buka menu Laporan dan periksa daftar transaksi mutasi yang ingin diaudit atau dilaporkan."
+          },
+          {
+            "no": "02",
+            "title": "Verifikasi Rekapitulasi Kas Bersih",
+            "desc": "Pastikan total akumulasi pemasukan, pengeluaran, dan sisa arus kas riil telah seimbang."
+          },
+          {
+            "no": "03",
+            "title": "Cetak Dokumen Resmi",
+            "desc": "Klik tombol \"Cetak / Ekspor Laporan\" di pojok kanan atas, lalu pilih simpan sebagai PDF atau cetak ke printer."
+          }
+        ]
+      },
+      {
+        "id": "security",
+        "title": "Protokol Keamanan & Cadangan JSON",
+        "tag": "Keamanan Data",
+        "targetPage": "Pengaturan",
+        "actionLabel": "Buka Pengaturan Keamanan",
+        "desc": "Pengaturan privasi akun, perlindungan kata sandi, serta tata cara pencadangan dan pemulihan data JSON secara mandiri.",
+        "steps": [
+          {
+            "no": "01",
+            "title": "Atur Mode Privasi",
+            "desc": "Buka menu Pengaturan -> Keamanan & Privasi untuk mengelola preferensi privasi nominal Anda."
+          },
+          {
+            "no": "02",
+            "title": "Unduh Cadangan JSON Berkala",
+            "desc": "Masuk ke tab Cadangan & Pemulihan di Pengaturan, lalu klik \"Unduh File Cadangan JSON\" untuk arsip luring mandiri."
+          },
+          {
+            "no": "03",
+            "title": "Pulihkan Data Saat Pindah Perangkat",
+            "desc": "Gunakan fitur \"Pulihkan Data dari Cadangan\" untuk mengembalikan seluruh mutasi dengan cepat."
+          }
+        ]
+      }
+    ],
+    "guideFallbackTitle": "Panduan Alur Sistem FinTrack",
+    "guideFallbackDesc": "Pilih topik di samping kiri untuk membaca alur langkah demi langkah.",
+    "downloads": {
+      "title": "Pusat Unduhan Resmi",
+      "subtitle": "Unduh file panduan manual, ringkasan anggaran 50/30/20, dan contoh format CSV transaksi.",
+      "downloadBtn": "Unduh",
+      "errorAlert": "Gagal mengunduh dokumen: {msg}",
+      "items": [
+        {
+          "title": "Buku Manual Lengkap Pengguna (.txt)",
+          "desc": "Dokumentasi alur kerja dan fitur utama FinTrack.",
+          "type": "manual"
+        },
+        {
+          "title": "Panduan Ringkas Pola Anggaran 50/30/20 (.txt)",
+          "desc": "Panduan pembagian pos primer, gaya hidup, dan tabungan.",
+          "type": "cheatsheet"
+        },
+        {
+          "title": "Contoh Template CSV Mutasi Transaksi (.csv)",
+          "desc": "Format contoh spreadsheet untuk referensi pencatatan transaksi.",
+          "type": "template"
+        }
+      ],
+      "files": {
+        "manualName": "FinTrack_Manual_Panduan_Pengguna.txt",
+        "manualContent": "=====================================================\nPANDUAN PENGGUNA FINTRACK (FINANCIAL MANAGEMENT)\n=====================================================\n\n1. PENDAHULUAN\nFinTrack adalah aplikasi keuangan pribadi untuk mencatat mutasi\narus kas, mengelola multi-rekening, mengontrol anggaran, dan\nmenghasilkan laporan keuangan.\n\n2. FITUR UTAMA\n- Dashboard Ringkasan Arus Kas\n- Manajemen Multi-Dompet (Bank, Dompet Digital, Kas Tunai)\n- Pencatatan Mutasi Arus Kas (Pemasukan & Pengeluaran)\n- Batas Anggaran Kategori & Pelacakan Target Tabungan\n- Cetak Laporan & Ekspor/Impor Cadangan JSON\n\n3. PANDUAN PENGOPERASIAN\n- Menambah Transaksi: Buka menu 'Transaksi' -> Klik '+ Tambah Transaksi'.\n- Menambah Rekening: Buka menu 'Dompet' -> Klik '+ Tambah Dompet Baru'.\n- Mengatur Anggaran: Buka menu 'Anggaran' untuk menambah batas per kategori.\n- Ekspor/Pulihkan Cadangan: Buka 'Pengaturan' -> Tab 'Cadangan & Pemulihan'.\n",
+        "cheatsheetName": "Panduan_Ringkas_Rasio_Finansial_50_30_20.txt",
+        "cheatsheetContent": "=====================================================\nPANDUAN RINGKAS METODE ANGGARAN 50/30/20 FINTRACK\n=====================================================\n\n1. 50% KEBUTUHAN POKOK (NEEDS)\nPengeluaran wajib untuk kelangsungan hidup:\n- Makanan pokok & belanja kebutuhan bulanan\n- Tagihan listrik, air, internet, & sewa tempat tinggal\n- Transportasi kerja (bensin, tol, transportasi umum)\n- Biaya kesehatan, asuransi, & obat rutin\n\n2. 30% KEINGINAN & GAYA HIDUP (WANTS)\nPengeluaran rekreasional yang fleksibel:\n- Langganan streaming & hiburan\n- Makan di restoran / kafe\n- Belanja hobi & gaya hidup\n- Liburan akhir pekan & rekreasi\n\n3. 20% TABUNGAN & INVESTASI (SAVINGS)\nPengalokasian masa depan finansial:\n- Dana darurat (minimal 3-6 bulan pengeluaran wajib)\n- Investasi terukur (saham, reksadana, emas)\n- Tabungan target pembelian aset jangka panjang\n",
+        "templateName": "Template_Impor_Mutasi_FinTrack.csv",
+        "templateContent": "Tanggal,Judul_Transaksi,Kategori,Tipe,Nominal,Dompet\n2026-11-11,Gaji Bulanan Software Engineer,Gaji,Pemasukan,10500000,BCA Utama\n2026-11-11,Bonus Proyek Freelance UI/UX,Freelance,Pemasukan,4500000,Mandiri Prioritas\n2026-11-11,Belanja Supermarket Kebutuhan Rumah,Belanja,Pengeluaran,1250000,BCA Utama\n2026-11-11,Makan Siang & Kopi Mingguan,Makanan,Pengeluaran,420000,GoPay\n2026-11-11,Tagihan Listrik & Internet,Tagihan,Pengeluaran,850000,Mandiri Prioritas\n2026-11-11,Bensin & Tol Transportasi,Transportasi,Pengeluaran,350000,GoPay\n"
+      }
+    },
+    "copiedBtn": "Solusi Tersalin"
+  }
+}

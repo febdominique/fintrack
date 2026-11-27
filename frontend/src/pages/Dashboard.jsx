@@ -1,246 +1,250 @@
-import React, { useMemo, useState, useEffect } from 'react';
-import { ArrowDownLeft, ArrowUpRight, Activity, ChartNoAxesCombined, PieChart as PieChartIcon, Wallet, Sparkles, Plus } from 'lucide-react';
+import React, { useMemo } from 'react';
+import { ArrowDownLeft, ArrowUpRight, ChartNoAxesCombined, PieChart as PieChartIcon, Wallet, Plus, AlertCircle } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, Pie, PieChart as RechartsPieChart, Cell } from 'recharts';
-import { today } from '../utils/constants';
-import { money } from '../utils/helpers';
+import { getActiveCycleRange, isDateInCycleRange, money, getLowBalanceThreshold, isPrivacyMode } from '../utils/helpers';
 import TransactionTable from '../components/TransactionTable';
+import CinemaHeroBanner, { CINEMA_PRIMARY_BTN } from '../components/CinemaHeroBanner';
+import { useI18n } from '../i18n/I18nContext';
 
 const chartColors = ['#38bdf8', '#3b82f6', '#818cf8', '#a855f7', '#06b6d4', '#f59e0b', '#ec4899'];
 
-export default function Dashboard({ data, totals, onAdd, setActive }) {
-  const [activeCard, setActiveCard] = useState(0);
+export default function Dashboard({ data, onAdd, setActive, paydayCycle = 25, notifyBudget80 = true, notifyLowBalance = true }) {
+  const { appT, tr, translateNav, translateCategory, locationId, timezone } = useI18n();
 
-  // 1. Grafik bulanan dengan parsing string "YYYY-MM-DD"
-  const monthly = useMemo(() => { 
-    const labels = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des']; 
-    
-    return labels.map((label, i) => {
-      const targetMonthNum = i + 1;
+  // 1. Rentang siklus gajian aktif (seragam dengan halaman Anggaran & Pengaturan)
+  const activeCycleRange = useMemo(() => getActiveCycleRange(paydayCycle), [paydayCycle]);
 
-      return {
-        month: label,
-        income: data.transactions.filter(t => {
-          if (!t.date || typeof t.date !== 'string') return false;
-          const parts = t.date.split('-');
-          if (parts.length < 2) return false;
-          return parseInt(parts[1], 10) === targetMonthNum && t.type === 'income';
-        }).reduce((s, t) => s + t.amount, 0),
+  const activePeriodLabel = activeCycleRange.label;
 
-        expense: data.transactions.filter(t => {
-          if (!t.date || typeof t.date !== 'string') return false;
-          const parts = t.date.split('-');
-          if (parts.length < 2) return false;
-          return parseInt(parts[1], 10) === targetMonthNum && t.type === 'expense';
-        }).reduce((s, t) => s + t.amount, 0)
-      };
-    }); 
-  }, [data.transactions]);
+  const activeYear = activeCycleRange.year;
 
-  const expenses = data.transactions.filter(t => t.type === 'expense'); 
-  const byCategory = Object.entries(expenses.reduce((a, t) => (a[t.category] = (a[t.category] || 0) + t.amount, a), {})).map(([name, value]) => ({ name, value }));
+  // 2. Grafik bulanan dengan satu loop O(N) pada tahun aktif
+  const monthly = useMemo(() => {
+    const labels = appT.common.months || ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    const buckets = labels.map((label) => ({ month: label, income: 0, expense: 0 }));
 
-  // 2. Total keseluruhan
-  const totalIncomeAll = data.transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
-  const totalExpenseAll = data.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
-  const initialWalletsBalance = data.wallets.reduce((s, w) => s + Number(w.balance || 0), 0);
-  
-  const currentBalance = initialWalletsBalance + totalIncomeAll - totalExpenseAll;
-
-  // 3. Deteksi bulan aktif
-  const activeMonthPrefix = useMemo(() => {
-    if (data.transactions.length > 0) {
-      const sorted = [...data.transactions].sort((a, b) => b.date.localeCompare(a.date));
-      return sorted[0].date.slice(0, 7);
+    for (const t of data.transactions || []) {
+      if (!t?.date || typeof t.date !== 'string') continue;
+      const parts = t.date.split('-');
+      if (parts.length < 2 || parts[0] !== activeYear) continue;
+      const monthIdx = parseInt(parts[1], 10) - 1;
+      if (monthIdx < 0 || monthIdx >= buckets.length) continue;
+      const amount = Number(t.amount || 0);
+      if (t.type === 'income') buckets[monthIdx].income += amount;
+      else if (t.type === 'expense') buckets[monthIdx].expense += amount;
     }
-    return today.slice(0, 7);
-  }, [data.transactions]);
 
-  const incomeThisMonth = data.transactions
-    .filter(t => t.date && t.date.startsWith(activeMonthPrefix) && t.type === 'income')
-    .reduce((s, t) => s + t.amount, 0);
+    return buckets;
+  }, [data.transactions, appT.common.months, activeYear]);
 
-  const expenseThisMonth = data.transactions
-    .filter(t => t.date && t.date.startsWith(activeMonthPrefix) && t.type === 'expense')
-    .reduce((s, t) => s + t.amount, 0);
+  // 3. Agregasi total keseluruhan, periode aktif, kategori pie, dan spentByCategory dalam satu pass O(T)
+  const {
+    totalIncomeAll,
+    totalExpenseAll,
+    incomeThisMonth,
+    expenseThisMonth,
+    spentByCategory,
+    byCategory,
+  } = useMemo(() => {
+    let incAll = 0;
+    let expAll = 0;
+    let incPeriod = 0;
+    let expPeriod = 0;
+    const catMap = new Map();
 
+    for (const t of data.transactions || []) {
+      const amount = Number(t.amount || 0);
+      const inPeriod = isDateInCycleRange(t.date, activeCycleRange);
+      if (t.type === 'income') {
+        incAll += amount;
+        if (inPeriod) incPeriod += amount;
+      } else if (t.type === 'expense') {
+        expAll += amount;
+        if (inPeriod) {
+          expPeriod += amount;
+          catMap.set(t.category, (catMap.get(t.category) || 0) + amount);
+        }
+      }
+    }
+
+    const categories = Array.from(catMap, ([key, value]) => ({
+      key,
+      name: translateCategory(key),
+      value,
+    }));
+
+    return {
+      totalIncomeAll: incAll,
+      totalExpenseAll: expAll,
+      incomeThisMonth: incPeriod,
+      expenseThisMonth: expPeriod,
+      spentByCategory: catMap,
+      byCategory: categories,
+    };
+  }, [data.transactions, activeCycleRange, translateCategory]);
+
+  const initialWalletsBalance = useMemo(
+    () => (data.wallets || []).reduce((s, w) => s + Number(w.balance || 0), 0),
+    [data.wallets]
+  );
+
+  const currentBalance = initialWalletsBalance + totalIncomeAll - totalExpenseAll;
   const netCashFlowThisMonth = incomeThisMonth - expenseThisMonth;
-  const dateFormatted = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+
+  const lowBalanceThreshold = getLowBalanceThreshold();
+  const isLowBalance = Boolean(notifyLowBalance) && currentBalance < lowBalanceThreshold;
+
+  const budgetAlerts = useMemo(() => {
+    if (!notifyBudget80) return [];
+    return (data.budgets || [])
+      .filter((b) => Number(b.limit || 0) > 0)
+      .map((b) => {
+        const spent = spentByCategory.get(b.category) || 0;
+        const limit = Number(b.limit || 0);
+        const ratio = limit > 0 ? spent / limit : 0;
+        return {
+          id: b.id || b.category,
+          category: translateCategory(b.category),
+          percent: Math.round(ratio * 100),
+          isOver: spent > limit,
+          ratio,
+        };
+      })
+      .filter((item) => item.ratio >= 0.8);
+  }, [data.budgets, spentByCategory, notifyBudget80, translateCategory]);
+
+  const dateFormatted = new Intl.DateTimeFormat(locationId, {
+    timeZone: timezone,
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date());
 
   const metricCards = [
     {
       id: 'balance',
-      label: 'Total Saldo Kas',
-      detail: 'Akumulasi seluruh dompet & kas bersih',
+      label: appT.dashboard.cards.balance.label,
+      detail: appT.dashboard.cards.balance.detail,
       value: money(currentBalance),
       icon: Wallet,
       tone: 'blue',
-      insight: 'Saldo kas gabungan dari semua rekening & dompet Anda siap digunakan.',
+      insight: appT.dashboard.cards.balance.insight,
       targetPage: 'Dompet',
     },
     {
       id: 'income',
-      label: 'Pemasukan Bulan Ini',
-      detail: `Periode aktif: ${activeMonthPrefix}`,
+      label: appT.dashboard.cards.income.label,
+      detail: tr(appT.dashboard.cards.income.detail, { month: activePeriodLabel }),
       value: money(incomeThisMonth),
       icon: ArrowDownLeft,
       tone: 'emerald',
-      insight: `Total pemasukan yang berhasil dicatat pada periode ${activeMonthPrefix}.`,
+      insight: tr(appT.dashboard.cards.income.insight, { month: activePeriodLabel }),
       targetPage: 'Transaksi',
     },
     {
       id: 'expense',
-      label: 'Pengeluaran Bulan Ini',
-      detail: `Sisa arus kas: ${money(netCashFlowThisMonth)}`,
+      label: appT.dashboard.cards.expense.label,
+      detail: tr(appT.dashboard.cards.expense.detail, { net: money(netCashFlowThisMonth) }),
       value: money(expenseThisMonth),
       icon: ArrowUpRight,
       tone: 'amber',
-      insight: `Sisa arus kas bersih (pemasukan - pengeluaran): ${money(netCashFlowThisMonth)}.`,
+      insight: tr(appT.dashboard.cards.expense.insight, { net: money(netCashFlowThisMonth) }),
       targetPage: 'Laporan',
     },
   ];
 
-  // Auto transition kartu aktif setiap 5 detik
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setActiveCard((prev) => (prev + 1) % 3);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, []);
-
   return (
     <div className="space-y-6 transition-all duration-500 ease-out">
-      {/* 🌟 Hero Banner: Blue Mesh Gradient ala Login Page */}
-      <div
-        className="relative overflow-hidden rounded-[28px] p-6 sm:p-8 lg:p-10 text-white shadow-2xl transition-all duration-500 hover:shadow-blue-900/30"
-        style={{
-          background:
-            'radial-gradient(circle at 65% 45%, #4facfe 0%, #2563eb 45%, #1d36b8 80%, #15258c 100%)',
-        }}
-      >
-        {/* Subtle decorative light glow with gentle pulse */}
-        <div
-          className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-blue-900/40 blur-3xl animate-pulse"
-          style={{ animationDuration: '6s' }}
-        />
-        <div
-          className="pointer-events-none absolute top-1/3 -right-16 h-72 w-72 rounded-full bg-sky-300/30 blur-3xl animate-pulse"
-          style={{ animationDuration: '8s' }}
-        />
-
-        {/* Top Header Bar inside Hero */}
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-xs font-medium text-white backdrop-blur-md border border-white/20 transition-all duration-300 hover:bg-white/25 hover:scale-[1.02] shadow-sm cursor-default">
-            <span>{dateFormatted}</span>
-            <Sparkles size={13} className="text-amber-300 animate-spin" style={{ animationDuration: '10s' }} />
-          </div>
-
+      {/* 🌟 Hero Banner: Dark Cinema HUD ala Login Page */}
+      <CinemaHeroBanner
+        badge={dateFormatted}
+        actions={
           <button
+            type="button"
             onClick={onAdd}
-            className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-[#1d36b8] shadow-lg shadow-black/15 transition-all duration-300 hover:bg-blue-50 hover:scale-105 hover:shadow-xl active:scale-95"
+            className={CINEMA_PRIMARY_BTN}
           >
             <Plus size={15} />
-            <span>Tambah Transaksi</span>
+            <span>{appT.dashboard.addTx}</span>
           </button>
-        </div>
+        }
+        title={appT.dashboard.heroTitle}
+        cards={metricCards.map((card) => ({
+          ...card,
+          linkText: tr(appT.dashboard.goTo, { target: translateNav(card.targetPage) }),
+        }))}
+        onSelectCard={(_idx, card, wasActive) => {
+          if (wasActive) setActive(card.targetPage);
+        }}
+      />
 
-        {/* Hero Title & Dynamic Insight */}
-        <div className="relative z-10 mt-6 max-w-xl">
-          <h1 className="text-2xl sm:text-3xl lg:text-[38px] font-bold tracking-tight text-white leading-tight transition-transform duration-300">
-            Start your Journey
-          </h1>
-          <p className="mt-2 text-xs sm:text-sm text-blue-100/90 leading-relaxed min-h-[38px] transition-all duration-500 ease-in-out">
-            {metricCards[activeCard].insight}
-          </p>
-        </div>
-
-        {/* 3 Metric Cards: Gaya Kartu Step Login Page dengan Transisi Halus */}
-        <div className="relative z-10 mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-          {metricCards.map((card, idx) => {
-            const isActive = activeCard === idx;
-            const CardIcon = card.icon;
-
-            return (
-              <button
-                key={card.id}
-                type="button"
-                onClick={() => {
-                  if (isActive) {
-                    setActive(card.targetPage);
-                  } else {
-                    setActiveCard(idx);
-                  }
-                }}
-                className={`flex flex-col justify-between rounded-2xl p-5 text-left min-h-[145px] transition-all duration-500 ease-out cursor-pointer ${
-                  isActive
-                    ? 'bg-white text-slate-900 shadow-2xl -translate-y-2 scale-[1.03] ring-2 ring-white/60'
-                    : 'bg-white/15 text-white backdrop-blur-md border border-white/20 hover:bg-white/25 hover:-translate-y-0.5 hover:shadow-xl'
-                }`}
-              >
-                <div className="flex items-center justify-between w-full">
-                  <span
-                    className={`text-[11px] font-bold uppercase tracking-wider transition-colors duration-300 ${
-                      isActive ? 'text-slate-500' : 'text-blue-100/90'
-                    }`}
-                  >
-                    {card.label}
+      {(isLowBalance || budgetAlerts.length > 0) && (
+        <div className="space-y-2.5">
+          {isLowBalance && (
+            <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
+              <div className="flex items-center gap-2.5">
+                <AlertCircle size={16} className="shrink-0 text-rose-400" aria-hidden="true" />
+                <div>
+                  <span className="font-bold text-rose-100 block">{appT.dashboard.alerts.lowBalanceTitle}</span>
+                  <span className="text-rose-200/90">
+                    {tr(appT.dashboard.alerts.lowBalanceDesc, {
+                      balance: money(currentBalance),
+                      threshold: money(lowBalanceThreshold, { ignorePrivacy: true }),
+                    })}
                   </span>
-                  <div
-                    className={`flex h-7 w-7 items-center justify-center rounded-full transition-all duration-300 ${
-                      isActive
-                        ? 'bg-[#1e40af] text-white shadow-md scale-110'
-                        : 'bg-white/20 text-white'
-                    }`}
-                  >
-                    <CardIcon size={14} />
-                  </div>
                 </div>
-
-                <div className="mt-4">
-                  <p
-                    className={`text-xl sm:text-2xl font-bold tracking-tight transition-colors duration-300 ${
-                      isActive ? 'text-slate-900' : 'text-white'
-                    }`}
-                  >
-                    {card.value}
-                  </p>
-                  <div className="mt-1 flex items-center justify-between text-[11px]">
-                    <span
-                      className={`transition-colors duration-300 ${
-                        isActive ? 'text-slate-500 font-medium' : 'text-blue-100/80'
-                      }`}
-                    >
-                      {card.detail}
-                    </span>
-                    <span
-                      className={`font-bold transition-all ${
-                        isActive ? 'text-blue-600 underline' : 'text-blue-200/60 opacity-0 group-hover:opacity-100'
-                      }`}
-                    >
-                      Ke {card.targetPage} →
-                    </span>
-                  </div>
-                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActive('Dompet')}
+                className="rounded-xl bg-rose-500/20 border border-rose-400/30 px-3 py-1.5 text-[11px] font-bold text-rose-100 hover:bg-rose-500/30 transition-all cursor-pointer"
+              >
+                {appT.dashboard.alerts.checkWallets}
               </button>
-            );
-          })}
-        </div>
-      </div>
+            </div>
+          )}
 
-      {/* 📊 Grid Grafik: Nuansa Frosted Deep Blue dengan Transisi Hover */}
+          {budgetAlerts.length > 0 && (
+            <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+              <div className="flex items-center gap-2.5">
+                <AlertCircle size={16} className="shrink-0 text-amber-400" aria-hidden="true" />
+                <div>
+                  <span className="font-bold text-amber-100 block">{appT.dashboard.alerts.budgetAlertTitle}</span>
+                  <span className="text-amber-200/90">
+                    {tr(appT.dashboard.alerts.budgetAlertDesc, {
+                      items: budgetAlerts.map((a) => `${a.category} (${a.percent}%)`).join(', '),
+                    })}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActive('Anggaran')}
+                className="rounded-xl bg-amber-500/20 border border-amber-400/30 px-3 py-1.5 text-[11px] font-bold text-amber-100 hover:bg-amber-500/30 transition-all cursor-pointer"
+              >
+                {appT.dashboard.alerts.checkBudgets}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 📊 Grid Grafik: Nuansa Dark Cinema Glass ala Login */}
       <div className="grid gap-5 xl:grid-cols-[1.55fr_1fr]">
-        <section className="group rounded-2xl border border-white/[0.08] bg-[#0c152a]/80 p-5 backdrop-blur-xl shadow-xl shadow-black/20 transition-all duration-500 hover:border-blue-500/30 hover:shadow-2xl hover:shadow-blue-950/40 hover:-translate-y-0.5">
+        <section className="group relative overflow-hidden rounded-2xl border border-white/[0.11] bg-[#081026]/78 p-5 backdrop-blur-2xl shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.1)] transition-all duration-500 hover:border-cyan-400/35 hover:shadow-2xl hover:shadow-cyan-950/35 hover:-translate-y-0.5">
           <div className="flex items-start justify-between">
             <div>
-              <h2 className="text-sm font-bold text-white transition-colors group-hover:text-blue-300">
-                Arus kas tahun ini
+              <h2 className="text-sm font-bold text-white transition-colors group-hover:text-cyan-300">
+                {appT.dashboard.chartCashflowTitle}
               </h2>
-              <p className="mt-1 text-xs text-slate-400">Total pemasukan dan pengeluaran per bulan</p>
+              <p className="mt-1 text-xs text-slate-400">{appT.dashboard.chartCashflowSub}</p>
             </div>
-            <ChartNoAxesCombined className="text-blue-400 transition-transform duration-300 group-hover:scale-110" size={18}/>
+            <ChartNoAxesCombined className="text-cyan-400 transition-transform duration-300 group-hover:scale-110" size={18}/>
           </div>
           <div className="mt-5 h-[260px]">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={monthly} margin={{top:8,right:8,left:-18,bottom:0}}>
+              <AreaChart data={monthly} margin={{top:8,right:8,left:-8,bottom:0}}>
                 <defs>
                   <linearGradient id="incGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#38bdf8" stopOpacity={0.35}/>
@@ -251,33 +255,57 @@ export default function Dashboard({ data, totals, onAdd, setActive }) {
                     <stop offset="100%" stopColor="#818cf8" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
-                <CartesianGrid stroke="#1e293b" strokeDasharray="3 5" vertical={false}/>
+                <CartesianGrid stroke="rgba(255,255,255,0.07)" strokeDasharray="3 5" vertical={false}/>
                 <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill:'#8290a0',fontSize:10}}/>
-                <YAxis dataKey="income" axisLine={false} tickLine={false} tick={{fill:'#8290a0',fontSize:10}} tickFormatter={v=>v===0?'0':`${Math.round(v/1000000)}jt`}/>
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  width={44}
+                  tick={{fill:'#8290a0',fontSize:10}}
+                  tickFormatter={(v) => {
+                    if (isPrivacyMode()) return '•••';
+                    const abs = Math.abs(Number(v) || 0);
+                    if (abs === 0) return '0';
+                    const sign = v < 0 ? '-' : '';
+                    if (abs >= 1000000000) {
+                      const bn = abs / 1000000000;
+                      return `${sign}${Number.isInteger(bn) ? bn : bn.toFixed(1)}B`;
+                    }
+                    if (abs >= 1000000) {
+                      const jt = abs / 1000000;
+                      return `${sign}${Number.isInteger(jt) ? jt : jt.toFixed(1)}${appT.common.chartM}`;
+                    }
+                    if (abs >= 1000) {
+                      const rb = abs / 1000;
+                      return `${sign}${rb >= 10 || Number.isInteger(rb) ? Math.round(rb) : rb.toFixed(1)}${appT.common.chartK}`;
+                    }
+                    return `${sign}${Math.round(abs)}`;
+                  }}
+                />
                 <Tooltip
                   contentStyle={{
-                    background: '#0b1329',
-                    border: '1px solid rgba(59, 130, 246, 0.3)',
+                    background: '#081026',
+                    border: '1px solid rgba(56, 189, 248, 0.35)',
                     borderRadius: 12,
                     color: '#f8fafc',
                     fontSize: 11,
-                    boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.5)'
+                    boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.65)'
                   }}
                   formatter={v=>money(v)}
                 />
-                <Area dataKey="income" name="Pemasukan" stroke="#38bdf8" fill="url(#incGrad)" strokeWidth={2.5}/>
-                <Area dataKey="expense" name="Pengeluaran" stroke="#818cf8" fill="url(#expGrad)" strokeWidth={2}/>
+                <Area dataKey="income" name={appT.dashboard.chartIncomeName} stroke="#38bdf8" fill="url(#incGrad)" strokeWidth={2.5}/>
+                <Area dataKey="expense" name={appT.dashboard.chartExpenseName} stroke="#818cf8" fill="url(#expGrad)" strokeWidth={2}/>
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </section>
 
-        <section className="group rounded-2xl border border-white/[0.08] bg-[#0c152a]/80 p-5 backdrop-blur-xl shadow-xl shadow-black/20 transition-all duration-500 hover:border-blue-500/30 hover:shadow-2xl hover:shadow-blue-950/40 hover:-translate-y-0.5">
+        <section className="group relative overflow-hidden rounded-2xl border border-white/[0.11] bg-[#081026]/78 p-5 backdrop-blur-2xl shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.1)] transition-all duration-500 hover:border-cyan-400/35 hover:shadow-2xl hover:shadow-cyan-950/35 hover:-translate-y-0.5">
           <div>
-            <h2 className="text-sm font-bold text-white transition-colors group-hover:text-blue-300">
-              Komposisi pengeluaran
+            <h2 className="text-sm font-bold text-white transition-colors group-hover:text-cyan-300">
+              {appT.dashboard.chartCompTitle}
             </h2>
-            <p className="mt-1 text-xs text-slate-400">Berdasarkan kategori keseluruhan</p>
+            <p className="mt-1 text-xs text-slate-400">{appT.dashboard.chartCompSub} ({activePeriodLabel})</p>
           </div>
           {byCategory.length ? (
             <>
@@ -285,12 +313,12 @@ export default function Dashboard({ data, totals, onAdd, setActive }) {
                 <ResponsiveContainer width="100%" height="100%">
                   <RechartsPieChart>
                     <Pie data={byCategory} dataKey="value" nameKey="name" innerRadius={58} outerRadius={83} paddingAngle={3} stroke="none">
-                      {byCategory.map((x, i) => <Cell key={x.name} fill={chartColors[i % chartColors.length]}/>)}
+                      {byCategory.map((x, i) => <Cell key={x.key} fill={chartColors[i % chartColors.length]}/>)}
                     </Pie>
                     <Tooltip
                       contentStyle={{
-                        background: '#0b1329',
-                        border: '1px solid rgba(59, 130, 246, 0.3)',
+                        background: '#081026',
+                        border: '1px solid rgba(56, 189, 248, 0.35)',
                         borderRadius: 12,
                         color: '#f8fafc',
                         fontSize: 11
@@ -300,13 +328,13 @@ export default function Dashboard({ data, totals, onAdd, setActive }) {
                   </RechartsPieChart>
                 </ResponsiveContainer>
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-[10px] text-slate-400">Total keluar</span>
-                  <strong className="mt-1 text-sm text-white">{money(totalExpenseAll)}</strong>
+                  <span className="text-[10px] text-slate-400">{appT.dashboard.totalOut}</span>
+                  <strong className="mt-1 text-sm text-white">{money(expenseThisMonth)}</strong>
                 </div>
               </div>
               <div className="space-y-2 mt-3">
                 {byCategory.map((x, i) => (
-                  <div key={x.name} className="flex items-center justify-between text-xs transition-colors hover:text-white">
+                  <div key={x.key} className="flex items-center justify-between text-xs transition-colors hover:text-white">
                     <span className="flex items-center gap-2 text-slate-300">
                       <i className="h-2 w-2 rounded-full" style={{background: chartColors[i % chartColors.length]}}/>
                       {x.name}
@@ -319,29 +347,38 @@ export default function Dashboard({ data, totals, onAdd, setActive }) {
           ) : (
             <div className="flex h-[230px] flex-col items-center justify-center text-center">
               <PieChartIcon size={25} className="text-slate-600"/>
-              <p className="mt-3 text-xs text-slate-400">Belum ada pengeluaran tercatat</p>
+              <p className="mt-3 text-xs text-slate-400">{appT.dashboard.noExpense}</p>
             </div>
           )}
         </section>
       </div>
 
       {/* 🧾 Tabel Transaksi Terbaru dengan Efek Transisi Baris */}
-      <section className="group overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0c152a]/80 backdrop-blur-xl shadow-xl shadow-black/20 transition-all duration-500 hover:border-blue-500/30 hover:shadow-2xl hover:shadow-blue-950/40">
-        <div className="flex items-center justify-between border-b border-white/[.06] px-5 py-4">
+      <section className="group overflow-hidden rounded-2xl border border-white/[0.11] bg-[#081026]/78 backdrop-blur-2xl shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.1)] transition-all duration-500 hover:border-cyan-400/30">
+        <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
           <div>
-            <h2 className="text-sm font-bold text-white transition-colors group-hover:text-blue-300">
-              Transaksi terbaru
+            <h2 className="text-sm font-bold text-white transition-colors group-hover:text-cyan-300">
+              {appT.dashboard.recentTitle}
             </h2>
-            <p className="mt-1 text-[11px] text-slate-400">Aktivitas keuangan terakhir</p>
+            <p className="mt-1 text-[11px] text-slate-400">{appT.dashboard.recentSub}</p>
           </div>
           <button
             onClick={() => setActive('Transaksi')}
-            className="text-xs font-semibold text-blue-400 hover:text-blue-300 transition-all duration-200 hover:translate-x-1"
+            className="text-xs font-semibold text-cyan-300 hover:text-cyan-200 transition-all duration-200 hover:translate-x-1"
           >
-            Lihat semua →
+            {appT.dashboard.viewAll}
           </button>
         </div>
-        <TransactionTable transactions={[...data.transactions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5)} compact/>
+        <TransactionTable
+          transactions={[...data.transactions]
+            .sort((a, b) => {
+              const dateCmp = String(b.date || '').localeCompare(String(a.date || ''));
+              if (dateCmp !== 0) return dateCmp;
+              return (Number(b.id) || 0) - (Number(a.id) || 0);
+            })
+            .slice(0, 5)}
+          compact
+        />
       </section>
     </div>
   );

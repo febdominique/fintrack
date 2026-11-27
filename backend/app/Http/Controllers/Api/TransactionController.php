@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\TransactionResource;
 use App\Models\Transaction;
-use App\Models\Wallet;
+use App\Support\ApiMessages;
+use App\Support\MoneyAmount;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class TransactionController extends Controller
 {
@@ -21,6 +23,7 @@ class TransactionController extends Controller
             'type' => ['nullable', Rule::in(['income', 'expense'])],
             'month' => ['nullable', 'date_format:Y-m'],
             'q' => ['nullable', 'string', 'max:100'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
         $query = $request->user()->transactions()->with('wallet:id,name');
@@ -33,12 +36,17 @@ class TransactionController extends Controller
             $query->whereYear('date', $y)->whereMonth('date', $m);
         }
         if (! empty($filters['q'])) {
-            $term = '%'.$filters['q'].'%';
-            $query->where(fn ($w) => $w->where('title', 'like', $term)->orWhere('category', 'like', $term));
+            $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $filters['q']);
+            $term = '%'.$escaped.'%';
+            $query->where(fn ($w) => $w
+                ->whereRaw("title LIKE ? ESCAPE '!'", [$term])
+                ->orWhereRaw("category LIKE ? ESCAPE '!'", [$term]));
         }
 
+        $perPage = (int) ($filters['per_page'] ?? 50);
+
         return TransactionResource::collection(
-            $query->orderByDesc('date')->orderByDesc('id')->get()
+            $query->orderByDesc('date')->orderByDesc('id')->paginate($perPage)
         );
     }
 
@@ -47,13 +55,13 @@ class TransactionController extends Controller
         $data = $this->validated($request);
 
         $transaction = DB::transaction(function () use ($request, $data) {
-            $wallet = $this->lockOwnedWallet($request, $data['wallet_id']);
-
+            // wallets.balance menyimpan saldo awal; saldo berjalan dihitung dari transaksi
             $transaction = $request->user()->transactions()->create($data);
-            $wallet->increment('balance', $transaction->signedAmount());
+            $request->user()->increment('state_version');
 
             return $transaction;
         });
+        $request->user()->refresh();
 
         return (new TransactionResource($transaction->load('wallet:id,name')))
             ->response()->setStatusCode(201);
@@ -72,15 +80,10 @@ class TransactionController extends Controller
         $data = $this->validated($request);
 
         DB::transaction(function () use ($request, $transaction, $data) {
-            // 1) batalkan efek lama pada dompet lama, 2) terapkan efek baru pada dompet baru.
-            $oldWallet = $this->lockOwnedWallet($request, $transaction->wallet_id);
-            $oldWallet->decrement('balance', $transaction->signedAmount());
-
             $transaction->update($data);
-
-            $newWallet = $this->lockOwnedWallet($request, $transaction->wallet_id);
-            $newWallet->increment('balance', $transaction->signedAmount());
+            $request->user()->increment('state_version');
         });
+        $request->user()->refresh();
 
         return new TransactionResource($transaction->fresh('wallet:id,name'));
     }
@@ -90,33 +93,46 @@ class TransactionController extends Controller
         $this->authorizeOwner($request, $transaction);
 
         DB::transaction(function () use ($request, $transaction) {
-            $wallet = $this->lockOwnedWallet($request, $transaction->wallet_id);
-            $wallet->decrement('balance', $transaction->signedAmount());
             $transaction->delete();
+            $request->user()->increment('state_version');
         });
+        $request->user()->refresh();
 
         return response()->json(null, 204);
     }
 
     private function validated(Request $request): array
     {
-        return $request->validate([
+        if (! $request->filled('wallet_id') && $request->filled('wallet')) {
+            $walletName = mb_strtolower(trim((string) $request->input('wallet')));
+            $matched = $request->user()->wallets()
+                ->get()
+                ->first(fn ($w) => mb_strtolower($w->name) === $walletName);
+            if (! $matched) {
+                throw ValidationException::withMessages([
+                    'wallet' => [ApiMessages::get('wallet_not_found')],
+                ]);
+            }
+            $request->merge(['wallet_id' => $matched->id]);
+        }
+
+        $currency = $request->user()->currency;
+        $minAmount = MoneyAmount::minPositive($currency);
+
+        $validated = $request->validate([
             'title' => ['required', 'string', 'max:150'],
             'type' => ['required', Rule::in(['income', 'expense'])],
             'category' => ['required', 'string', 'max:80'],
-            'amount' => ['required', 'integer', 'min:1', 'max:999999999999'],
+            'amount' => ['required', 'numeric', 'min:' . $minAmount, 'max:999999999999'],
             'wallet_id' => [
                 'required', 'integer',
                 Rule::exists('wallets', 'id')->where('user_id', $request->user()->id),
             ],
             'date' => ['required', 'date_format:Y-m-d'],
         ]);
-    }
 
-    private function lockOwnedWallet(Request $request, int $walletId): Wallet
-    {
-        return Wallet::where('user_id', $request->user()->id)
-            ->lockForUpdate()
-            ->findOrFail($walletId);
+        $validated['amount'] = MoneyAmount::round($validated['amount'], $currency);
+
+        return $validated;
     }
 }

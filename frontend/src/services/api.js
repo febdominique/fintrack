@@ -5,15 +5,32 @@ export const TOKEN_KEY = 'fintrack_token';
 // Produksi: frontend & backend satu domain -> '/api'. Dev: Vite proxy meneruskan '/api' ke Laravel.
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
+  timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',
   },
 });
 
+let activeApiLocale = (() => {
+  try {
+    return localStorage.getItem('fintrack_language') || 'id';
+  } catch {
+    return 'id';
+  }
+})();
+
+export function setActiveApiLocale(lang) {
+  if (typeof lang === 'string' && lang.trim()) {
+    activeApiLocale = lang.trim().toLowerCase();
+  }
+}
+
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem(TOKEN_KEY);
   if (token) config.headers.Authorization = `Bearer ${token}`;
+  config.headers['X-Locale'] = activeApiLocale;
+  config.headers['Accept-Language'] = activeApiLocale;
   return config;
 });
 
@@ -30,17 +47,30 @@ api.interceptors.response.use(
   }
 );
 
+let activeApiMessages = {
+  genericError: 'Terjadi kesalahan. Coba lagi.',
+  networkError: 'Tidak dapat terhubung ke server. Periksa koneksi Anda.',
+  rateLimited: 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.'
+};
+
+export function setActiveApiMessages(messages) {
+  if (messages && typeof messages === 'object') {
+    activeApiMessages = { ...activeApiMessages, ...messages };
+  }
+}
+
 /** Ambil pesan error yang ramah dari respons Laravel (422 / 4xx / jaringan). */
-export function apiErrorMessage(error, fallback = 'Terjadi kesalahan. Coba lagi.') {
+export function apiErrorMessage(error, fallback) {
+  const resolvedFallback = fallback || activeApiMessages.genericError;
   const res = error?.response;
-  if (!res) return 'Tidak dapat terhubung ke server. Periksa koneksi Anda.';
+  if (!res) return activeApiMessages.networkError;
   const errors = res.data?.errors;
   if (errors) {
     const first = Object.values(errors)[0];
     if (Array.isArray(first) && first[0]) return first[0];
   }
-  if (res.status === 429) return 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
-  return res.data?.message || fallback;
+  if (res.status === 429) return activeApiMessages.rateLimited;
+  return res.data?.message || resolvedFallback;
 }
 
 export default api;

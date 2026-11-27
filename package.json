@@ -4,7 +4,8 @@
   "private": true,
   "description": "FinTrack - Personal Finance Management (Laravel 13 + React SPA)",
   "scripts": {
-    "dev": "npx concurrently -k -n \"backend,frontend\" -c \"blue.bold,green.bold\" \"cd backend && php artisan serve --port=8000\" \"cd frontend && npm run dev\"",
+    "dev": "node dev.js",
+    "check": "cd frontend && npm run check",
     "serve": "cd backend && php artisan serve --port=8000",
     "build": "cd frontend && npm run build",
     "migrate": "cd backend && php artisan migrate --seed",

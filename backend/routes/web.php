@@ -10,6 +10,9 @@ Route::get('/{any?}', function () {
     if (File::exists($indexPath)) {
         return response(File::get($indexPath), 200, [
             'Content-Type' => 'text/html; charset=utf-8',
+            'Cache-Control' => 'no-cache, no-store, must-revalidate',
+            'Pragma' => 'no-cache',
+            'Expires' => '0',
         ]);
     }
 

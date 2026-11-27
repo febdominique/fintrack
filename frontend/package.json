@@ -5,11 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "check": "node scripts/check.mjs",
+    "test": "node --test scripts/test.mjs",
     "prebuild": "node -e \"require('fs').rmSync('../backend/public/assets',{recursive:true,force:true})\"",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/inter": "^5.3.0",
     "axios": "^1.21.0",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",

@@ -1,24 +1,38 @@
 import React, { useState, useEffect } from 'react';
 import { X, ArrowDownLeft, ArrowUpRight, Calendar, Tag, CreditCard, AlignLeft, Sparkles } from 'lucide-react';
 import { categoryOptions } from '../utils/constants';
+import { localTodayStr, getCurrencySymbol, getCurrencyStep } from '../utils/helpers';
+import { useI18n } from '../i18n/I18nContext';
 
 export default function TransactionForm({ initial, wallets, onSave, onClose }) {
+  const { appT, translateCategory } = useI18n();
+  const initialDate = localTodayStr();
+  const [initialYear, initialMonth, initialDay] = initialDate.split('-');
+
   const [formData, setFormData] = useState({
     title: '',
     type: 'expense',
     category: 'Makanan',
     amount: '',
-    wallet: wallets[0]?.name || 'Tunai',
-    date: new Date().toISOString().slice(0, 10),
+    wallet: wallets[0]?.name || appT.txForm.defaultCash,
+    date: initialDate,
   });
 
-  const [day, setDay] = useState(new Date().getDate().toString().padStart(2, '0'));
-  const [month, setMonth] = useState((new Date().getMonth() + 1).toString().padStart(2, '0'));
-  const [year, setYear] = useState(new Date().getFullYear().toString());
+  const [day, setDay] = useState(initialDay);
+  const [month, setMonth] = useState(initialMonth);
+  const [year, setYear] = useState(initialYear);
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState('');
 
   useEffect(() => {
     if (initial && initial.date) {
-      setFormData(initial);
+      const matchedWallet = initial.wallet_id !== undefined && initial.wallet_id !== null
+        ? (wallets || []).find((w) => String(w.id) === String(initial.wallet_id))
+        : null;
+      setFormData({
+        ...initial,
+        wallet: matchedWallet?.name || initial.wallet,
+      });
       const parts = initial.date.split('-');
       if (parts.length === 3) {
         setYear(parts[0]);
@@ -26,76 +40,104 @@ export default function TransactionForm({ initial, wallets, onSave, onClose }) {
         setDay(parts[2]);
       }
     }
-  }, [initial]);
+  }, [initial, wallets]);
+
+  const daysInMonth = (y, m) => new Date(Number(y), Number(m), 0).getDate();
 
   const handleDateChange = (newDay, newMonth, newYear) => {
-    setDay(newDay);
-    setMonth(newMonth);
-    setYear(newYear);
-    const formattedDate = `${newYear}-${newMonth.padStart(2, '0')}-${newDay.padStart(2, '0')}`;
+    const maxDay = daysInMonth(newYear, newMonth);
+    const clampedDay = String(Math.min(Number(newDay) || 1, maxDay)).padStart(2, '0');
+    const paddedMonth = String(newMonth).padStart(2, '0');
+    setDay(clampedDay);
+    setMonth(paddedMonth);
+    setYear(String(newYear));
+    const formattedDate = `${newYear}-${paddedMonth}-${clampedDay}`;
     setFormData(prev => ({ ...prev, date: formattedDate }));
   };
 
-  const handleSubmit = (e) => {
+  const daysCount = daysInMonth(year, month);
+  const currentYearNum = new Date().getFullYear();
+  const yearSet = new Set();
+  for (let y = currentYearNum - 5; y <= currentYearNum + 2; y++) {
+    yearSet.add(String(y));
+  }
+  if (year) yearSet.add(String(year));
+  const yearOptions = Array.from(yearSet).sort();
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && !saving) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [saving, onClose]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    onSave({
-      ...formData,
-      amount: Number(formData.amount),
-    });
+    if (saving) return;
+    setFormError('');
+    setSaving(true);
+    try {
+      await onSave({
+        ...formData,
+        amount: Number(formData.amount),
+      });
+    } catch (err) {
+      setFormError(err?.message || appT.api?.saveServerFailed || 'Gagal menyimpan transaksi.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const isIncome = formData.type === 'income';
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md transition-all duration-300"
-      onMouseDown={e => e.target === e.currentTarget && onClose()}
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md transition-all duration-300 print:hidden"
+      onMouseDown={e => e.target === e.currentTarget && !saving && onClose()}
     >
       <form
         onSubmit={handleSubmit}
-        className="modal-enter w-full max-w-lg overflow-hidden rounded-3xl border border-white/10 bg-[#0c152a] shadow-2xl transition-all duration-300"
+        className="modal-enter relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-3xl border border-white/[0.14] bg-[#081026]/92 backdrop-blur-2xl shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.14)] transition-all duration-300"
       >
-        {/* Header with Subtle Blue Gradient */}
-        <div
-          className="relative p-6 text-white"
-          style={{
-            background: 'radial-gradient(circle at 75% 30%, #2563eb 0%, #1d4ed8 50%, #15258c 100%)',
-          }}
-        >
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/75 to-transparent" />
+        {/* Header matching Login Dark-Glass HUD */}
+        <div className="relative border-b border-white/[0.08] bg-gradient-to-br from-cyan-500/12 via-blue-600/12 to-indigo-600/10 p-6 text-white">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/20 backdrop-blur-md border border-white/30">
-                <Sparkles size={16} className="text-amber-300" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-400/30 bg-cyan-400/15 text-cyan-300">
+                <Sparkles size={17} />
               </div>
               <div>
                 <h2 className="text-base sm:text-lg font-bold tracking-tight">
-                  {initial ? 'Perbarui Transaksi' : 'Catat Transaksi Baru'}
+                  {initial ? appT.txForm.editTitle : appT.txForm.createTitle}
                 </h2>
-                <p className="text-xs text-blue-100/80">Masukkan rincian arus kas masuk atau keluar Anda.</p>
+                <p className="text-xs text-slate-300/80">{appT.txForm.subtitle}</p>
               </div>
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full p-2 text-white/80 hover:bg-white/20 hover:text-white transition-all"
+              aria-label={appT.common.close}
+              className="rounded-full p-2 text-slate-400 hover:bg-white/10 hover:text-white transition-all"
             >
               <X size={18} />
             </button>
           </div>
 
           {/* Toggle Type (Pemasukan / Pengeluaran) */}
-          <div className="mt-5 grid grid-cols-2 gap-2 rounded-2xl bg-black/25 p-1.5 backdrop-blur-md border border-white/15">
+          <div className="mt-5 grid grid-cols-2 gap-2 rounded-2xl bg-white/[0.04] p-1.5 backdrop-blur-md border border-white/12">
             <button
               type="button"
               onClick={() => setFormData({ ...formData, type: 'income', category: categoryOptions.income[0] })}
               className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold transition-all duration-300 ${
                 isIncome
-                  ? 'bg-white text-slate-900 shadow-lg scale-[1.02]'
-                  : 'text-white/80 hover:text-white hover:bg-white/10'
+                  ? 'bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 shadow-lg shadow-emerald-500/25 scale-[1.01]'
+                  : 'text-slate-300 hover:text-white hover:bg-white/10'
               }`}
             >
-              <ArrowDownLeft size={16} className={isIncome ? 'text-emerald-600' : 'text-emerald-400'} />
-              <span>Pemasukan</span>
+              <ArrowDownLeft size={16} className={isIncome ? 'text-slate-950' : 'text-emerald-400'} />
+              <span>{appT.txForm.income}</span>
             </button>
 
             <button
@@ -103,32 +145,39 @@ export default function TransactionForm({ initial, wallets, onSave, onClose }) {
               onClick={() => setFormData({ ...formData, type: 'expense', category: categoryOptions.expense[0] })}
               className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold transition-all duration-300 ${
                 !isIncome
-                  ? 'bg-white text-slate-900 shadow-lg scale-[1.02]'
-                  : 'text-white/80 hover:text-white hover:bg-white/10'
+                  ? 'bg-gradient-to-r from-rose-500 to-pink-500 text-white shadow-lg shadow-rose-500/25 scale-[1.01]'
+                  : 'text-slate-300 hover:text-white hover:bg-white/10'
               }`}
             >
-              <ArrowUpRight size={16} className={!isIncome ? 'text-rose-600' : 'text-rose-400'} />
-              <span>Pengeluaran</span>
+              <ArrowUpRight size={16} className={!isIncome ? 'text-white' : 'text-rose-400'} />
+              <span>{appT.txForm.expense}</span>
             </button>
           </div>
         </div>
 
         {/* Form Body */}
         <div className="p-6 space-y-4 text-xs">
+          {formError && (
+            <div className="rounded-xl border border-rose-400/35 bg-rose-500/15 px-3.5 py-2.5 text-xs font-medium text-rose-200">
+              {formError}
+            </div>
+          )}
           {/* Nominal */}
           <div>
-            <label className="mb-1.5 block font-semibold text-slate-300">
-              Nominal Transaksi (Rp)
+            <label htmlFor="tx-amount" className="mb-1.5 block font-semibold text-slate-200">
+              {appT.txForm.amountLabel}
             </label>
             <div className="relative flex items-center">
-              <span className="absolute left-4 font-bold text-slate-400">Rp</span>
+              <span className="absolute left-4 font-bold text-slate-400">{getCurrencySymbol()}</span>
               <input
+                id="tx-amount"
                 type="number"
-                min="1"
+                step={getCurrencyStep()}
+                min={getCurrencyStep()}
                 value={formData.amount}
                 onChange={e => setFormData({ ...formData, amount: e.target.value })}
                 required
-                className="w-full rounded-xl border border-white/10 bg-[#070f1e] pl-12 pr-4 py-3 text-sm font-bold text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all"
+                className="w-full rounded-xl border border-white/12 bg-white/[0.06] pl-12 pr-4 py-3 text-sm font-bold text-white placeholder-slate-400 hover:border-white/25 focus:border-cyan-400 focus:bg-white/[0.1] focus:outline-none focus:ring-[3px] focus:ring-cyan-400/20 transition-all"
                 placeholder="0"
               />
             </div>
@@ -136,18 +185,19 @@ export default function TransactionForm({ initial, wallets, onSave, onClose }) {
 
           {/* Judul Transaksi */}
           <div>
-            <label className="mb-1.5 block font-semibold text-slate-300">
-              Judul / Deskripsi
+            <label htmlFor="tx-title" className="mb-1.5 block font-semibold text-slate-200">
+              {appT.txForm.titleLabel}
             </label>
             <div className="relative flex items-center">
-              <AlignLeft size={15} className="absolute left-4 text-slate-500" />
+              <AlignLeft size={15} className="absolute left-4 text-slate-400" aria-hidden="true" />
               <input
+                id="tx-title"
                 type="text"
                 value={formData.title}
                 onChange={e => setFormData({ ...formData, title: e.target.value })}
                 required
-                className="w-full rounded-xl border border-white/10 bg-[#070f1e] pl-11 pr-4 py-3 font-medium text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all"
-                placeholder="Contoh: Belanja Bulanan / Gaji Pokok"
+                className="w-full rounded-xl border border-white/12 bg-white/[0.06] pl-11 pr-4 py-3 font-medium text-white placeholder-slate-400 hover:border-white/25 focus:border-cyan-400 focus:bg-white/[0.1] focus:outline-none focus:ring-[3px] focus:ring-cyan-400/20 transition-all"
+                placeholder={appT.txForm.titlePlaceholder}
               />
             </div>
           </div>
@@ -155,41 +205,53 @@ export default function TransactionForm({ initial, wallets, onSave, onClose }) {
           {/* Kategori & Dompet */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="mb-1.5 block font-semibold text-slate-300">
-                Kategori
+              <label htmlFor="tx-category" className="mb-1.5 block font-semibold text-slate-200">
+                {appT.txForm.categoryLabel}
               </label>
               <div className="relative flex items-center">
-                <Tag size={15} className="absolute left-4 text-slate-500" />
+                <Tag size={15} className="absolute left-4 text-slate-400" aria-hidden="true" />
                 <select
+                  id="tx-category"
                   value={formData.category}
                   onChange={e => setFormData({ ...formData, category: e.target.value })}
-                  className="w-full rounded-xl border border-white/10 bg-[#070f1e] pl-11 pr-4 py-3 font-medium text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all"
+                  className="w-full rounded-xl border border-white/12 bg-white/[0.06] pl-11 pr-4 py-3 font-medium text-white hover:border-white/25 focus:border-cyan-400 focus:bg-white/[0.1] focus:outline-none focus:ring-[3px] focus:ring-cyan-400/20 transition-all"
                 >
                   {(categoryOptions[formData.type] || []).map(cat => (
-                    <option key={cat} value={cat} className="bg-[#0c152a] text-white">
-                      {cat}
+                    <option key={cat} value={cat} className="bg-[#081026] text-white">
+                      {translateCategory(cat)}
                     </option>
                   ))}
+                  {formData.category && !(categoryOptions[formData.type] || []).includes(formData.category) && (
+                    <option value={formData.category} className="bg-[#081026] text-white">
+                      {translateCategory(formData.category)}
+                    </option>
+                  )}
                 </select>
               </div>
             </div>
 
             <div>
-              <label className="mb-1.5 block font-semibold text-slate-300">
-                Pilih Dompet / Akun
+              <label htmlFor="tx-wallet" className="mb-1.5 block font-semibold text-slate-200">
+                {appT.txForm.walletLabel}
               </label>
               <div className="relative flex items-center">
-                <CreditCard size={15} className="absolute left-4 text-slate-500" />
+                <CreditCard size={15} className="absolute left-4 text-slate-400" aria-hidden="true" />
                 <select
+                  id="tx-wallet"
                   value={formData.wallet}
                   onChange={e => setFormData({ ...formData, wallet: e.target.value })}
-                  className="w-full rounded-xl border border-white/10 bg-[#070f1e] pl-11 pr-4 py-3 font-medium text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all"
+                  className="w-full rounded-xl border border-white/12 bg-white/[0.06] pl-11 pr-4 py-3 font-medium text-white hover:border-white/25 focus:border-cyan-400 focus:bg-white/[0.1] focus:outline-none focus:ring-[3px] focus:ring-cyan-400/20 transition-all"
                 >
                   {wallets.map(w => (
-                    <option key={w.id || w.name} value={w.name} className="bg-[#0c152a] text-white">
+                    <option key={w.id || w.name} value={w.name} className="bg-[#081026] text-white">
                       {w.name}
                     </option>
                   ))}
+                  {formData.wallet && !wallets.some(w => w.name === formData.wallet) && (
+                    <option value={formData.wallet} className="bg-[#081026] text-white">
+                      {formData.wallet}
+                    </option>
+                  )}
                 </select>
               </div>
             </div>
@@ -197,43 +259,49 @@ export default function TransactionForm({ initial, wallets, onSave, onClose }) {
 
           {/* Tanggal Terpisah (Hari, Bulan, Tahun) */}
           <div>
-            <label className="mb-1.5 block font-semibold text-slate-300">
-              Tanggal Transaksi
+            <label htmlFor="tx-date-day" className="mb-1.5 block font-semibold text-slate-200">
+              {appT.txForm.dateLabel}
             </label>
             <div className="grid grid-cols-3 gap-2">
               <div>
                 <select
+                  id="tx-date-day"
+                  aria-label={`${appT.txForm.dateLabel} (DD)`}
                   value={day}
                   onChange={e => handleDateChange(e.target.value, month, year)}
-                  className="w-full rounded-xl border border-white/10 bg-[#070f1e] px-3 py-2.5 font-medium text-white focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-xl border border-white/12 bg-white/[0.06] px-3 py-2.5 font-medium text-white hover:border-white/25 focus:border-cyan-400 focus:bg-white/[0.1] focus:outline-none"
                 >
-                  {Array.from({ length: 31 }, (_, i) => {
+                  {Array.from({ length: daysCount }, (_, i) => {
                     const d = (i + 1).toString().padStart(2, '0');
-                    return <option key={d} value={d} className="bg-[#0c152a]">{d}</option>;
+                    return <option key={d} value={d} className="bg-[#081026]">{d}</option>;
                   })}
                 </select>
               </div>
 
               <div>
                 <select
+                  id="tx-date-month"
+                  aria-label={`${appT.txForm.dateLabel} (MM)`}
                   value={month}
                   onChange={e => handleDateChange(day, e.target.value, year)}
-                  className="w-full rounded-xl border border-white/10 bg-[#070f1e] px-3 py-2.5 font-medium text-white focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-xl border border-white/12 bg-white/[0.06] px-3 py-2.5 font-medium text-white hover:border-white/25 focus:border-cyan-400 focus:bg-white/[0.1] focus:outline-none"
                 >
-                  {['01','02','03','04','05','06','07','08','09','10','11','12'].map(m => (
-                    <option key={m} value={m} className="bg-[#0c152a]">Bulan {m}</option>
+                  {['01','02','03','04','05','06','07','08','09','10','11','12'].map((m, i) => (
+                    <option key={m} value={m} className="bg-[#081026]">{appT.common.months[i] ? `${appT.common.months[i]} (${m})` : `${appT.txForm.monthPrefix} ${m}`}</option>
                   ))}
                 </select>
               </div>
 
               <div>
                 <select
+                  id="tx-date-year"
+                  aria-label={`${appT.txForm.dateLabel} (YYYY)`}
                   value={year}
                   onChange={e => handleDateChange(day, month, e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-[#070f1e] px-3 py-2.5 font-medium text-white focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-xl border border-white/12 bg-white/[0.06] px-3 py-2.5 font-medium text-white hover:border-white/25 focus:border-cyan-400 focus:bg-white/[0.1] focus:outline-none"
                 >
-                  {['2024','2025','2026','2027'].map(y => (
-                    <option key={y} value={y} className="bg-[#0c152a]">{y}</option>
+                  {yearOptions.map(y => (
+                    <option key={y} value={y} className="bg-[#081026]">{y}</option>
                   ))}
                 </select>
               </div>
@@ -244,16 +312,18 @@ export default function TransactionForm({ initial, wallets, onSave, onClose }) {
           <div className="mt-6 flex items-center justify-end gap-3 pt-4 border-t border-white/[0.08]">
             <button
               type="button"
+              disabled={saving}
               onClick={onClose}
-              className="rounded-xl border border-white/10 px-5 py-3 text-xs font-semibold text-slate-300 hover:bg-white/5 transition-all"
+              className="rounded-xl border border-white/12 bg-white/[0.04] px-5 py-3 text-xs font-semibold text-slate-300 hover:bg-white/[0.1] hover:text-white disabled:opacity-50 transition-all cursor-pointer"
             >
-              Batal
+              {appT.common.cancel}
             </button>
             <button
               type="submit"
-              className="rounded-xl bg-[#1d4ed8] px-6 py-3 text-xs font-bold text-white shadow-lg shadow-blue-600/30 hover:bg-[#1e40af] hover:scale-[1.02] active:scale-[0.98] transition-all"
+              disabled={saving}
+              className="rounded-xl bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 px-6 py-3 text-xs font-extrabold text-slate-950 shadow-lg shadow-cyan-500/25 hover:brightness-110 hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none transition-all cursor-pointer"
             >
-              {initial ? 'Simpan Perubahan' : 'Catat Transaksi'}
+              {saving ? appT.common.saving : (initial ? appT.txForm.submitEdit : appT.txForm.submitCreate)}
             </button>
           </div>
         </div>

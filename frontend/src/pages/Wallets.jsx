@@ -1,35 +1,95 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { Plus, Trash2, CreditCard, ShieldCheck, Pencil, Wallet as WalletIcon, Sparkles, Building, Coins, X } from 'lucide-react';
-import { money } from '../utils/helpers';
-import { walletService } from '../services/walletService';
+import { Plus, Trash2, CreditCard, Pencil, Wallet as WalletIcon, Sparkles, Building, Coins, X, ArrowLeftRight } from 'lucide-react';
+import { money, getCurrencySymbol, getCurrencyStep, normalizeAmountInput } from '../utils/helpers';
+import { stateService } from '../services/stateService';
+import { apiErrorMessage } from '../services/api';
+import { useI18n } from '../i18n/I18nContext';
+import CinemaHeroBanner, { CINEMA_PRIMARY_BTN, CINEMA_SECONDARY_BTN } from '../components/CinemaHeroBanner';
 
-export default function Wallets({ data, setData }) {
+export default function Wallets({ data, commitGranularState, runGranularAction }) {
+  const { appT, tr } = useI18n();
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState({ name: '', balance: '' });
   const [editingWalletId, setEditingWalletId] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [deletingWalletId, setDeletingWalletId] = useState(null);
+  const [showTransferModal, setShowTransferModal] = useState(false);
+  const [transferForm, setTransferForm] = useState({ fromId: '', toId: '', amount: '' });
+  const [transferSaving, setTransferSaving] = useState(false);
+  const [transferError, setTransferError] = useState('');
+
+  useEffect(() => {
+    if (!showModal && !showTransferModal) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key !== 'Escape') return;
+      if (showModal && !loading) setShowModal(false);
+      if (showTransferModal && !transferSaving) setShowTransferModal(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showModal, loading, showTransferModal, transferSaving]);
+
+  const txMatchesWallet = (t, w) => {
+    if (!t || !w) return false;
+    if (t.wallet_id !== undefined && t.wallet_id !== null && w.id !== undefined && w.id !== null) {
+      return String(t.wallet_id) === String(w.id);
+    }
+    const txWallet = String(t.wallet || '').trim().toLowerCase();
+    const wName = String(w.name || '').trim().toLowerCase();
+    return txWallet !== '' && txWallet === wName;
+  };
 
   const handleSaveWallet = async (e) => {
     e.preventDefault();
+    const trimmedName = form.name.trim();
+    if (!trimmedName || loading) return;
     setLoading(true);
     try {
-      if (editingWalletId) {
-        const updatedWallets = data.wallets.map(w => w.id === editingWalletId ? {
-          ...w,
-          name: form.name,
-          balance: Number(form.balance) || 0
-        } : w);
-        await walletService.saveAll(updatedWallets);
-        setData(d => ({ ...d, wallets: updatedWallets }));
-      } else {
-        const newW = await walletService.create(form);
-        const updatedWallets = [...data.wallets, newW];
-        setData(d => ({ ...d, wallets: updatedWallets }));
+      const normalizedTarget = trimmedName.toLowerCase();
+      const duplicate = data.wallets.some(w =>
+        String(w.name || '').trim().toLowerCase() === normalizedTarget &&
+        (!editingWalletId || String(w.id) !== String(editingWalletId))
+      );
+      if (duplicate) {
+        alert(appT.wallets.duplicateAlert);
+        return;
       }
+
+      const balanceNum = normalizeAmountInput(form.balance);
+      const isEdit = Boolean(editingWalletId);
+      const oldWallet = isEdit
+        ? data.wallets.find(w => String(w.id) === String(editingWalletId))
+        : null;
+      let savedWallet = null;
+      let nextVersion = null;
+      await runGranularAction(async () => {
+        const res = isEdit
+          ? await stateService.updateWallet(editingWalletId, { name: trimmedName, balance: balanceNum })
+          : await stateService.createWallet({ name: trimmedName, balance: balanceNum });
+        savedWallet = res.item;
+        nextVersion = res.stateVersion;
+      });
+
+      commitGranularState((d) => {
+        if (isEdit) {
+          const updatedWallets = (d.wallets || []).map((w) =>
+            String(w.id) === String(editingWalletId) ? savedWallet : w
+          );
+          const updatedTransactions = (d.transactions || []).map((t) =>
+            (oldWallet ? txMatchesWallet(t, oldWallet) : (t.wallet_id !== undefined && t.wallet_id !== null && String(t.wallet_id) === String(editingWalletId)))
+              ? { ...t, wallet: savedWallet.name }
+              : t
+          );
+          return { ...d, wallets: updatedWallets, transactions: updatedTransactions };
+        }
+        return { ...d, wallets: [...(d.wallets || []), savedWallet] };
+      }, nextVersion);
       setForm({ name: '', balance: '' });
       setEditingWalletId(null);
       setShowModal(false);
+    } catch (err) {
+      alert(apiErrorMessage(err, appT.api?.saveServerFailed || 'Gagal menyimpan dompet.'));
     } finally {
       setLoading(false);
     }
@@ -41,67 +101,185 @@ export default function Wallets({ data, setData }) {
     setShowModal(true);
   };
 
-  const handleDeleteWallet = async (id) => {
-    if (data.wallets.length <= 1) {
-      alert('Minimal harus ada 1 dompet aktif!');
+  const handleOpenTransfer = () => {
+    const first = data.wallets?.[0];
+    const second = data.wallets?.[1];
+    setTransferForm({
+      fromId: first ? String(first.id) : '',
+      toId: second ? String(second.id) : '',
+      amount: '',
+    });
+    setTransferError('');
+    setShowTransferModal(true);
+  };
+
+  const handleTransferSubmit = async (e) => {
+    e.preventDefault();
+    if (transferSaving) return;
+    if (!transferForm.fromId || !transferForm.toId || transferForm.fromId === transferForm.toId) {
+      setTransferError('Pilih dompet asal dan tujuan yang berbeda.');
       return;
     }
-    if (window.confirm('Hapus dompet ini?')) {
-      await walletService.delete(id);
-      const updatedWallets = data.wallets.filter(w => w.id !== id);
-      setData(d => ({ ...d, wallets: updatedWallets }));
+    const amountNum = normalizeAmountInput(transferForm.amount);
+    if (!amountNum || amountNum <= 0) {
+      setTransferError('Masukkan nominal transfer yang valid.');
+      return;
+    }
+    const fromStat = walletsWithStats.find((w) => String(w.id) === String(transferForm.fromId));
+    if (fromStat && fromStat.currentBalance + 0.00001 < amountNum) {
+      setTransferError('Saldo dompet asal tidak mencukupi untuk transfer ini.');
+      return;
+    }
+
+    setTransferSaving(true);
+    setTransferError('');
+    try {
+      let updatedFrom = null;
+      let updatedTo = null;
+      let nextVersion = null;
+      await runGranularAction(async () => {
+        const res = await stateService.transferWallet({
+          from_wallet_id: Number(transferForm.fromId),
+          to_wallet_id: Number(transferForm.toId),
+          amount: amountNum,
+        });
+        updatedFrom = res.fromWallet;
+        updatedTo = res.toWallet;
+        nextVersion = res.stateVersion;
+      });
+      commitGranularState((d) => ({
+        ...d,
+        wallets: (d.wallets || []).map((w) => {
+          if (updatedFrom && String(w.id) === String(updatedFrom.id)) return updatedFrom;
+          if (updatedTo && String(w.id) === String(updatedTo.id)) return updatedTo;
+          return w;
+        }),
+      }), nextVersion);
+      setShowTransferModal(false);
+      setTransferForm({ fromId: '', toId: '', amount: '' });
+    } catch (err) {
+      setTransferError(apiErrorMessage(err, 'Gagal melakukan transfer antar-dompet.'));
+    } finally {
+      setTransferSaving(false);
     }
   };
 
-  // Hitung total saldo akumulasi
-  const totalBalanceAllWallets = data.wallets.reduce((s, w) => {
-    const wInc = (data.transactions || []).filter(t => t.wallet === w.name && t.type === 'income').reduce((a, b) => a + b.amount, 0);
-    const wExp = (data.transactions || []).filter(t => t.wallet === w.name && t.type === 'expense').reduce((a, b) => a + b.amount, 0);
-    return s + Number(w.balance || 0) + wInc - wExp;
-  }, 0);
+  const handleDeleteWallet = async (id) => {
+    if (deletingWalletId !== null || loading) return;
+    if (data.wallets.length <= 1) {
+      alert(appT.wallets.minOneAlert);
+      return;
+    }
+    const targetWallet = data.wallets.find(w => String(w.id) === String(id));
+    const hasTransactions = (data.transactions || []).some(
+      t => targetWallet
+        ? txMatchesWallet(t, targetWallet)
+        : (t.wallet_id !== undefined && t.wallet_id !== null && String(t.wallet_id) === String(id))
+    );
+    if (hasTransactions) {
+      alert(appT.wallets.hasTxAlert);
+      return;
+    }
+    if (!window.confirm(appT.wallets.confirmDelete)) return;
 
-  const [activeCard, setActiveCard] = useState(0);
+    setDeletingWalletId(String(id));
+    try {
+      let nextVersion = null;
+      await runGranularAction(async () => {
+        const res = await stateService.deleteWallet(id);
+        nextVersion = res.stateVersion;
+      });
+      commitGranularState((d) => ({
+        ...d,
+        wallets: (d.wallets || []).filter((w) => String(w.id) !== String(id)),
+      }), nextVersion);
+    } catch {
+      // error sudah ditampilkan di serverErrorNotice
+    } finally {
+      setDeletingWalletId(null);
+    }
+  };
 
-  // Auto transition kartu aktif setiap 5 detik (sama persis dengan Dashboard & Transaksi)
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setActiveCard((prev) => (prev + 1) % 3);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, []);
+  const walletsWithStats = useMemo(() => {
+    const statsById = new Map();
+    const statsByName = new Map();
+    const add = (map, key, type, amount) => {
+      let entry = map.get(key);
+      if (!entry) {
+        entry = { income: 0, expense: 0 };
+        map.set(key, entry);
+      }
+      if (type === 'income') entry.income += amount;
+      else if (type === 'expense') entry.expense += amount;
+    };
+
+    for (const t of data.transactions || []) {
+      if (!t) continue;
+      const amount = Number(t.amount || 0);
+      if (t.wallet_id !== undefined && t.wallet_id !== null) {
+        add(statsById, String(t.wallet_id), t.type, amount);
+      } else {
+        const nameKey = String(t.wallet || '').trim().toLowerCase();
+        if (nameKey) add(statsByName, nameKey, t.type, amount);
+      }
+    }
+
+    return (data.wallets || []).map((w) => {
+      const idStat = w.id !== undefined && w.id !== null ? statsById.get(String(w.id)) : null;
+      const nameKey = String(w.name || '').trim().toLowerCase();
+      const nameStat = nameKey ? statsByName.get(nameKey) : null;
+      const walletIncome = (idStat?.income || 0) + (nameStat?.income || 0);
+      const walletExpense = (idStat?.expense || 0) + (nameStat?.expense || 0);
+      return {
+        ...w,
+        walletIncome,
+        walletExpense,
+        currentBalance: Number(w.balance || 0) + walletIncome - walletExpense,
+      };
+    });
+  }, [data.wallets, data.transactions]);
+
+  // Hitung total saldo akumulasi & dompet saldo tertinggi
+  const totalBalanceAllWallets = walletsWithStats.reduce((s, w) => s + w.currentBalance, 0);
+  const topWallet = walletsWithStats.reduce(
+    (best, w) => (!best || w.currentBalance > best.currentBalance ? w : best),
+    null
+  );
 
   const metricCards = [
     {
       id: 'total_balance',
-      label: 'Total Saldo Semua Dompet',
-      detail: 'Saldo kas aktif siap digunakan',
+      label: appT.wallets.cards.totalBalance.label,
+      detail: appT.wallets.cards.totalBalance.detail,
       value: money(totalBalanceAllWallets),
       icon: WalletIcon,
-      insight: `Saldo gabungan dari seluruh rekening & dompet Anda saat ini berjumlah ${money(totalBalanceAllWallets)}.`,
+      insight: tr(appT.wallets.cards.totalBalance.insight, { amount: money(totalBalanceAllWallets) }),
     },
     {
       id: 'connected_accounts',
-      label: 'Dompet Terhubung',
-      detail: 'Bank, E-Wallet & Kas Tunai',
-      value: `${data.wallets.length} Akun`,
+      label: appT.wallets.cards.connected.label,
+      detail: appT.wallets.cards.connected.detail,
+      value: tr(appT.wallets.cards.connected.value, { count: data.wallets.length }),
       icon: Building,
-      insight: `Tersambung dengan ${data.wallets.length} pos rekening finansial yang tersinkronisasi otomatis.`,
+      insight: tr(appT.wallets.cards.connected.insight, { count: data.wallets.length }),
     },
     {
-      id: 'integration_status',
-      label: 'Status Integrasi',
-      detail: 'Sinkron dengan setiap transaksi',
-      value: 'Real-Time',
-      icon: ShieldCheck,
-      insight: 'Setiap transaksi pemasukan dan pengeluaran langsung menyesuaikan saldo dompet terkait secara real-time.',
+      id: 'top_wallet',
+      label: appT.wallets.cards.topWallet.label,
+      detail: topWallet ? topWallet.name : '-',
+      value: topWallet ? money(topWallet.currentBalance) : money(0),
+      icon: Coins,
+      insight: topWallet
+        ? tr(appT.wallets.cards.topWallet.insight, { name: topWallet.name, amount: money(topWallet.currentBalance) })
+        : appT.wallets.cards.topWallet.emptyInsight,
     },
   ];
 
   const cardGradients = [
-    'radial-gradient(circle at 75% 25%, #38bdf8 0%, #2563eb 55%, #1d36b8 100%)',
-    'radial-gradient(circle at 75% 25%, #60a5fa 0%, #1e40af 55%, #0f172a 100%)',
-    'radial-gradient(circle at 75% 25%, #818cf8 0%, #4338ca 55%, #1e1b4b 100%)',
-    'radial-gradient(circle at 75% 25%, #2dd4bf 0%, #0d9488 55%, #115e59 100%)',
+    'linear-gradient(135deg, rgba(37,99,235,0.92) 0%, rgba(67,56,202,0.92) 52%, rgba(12,21,54,0.98) 100%)',
+    'linear-gradient(135deg, rgba(109,40,217,0.9) 0%, rgba(88,28,135,0.92) 52%, rgba(23,18,64,0.98) 100%)',
+    'linear-gradient(135deg, rgba(5,150,105,0.9) 0%, rgba(15,118,110,0.92) 52%, rgba(7,39,45,0.98) 100%)',
+    'linear-gradient(135deg, rgba(14,116,144,0.92) 0%, rgba(29,78,216,0.9) 52%, rgba(8,16,38,0.98) 100%)',
   ];
 
   const getWalletLogo = (walletName = '') => {
@@ -117,122 +295,69 @@ export default function Wallets({ data, setData }) {
 
   return (
     <div className="space-y-6 transition-all duration-500 ease-out">
-      {/* 🌟 Signature Hero Banner: Blue Mesh Gradient ala Login Page */}
-      <div
-        className="relative overflow-hidden rounded-[28px] p-6 sm:p-8 lg:p-10 text-white shadow-2xl transition-all duration-500 hover:shadow-blue-900/30"
-        style={{
-          background:
-            'radial-gradient(circle at 65% 45%, #4facfe 0%, #2563eb 45%, #1d36b8 80%, #15258c 100%)',
-        }}
-      >
-        {/* Subtle decorative light glow with pulse animation */}
-        <div
-          className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-blue-900/40 blur-3xl animate-pulse"
-          style={{ animationDuration: '6s' }}
-        />
-        <div
-          className="pointer-events-none absolute top-1/3 -right-16 h-72 w-72 rounded-full bg-sky-300/30 blur-3xl animate-pulse"
-          style={{ animationDuration: '8s' }}
-        />
-
-        {/* Top Header Bar inside Hero */}
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-xs font-medium text-white backdrop-blur-md border border-white/20 transition-all hover:bg-white/25 shadow-sm">
-            <span>Rekening & Saldo Kas Aktif</span>
-            <Sparkles size={13} className="text-amber-300 animate-spin" style={{ animationDuration: '10s' }} />
-          </div>
-
-          <button
-            onClick={() => { setEditingWalletId(null); setForm({ name: '', balance: '' }); setShowModal(true); }}
-            className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-[#1d36b8] shadow-lg shadow-black/15 transition-all duration-300 hover:bg-blue-50 hover:scale-105 active:scale-95"
-          >
-            <Plus size={15} />
-            <span>Tambah Dompet Baru</span>
-          </button>
-        </div>
-
-        {/* Hero Title & Dynamic Insight */}
-        <div className="relative z-10 mt-6 max-w-xl">
-          <h1 className="text-2xl sm:text-3xl lg:text-[38px] font-bold tracking-tight text-white leading-tight transition-transform duration-300">
-            Manajemen Dompet & Kas
-          </h1>
-          <p className="mt-2 text-xs sm:text-sm text-blue-100/90 leading-relaxed min-h-[38px] transition-all duration-500 ease-in-out">
-            {metricCards[activeCard].insight}
-          </p>
-        </div>
-
-        {/* 3 Metric Cards: Gaya & Efek Transisi Sama Persis dengan Dashboard */}
-        <div className="relative z-10 mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-          {metricCards.map((card, idx) => {
-            const isActive = activeCard === idx;
-            const CardIcon = card.icon;
-
-            return (
+      {/* 🌟 Hero Banner: Dark Cinema HUD ala Login Page */}
+      <CinemaHeroBanner
+        badge={appT.wallets.heroBadge}
+        actions={
+          <>
+            {(data.wallets || []).length >= 2 && (
               <button
-                key={card.id}
                 type="button"
-                onClick={() => setActiveCard(idx)}
-                className={`flex flex-col justify-between rounded-2xl p-5 text-left min-h-[145px] transition-all duration-500 ease-out cursor-pointer ${
-                  isActive
-                    ? 'bg-white text-slate-900 shadow-2xl -translate-y-2 scale-[1.03] ring-2 ring-white/60'
-                    : 'bg-white/15 text-white backdrop-blur-md border border-white/20 hover:bg-white/25 hover:-translate-y-0.5 hover:shadow-xl'
-                }`}
+                onClick={handleOpenTransfer}
+                className={CINEMA_SECONDARY_BTN}
               >
-                <div className="flex items-center justify-between w-full">
-                  <span
-                    className={`text-[11px] font-bold uppercase tracking-wider transition-colors duration-300 ${
-                      isActive ? 'text-slate-500' : 'text-blue-100/90'
-                    }`}
-                  >
-                    {card.label}
-                  </span>
-                  <div
-                    className={`flex h-8 w-8 items-center justify-center rounded-full shadow-md transition-all duration-500 ${
-                      isActive
-                        ? 'bg-[#1e40af] text-white scale-110'
-                        : 'bg-white/20 text-white'
-                    }`}
-                  >
-                    <CardIcon size={16} />
-                  </div>
-                </div>
-
-                <div className="mt-4">
-                  <p
-                    className={`text-xl sm:text-2xl font-bold tracking-tight transition-colors duration-300 ${
-                      isActive ? 'text-slate-900' : 'text-white'
-                    }`}
-                  >
-                    {card.value}
-                  </p>
-                  <p
-                    className={`mt-1 text-[11px] font-medium transition-colors duration-300 ${
-                      isActive ? 'text-slate-500' : 'text-blue-100/80'
-                    }`}
-                  >
-                    {card.detail}
-                  </p>
-                </div>
+                <ArrowLeftRight size={15} className="text-cyan-300" />
+                <span>Transfer</span>
               </button>
-            );
-          })}
-        </div>
-      </div>
+            )}
+            <button
+              type="button"
+              onClick={() => { setEditingWalletId(null); setForm({ name: '', balance: '' }); setShowModal(true); }}
+              className={CINEMA_PRIMARY_BTN}
+            >
+              <Plus size={15} />
+              <span>{appT.wallets.addWallet}</span>
+            </button>
+          </>
+        }
+        title={appT.wallets.heroTitle}
+        cards={metricCards}
+      />
 
       {/* Grid Kartu Dompet Berdesain ala Kartu Keuangan */}
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-        {data.wallets.map((w, idx) => {
-          const walletIncome = (data.transactions || [])
-            .filter(t => t.wallet === w.name && t.type === 'income')
-            .reduce((s, t) => s + t.amount, 0);
-
-          const walletExpense = (data.transactions || [])
-            .filter(t => t.wallet === w.name && t.type === 'expense')
-            .reduce((s, t) => s + t.amount, 0);
-
-          const currentBalance = Number(w.balance || 0) + walletIncome - walletExpense;
+        {walletsWithStats.map((w, idx) => {
+          const { walletIncome, walletExpense, currentBalance } = w;
           const walletLogo = getWalletLogo(w.name);
-          const isCash = (w.name || '').toLowerCase().includes('tunai') || (w.name || '').toLowerCase().includes('cash');
+          const cashTerms = [
+            appT.wallets?.presets?.cashDefault,
+            appT.wallets?.presets?.cash,
+            appT.txForm?.defaultCash,
+            'tunai',
+            'cash',
+            'efectivo',
+            'dinheiro',
+            'espécie',
+            'especie',
+            'bargeld',
+            'espèces',
+            'especes',
+            'contant',
+            '現金',
+            '现金',
+            'नकद',
+          ]
+            .filter(Boolean)
+            .map((term) => term.toLowerCase());
+          const walletNameLower = (w.name || '').toLowerCase();
+          const isCash = cashTerms.some((term) => walletNameLower.includes(term));
+          const isEwallet = ['gopay', 'ovo', 'dana', 'shopeepay', 'linkaja', 'e-wallet', 'ewallet', 'dompet digital']
+            .some((term) => walletNameLower.includes(term));
+          const walletCategoryLabel = isCash
+            ? appT.wallets.presets.cash
+            : isEwallet
+              ? appT.wallets.presets.ewallet
+              : appT.wallets.presets.bank;
 
           return (
             <div
@@ -272,8 +397,8 @@ export default function Wallets({ data, setData }) {
                     <h3 className="text-base font-bold tracking-tight text-white drop-shadow-sm">
                       {w.name}
                     </h3>
-                    <p className="text-[10px] text-blue-100 flex items-center gap-1 mt-0.5 font-medium">
-                      <ShieldCheck size={12} className="text-emerald-300" /> Terhubung Real-Time
+                    <p className="text-[10px] text-blue-100 mt-0.5 font-medium">
+                      {walletCategoryLabel}
                     </p>
                   </div>
                 </div>
@@ -281,14 +406,14 @@ export default function Wallets({ data, setData }) {
                 <div className="flex items-center gap-1 bg-black/20 backdrop-blur-md rounded-xl p-1 border border-white/15">
                   <button
                     onClick={() => handleOpenEdit(w)}
-                    title="Edit Dompet"
+                    title={appT.wallets.editTitle}
                     className="rounded-lg p-1.5 text-white/80 hover:bg-white/20 hover:text-white transition-all cursor-pointer"
                   >
                     <Pencil size={14} />
                   </button>
                   <button
                     onClick={() => handleDeleteWallet(w.id)}
-                    title="Hapus Dompet"
+                    title={appT.wallets.deleteTitle}
                     className="rounded-lg p-1.5 text-white/80 hover:bg-rose-500/30 hover:text-rose-200 transition-all cursor-pointer"
                   >
                     <Trash2 size={14} />
@@ -301,22 +426,22 @@ export default function Wallets({ data, setData }) {
                 <div className="h-7 w-10 rounded-md bg-amber-400/80 border border-amber-300/40 shadow-inner flex items-center justify-center">
                   <div className="h-4 w-6 border border-amber-600/50 rounded-sm" />
                 </div>
-                <span className="text-[11px] font-medium tracking-widest text-white/70">•••• •••• {w.id || '102'}</span>
+                <span className="text-[11px] font-semibold tracking-widest text-white/70">#{String(idx + 1).padStart(2, '0')}</span>
               </div>
 
               {/* Bottom Row: Saldo & Mutasi */}
               <div className="relative z-10 pt-3 border-t border-white/20 flex items-end justify-between">
                 <div>
                   <span className="text-[10px] uppercase tracking-wider font-semibold text-blue-100/90">
-                    Saldo Aktif
+                    {appT.wallets.activeBalance}
                   </span>
                   <p className="text-2xl font-bold tracking-tight text-white drop-shadow-sm">
                     {money(currentBalance)}
                   </p>
                 </div>
                 <div className="text-right text-[10px] text-white/80">
-                  <span className="block text-emerald-200 font-medium">In: +{money(walletIncome)}</span>
-                  <span className="block text-rose-200 font-medium">Out: -{money(walletExpense)}</span>
+                  <span className="block text-emerald-200 font-medium">{tr(appT.wallets.inPrefix, { amount: money(walletIncome) })}</span>
+                  <span className="block text-rose-200 font-medium">{tr(appT.wallets.outPrefix, { amount: money(walletExpense) })}</span>
                 </div>
               </div>
             </div>
@@ -332,44 +457,41 @@ export default function Wallets({ data, setData }) {
         >
           <form
             onSubmit={handleSaveWallet}
-            className="modal-enter w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-3xl border border-white/10 bg-[#0c152a] shadow-2xl transition-all duration-300"
+            className="modal-enter relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-3xl border border-white/[0.14] bg-[#081026]/92 backdrop-blur-2xl shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.14)] transition-all duration-300"
           >
-            {/* Header with Blue Gradient matching TransactionForm */}
-            <div
-              className="relative p-6 text-white"
-              style={{
-                background: 'radial-gradient(circle at 75% 30%, #2563eb 0%, #1d4ed8 50%, #15258c 100%)',
-              }}
-            >
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/75 to-transparent" />
+            {/* Header matching Login Dark-Glass HUD */}
+            <div className="relative border-b border-white/[0.08] bg-gradient-to-br from-cyan-500/12 via-blue-600/12 to-indigo-600/10 p-6 text-white">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/20 backdrop-blur-md border border-white/30">
-                    <WalletIcon size={16} className="text-white" />
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-400/30 bg-cyan-400/15 text-cyan-300">
+                    <WalletIcon size={17} />
                   </div>
                   <div>
                     <h2 className="text-base sm:text-lg font-bold tracking-tight">
-                      {editingWalletId ? 'Edit Rincian Dompet' : 'Tambah Dompet / Rekening Baru'}
+                      {editingWalletId ? appT.wallets.modalEditTitle : appT.wallets.modalCreateTitle}
                     </h2>
-                    <p className="text-xs text-blue-100/80">
-                      Atur nama rekening bank, e-wallet, atau pos saldo kas Anda.
+                    <p className="text-xs text-slate-300/80">
+                      {appT.wallets.modalSubtitle}
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="rounded-full p-2 text-white/80 hover:bg-white/20 hover:text-white transition-all cursor-pointer"
+                  aria-label={appT.common.close}
+                  className="rounded-full p-2 text-slate-400 hover:bg-white/10 hover:text-white transition-all cursor-pointer"
                 >
                   <X size={18} />
                 </button>
               </div>
 
               {/* Tipe / Kategori Dompet Preset Pills */}
-              <div className="mt-5 grid grid-cols-3 gap-2 rounded-2xl bg-black/25 p-1.5 backdrop-blur-md border border-white/15">
+              <div className="mt-5 grid grid-cols-3 gap-2 rounded-2xl bg-white/[0.04] p-1.5 backdrop-blur-md border border-white/12">
                 {[
-                  { label: 'Bank', icon: Building, defaultName: 'Bank BCA' },
-                  { label: 'E-Wallet', icon: CreditCard, defaultName: 'GoPay / OVO' },
-                  { label: 'Tunai', icon: Coins, defaultName: 'Uang Tunai (Cash)' },
+                  { label: appT.wallets.presets.bank, icon: Building, defaultName: appT.wallets.presets.bankDefault },
+                  { label: appT.wallets.presets.ewallet, icon: CreditCard, defaultName: appT.wallets.presets.ewalletDefault },
+                  { label: appT.wallets.presets.cash, icon: Coins, defaultName: appT.wallets.presets.cashDefault },
                 ].map((type) => (
                   <button
                     key={type.label}
@@ -377,9 +499,9 @@ export default function Wallets({ data, setData }) {
                     onClick={() => {
                       setForm(f => ({ ...f, name: type.defaultName }));
                     }}
-                    className="flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold text-white/80 hover:text-white hover:bg-white/15 active:scale-95 transition-all duration-200 cursor-pointer"
+                    className="flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold text-slate-200 hover:text-white hover:bg-cyan-400/15 active:scale-95 transition-all duration-200 cursor-pointer"
                   >
-                    <type.icon size={13} className="text-blue-200" />
+                    <type.icon size={13} className="text-cyan-300" />
                     <span>{type.label}</span>
                   </button>
                 ))}
@@ -390,37 +512,41 @@ export default function Wallets({ data, setData }) {
             <div className="p-6 space-y-4 text-xs">
               {/* Saldo Awal (Rp) */}
               <div>
-                <label className="mb-1.5 block font-semibold text-slate-300">
-                  Saldo Awal Dompet (Rp)
+                <label htmlFor="wallet-initial-balance" className="mb-1.5 block font-semibold text-slate-200">
+                  {appT.wallets.initialBalanceLabel}
                 </label>
                 <div className="relative flex items-center">
-                  <span className="absolute left-4 font-bold text-slate-400">Rp</span>
+                  <span className="absolute left-4 font-bold text-slate-400">{getCurrencySymbol()}</span>
                   <input
+                    id="wallet-initial-balance"
                     type="number"
-                    min="0"
+                    step={getCurrencyStep()}
+                    min="-999999999999"
+                    max="999999999999"
                     value={form.balance}
                     onChange={e => setForm({ ...form, balance: e.target.value })}
                     required
                     placeholder="0"
-                    className="w-full rounded-xl border border-white/10 bg-[#070f1e] pl-11 pr-4 py-3 font-semibold text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/25 transition-all text-sm"
+                    className="w-full rounded-xl border border-white/12 bg-white/[0.06] pl-11 pr-4 py-3 font-semibold text-white placeholder-slate-400 hover:border-white/25 focus:border-cyan-400 focus:bg-white/[0.1] focus:outline-none focus:ring-[3px] focus:ring-cyan-400/20 transition-all text-sm"
                   />
                 </div>
               </div>
 
               {/* Nama Dompet */}
               <div>
-                <label className="mb-1.5 block font-semibold text-slate-300">
-                  Nama Dompet / Bank / Rekening
+                <label htmlFor="wallet-name" className="mb-1.5 block font-semibold text-slate-200">
+                  {appT.wallets.walletNameLabel}
                 </label>
                 <div className="relative flex items-center">
-                  <Building size={16} className="absolute left-4 text-slate-500" />
+                  <Building size={16} className="absolute left-4 text-slate-400" aria-hidden="true" />
                   <input
+                    id="wallet-name"
                     type="text"
                     value={form.name}
                     onChange={e => setForm({ ...form, name: e.target.value })}
                     required
-                    placeholder="Contoh: BCA Utama / Mandiri / GoPay"
-                    className="w-full rounded-xl border border-white/10 bg-[#070f1e] pl-11 pr-4 py-3 font-medium text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/25 transition-all"
+                    placeholder={appT.wallets.walletNamePlaceholder}
+                    className="w-full rounded-xl border border-white/12 bg-white/[0.06] pl-11 pr-4 py-3 font-medium text-white placeholder-slate-400 hover:border-white/25 focus:border-cyan-400 focus:bg-white/[0.1] focus:outline-none focus:ring-[3px] focus:ring-cyan-400/20 transition-all"
                   />
                 </div>
               </div>
@@ -430,16 +556,130 @@ export default function Wallets({ data, setData }) {
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="rounded-xl border border-white/10 px-5 py-2.5 text-xs font-semibold text-slate-300 hover:bg-white/5 transition-all cursor-pointer"
+                  className="rounded-xl border border-white/12 bg-white/[0.04] px-5 py-2.5 text-xs font-semibold text-slate-300 hover:bg-white/[0.1] hover:text-white transition-all cursor-pointer"
                 >
-                  Batal
+                  {appT.common.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="rounded-xl bg-[#1d4ed8] px-6 py-2.5 text-xs font-bold text-white shadow-lg shadow-blue-600/30 hover:bg-[#1e40af] hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
+                  className="rounded-xl bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 px-6 py-2.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-cyan-500/25 hover:brightness-110 hover:-translate-y-0.5 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
                 >
-                  {loading ? 'Menyimpan...' : (editingWalletId ? 'Perbarui Dompet' : 'Simpan Dompet')}
+                  {loading ? appT.common.saving : (editingWalletId ? appT.wallets.saveEdit : appT.wallets.saveCreate)}
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>,
+        document.body
+      )}
+
+      {/* Modal Transfer Antar-Dompet */}
+      {showTransferModal && typeof document !== 'undefined' && createPortal(
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md transition-all duration-300 print:hidden"
+          onMouseDown={(e) => e.target === e.currentTarget && !transferSaving && setShowTransferModal(false)}
+        >
+          <form
+            onSubmit={handleTransferSubmit}
+            className="modal-enter relative w-full max-w-md overflow-hidden rounded-3xl border border-white/[0.14] bg-[#081026]/92 backdrop-blur-2xl shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.14)]"
+          >
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/75 to-transparent" />
+            <div className="relative border-b border-white/[0.08] bg-gradient-to-br from-cyan-500/12 via-blue-600/12 to-indigo-600/10 p-6 text-white">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-400/30 bg-cyan-400/15 text-cyan-300">
+                    <ArrowLeftRight size={17} />
+                  </div>
+                  <div>
+                    <h2 className="text-base font-bold tracking-tight">Transfer Antar-Dompet</h2>
+                    <p className="text-xs text-slate-300/80">Pindahkan saldo tanpa memengaruhi pemasukan/pengeluaran</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={transferSaving}
+                  onClick={() => setShowTransferModal(false)}
+                  aria-label={appT.common.close}
+                  className="rounded-full p-2 text-slate-400 hover:bg-white/10 hover:text-white transition-all cursor-pointer"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+            </div>
+
+            <div className="p-6 space-y-4 text-xs">
+              {transferError && (
+                <div className="rounded-xl border border-rose-400/35 bg-rose-500/15 px-3.5 py-2.5 text-rose-200 font-medium">
+                  {transferError}
+                </div>
+              )}
+
+              <div>
+                <label htmlFor="transfer-from" className="mb-1.5 block font-semibold text-slate-200">Dompet Asal</label>
+                <select
+                  id="transfer-from"
+                  value={transferForm.fromId}
+                  onChange={(e) => setTransferForm((f) => ({ ...f, fromId: e.target.value }))}
+                  className="w-full rounded-xl border border-white/12 bg-white/[0.06] px-3.5 py-3 font-medium text-white hover:border-white/25 focus:border-cyan-400 focus:bg-white/[0.1] focus:outline-none focus:ring-[3px] focus:ring-cyan-400/20"
+                >
+                  {walletsWithStats.map((w) => (
+                    <option key={w.id} value={String(w.id)} className="bg-[#081026] text-white">
+                      {w.name} ({money(w.currentBalance)})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="transfer-to" className="mb-1.5 block font-semibold text-slate-200">Dompet Tujuan</label>
+                <select
+                  id="transfer-to"
+                  value={transferForm.toId}
+                  onChange={(e) => setTransferForm((f) => ({ ...f, toId: e.target.value }))}
+                  className="w-full rounded-xl border border-white/12 bg-white/[0.06] px-3.5 py-3 font-medium text-white hover:border-white/25 focus:border-cyan-400 focus:bg-white/[0.1] focus:outline-none focus:ring-[3px] focus:ring-cyan-400/20"
+                >
+                  {walletsWithStats.map((w) => (
+                    <option key={w.id} value={String(w.id)} className="bg-[#081026] text-white">
+                      {w.name} ({money(w.currentBalance)})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="transfer-amount" className="mb-1.5 block font-semibold text-slate-200">Nominal Transfer</label>
+                <div className="relative flex items-center">
+                  <span className="absolute left-4 font-bold text-slate-400">{getCurrencySymbol()}</span>
+                  <input
+                    id="transfer-amount"
+                    type="number"
+                    step={getCurrencyStep()}
+                    min={getCurrencyStep()}
+                    value={transferForm.amount}
+                    onChange={(e) => setTransferForm((f) => ({ ...f, amount: e.target.value }))}
+                    required
+                    placeholder="0"
+                    className="w-full rounded-xl border border-white/12 bg-white/[0.06] pl-11 pr-4 py-3 text-sm font-bold text-white placeholder-slate-400 hover:border-white/25 focus:border-cyan-400 focus:bg-white/[0.1] focus:outline-none focus:ring-[3px] focus:ring-cyan-400/20"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-6 flex justify-end gap-3 pt-4 border-t border-white/[0.08]">
+                <button
+                  type="button"
+                  disabled={transferSaving}
+                  onClick={() => setShowTransferModal(false)}
+                  className="rounded-xl border border-white/12 bg-white/[0.04] px-5 py-2.5 text-xs font-semibold text-slate-300 hover:bg-white/[0.1] hover:text-white disabled:opacity-50 cursor-pointer"
+                >
+                  {appT.common.cancel}
+                </button>
+                <button
+                  type="submit"
+                  disabled={transferSaving}
+                  className="rounded-xl bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 px-6 py-2.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-cyan-500/25 hover:brightness-110 disabled:opacity-50 cursor-pointer"
+                >
+                  {transferSaving ? appT.common.saving : 'Transfer Sekarang'}
                 </button>
               </div>
             </div>

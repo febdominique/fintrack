@@ -1,0 +1,871 @@
+{
+  "common": {
+    "loading": "読み込み中...",
+    "loadingData": "サーバーからデータを読み込み中...",
+    "loadingPage": "ページを読み込み中...",
+    "loadingDashboard": "ダッシュボードを読み込み中...",
+    "loadingWallets": "ウォレットを読み込み中...",
+    "cancel": "キャンセル",
+    "save": "保存",
+    "saving": "保存中...",
+    "close": "閉じる",
+    "all": "すべて",
+    "clearSearch": "検索をクリア",
+    "userFallback": "FinTrack ユーザー",
+    "confirmDeleteTx": "この取引を削除してもよろしいですか？",
+    "months": [
+      "1月",
+      "2月",
+      "3月",
+      "4月",
+      "5月",
+      "6月",
+      "7月",
+      "8月",
+      "9月",
+      "10月",
+      "11月",
+      "12月"
+    ],
+    "chartK": "千",
+    "chartM": "百万",
+    "yes": "はい",
+    "no": "いいえ"
+  },
+  "api": {
+    "genericError": "エラーが発生しました。もう一度お試しください。",
+    "networkError": "サーバーに接続できません。接続を確認してください。",
+    "rateLimited": "試行回数が多すぎます。しばらくしてからもう一度お試しください。",
+    "saveServerFailed": "サーバーへのデータ保存に失敗しました。",
+    "serverUpdated": "他のデバイスまたはセッションでデータが更新されました。",
+    "serverUpdatedRetry": "保存中に他のセッションによってサーバーデータが更新されました。"
+  },
+  "nav": {
+    "financeGroup": "財務管理",
+    "otherGroup": "その他",
+    "items": {
+      "Dashboard": "ダッシュボード",
+      "Transaksi": "取引履歴",
+      "Dompet": "ウォレット",
+      "Anggaran": "予算管理",
+      "Target Tabungan": "貯蓄目標",
+      "Laporan": "レポート",
+      "Pengaturan": "設定",
+      "Bantuan": "ヘルプ"
+    }
+  },
+  "header": {
+    "recordTx": "取引を記録",
+    "openMenu": "メニューを開く",
+    "closeMenu": "メニューを閉じる",
+    "verifyEmailNotice": "メールアドレス ({email}) はまだ認証されていません。",
+    "resendVerify": "認証メールを再送",
+    "sending": "送信中...",
+    "verifySent": "認証メールを再送信しました。",
+    "verifyFailed": "認証メールの再送信に失敗しました。後ほどもう一度お試しください。",
+    "emailVerifiedSuccess": "メールアドレスの確認が完了しました。",
+    "emailVerifiedInvalid": "メール確認リンクが無効または期限切れです。",
+    "refreshTitle": "FinTrack を再読み込み",
+    "refreshing": "再読み込み中...",
+    "financialManagement": "資産・財務管理",
+    "logoutTitle": "FinTrack アカウントからログアウト",
+    "logoutLabel": "ログアウト",
+    "loggingOut": "ログアウト中...",
+    "closingSession": "セッションを終了しています...",
+    "logoutSubUser": "ログアウト ({name})",
+    "logoutSubDefault": "FinTrack セッションを終了"
+  },
+  "conflict": {
+    "title": "同期バージョン競合",
+    "body": "サーバー上のデータが変更されています。サーバーから最新バージョンを読み込むか、ローカルの変更でサーバーを上書きできます。",
+    "loadServer": "サーバーデータを読み込む",
+    "overwrite": "自分のデータで上書き"
+  },
+  "categories": {
+    "Makanan": "食費",
+    "Transportasi": "交通費",
+    "Belanja": "買い物",
+    "Tagihan": "請求・光熱費",
+    "Hiburan": "娯楽",
+    "Kesehatan": "医療・健康",
+    "Lainnya": "その他",
+    "Gaji": "給与",
+    "Freelance": "フリーランス",
+    "Investasi": "投資",
+    "Hadiah": "ギフト・賞与",
+    "Pendapatan Lain": "その他の収入"
+  },
+  "txForm": {
+    "createTitle": "新しい取引を記録",
+    "editTitle": "取引を更新",
+    "subtitle": "収入または支出のキャッシュフロー詳細を入力してください。",
+    "income": "収入",
+    "expense": "支出",
+    "amountLabel": "取引金額",
+    "titleLabel": "タイトル / 内容",
+    "titlePlaceholder": "例: 日用品の買い物 / 基本給",
+    "categoryLabel": "カテゴリ",
+    "walletLabel": "ウォレット / 口座を選択",
+    "dateLabel": "取引日",
+    "monthPrefix": "月",
+    "submitCreate": "取引を記録",
+    "submitEdit": "変更を保存",
+    "defaultCash": "現金"
+  },
+  "txTable": {
+    "emptyTitle": "取引がまだありません",
+    "emptyDesc": "記録すると、収入と支出の履歴がここに整理されて表示されます。",
+    "colTx": "取引",
+    "colCatWallet": "カテゴリ・ウォレット",
+    "colDate": "日付",
+    "colAmount": "金額",
+    "colAction": "操作",
+    "income": "収入",
+    "expense": "支出",
+    "editTitle": "取引を編集",
+    "deleteTitle": "取引を削除"
+  },
+  "dashboard": {
+    "heroTitle": "資産管理を始めましょう",
+    "addTx": "取引を追加",
+    "goTo": "{target} へ →",
+    "cards": {
+      "balance": {
+        "label": "合計現金残高",
+        "detail": "すべてのウォレットと正味現金の合計",
+        "insight": "すべての口座とウォレットの合算現金残高が利用可能です。"
+      },
+      "income": {
+        "label": "今月の収入",
+        "detail": "対象期間: {month}",
+        "insight": "{month} 期間に記録された合計収入です。"
+      },
+      "expense": {
+        "label": "今月の支出",
+        "detail": "純キャッシュフロー: {net}",
+        "insight": "純キャッシュフロー残高（収入 - 支出）: {net}。"
+      }
+    },
+    "chartCashflowTitle": "今年のキャッシュフロー",
+    "chartCashflowSub": "月別の収入と支出の合計",
+    "chartIncomeName": "収入",
+    "chartExpenseName": "支出",
+    "chartCompTitle": "支出の内訳",
+    "chartCompSub": "全体カテゴリ別",
+    "totalOut": "総支出",
+    "noExpense": "支出はまだ記録されていません",
+    "recentTitle": "最近の取引",
+    "recentSub": "直近の財務アクティビティ",
+    "viewAll": "すべて見る →",
+    "alerts": {
+      "lowBalanceTitle": "残高低下アラート",
+      "lowBalanceDesc": "合計残高（{balance}）が基準額 {threshold} を下回っています。",
+      "checkWallets": "ウォレットを見る",
+      "budgetAlertTitle": "予算上限アラート",
+      "budgetAlertDesc": "次のカテゴリの支出が月間上限の 80% 以上に達しました: {items}。",
+      "checkBudgets": "予算を確認"
+    }
+  },
+  "wallets": {
+    "duplicateAlert": "ウォレット名は既に存在します。別の名前を使用してください。",
+    "minOneAlert": "有効なウォレットが最低1つ必要です！",
+    "hasTxAlert": "このウォレットにはまだ取引が含まれています。ウォレットを削除する前に取引を削除または移動してください。",
+    "confirmDelete": "このウォレットを削除しますか？",
+    "heroBadge": "有効な口座と現金残高",
+    "addWallet": "新しいウォレットを追加",
+    "heroTitle": "ウォレット・現金管理",
+    "cards": {
+      "totalBalance": {
+        "label": "全ウォレット合計残高",
+        "detail": "利用可能な有効現金残高",
+        "insight": "すべての口座とウォレットの合算残高は現在 {amount} です。"
+      },
+      "connected": {
+        "label": "接続中のウォレット",
+        "detail": "銀行・電子マネー・現金",
+        "value": "{count} 口座",
+        "insight": "自動同期される {count} 件の金融口座に接続されています。"
+      },
+      "topWallet": {
+        "label": "最高残高ウォレット",
+        "insight": "現在最も残高が多いウォレットは {name}（{amount}）です。",
+        "emptyInsight": "最初のウォレットを追加して残高管理を始めましょう。"
+      }
+    },
+    "editTitle": "ウォレットを編集",
+    "deleteTitle": "ウォレットを削除",
+    "activeBalance": "有効残高",
+    "inPrefix": "入金: +{amount}",
+    "outPrefix": "出金: -{amount}",
+    "modalEditTitle": "ウォレット詳細を編集",
+    "modalCreateTitle": "新しいウォレット / 口座を追加",
+    "modalSubtitle": "銀行口座、電子マネー、または現金項目の名前を設定します。",
+    "presets": {
+      "bank": "銀行",
+      "ewallet": "電子マネー",
+      "cash": "現金",
+      "bankDefault": "銀行口座",
+      "ewalletDefault": "電子ウォレット",
+      "cashDefault": "手元現金"
+    },
+    "initialBalanceLabel": "ウォレット初期残高",
+    "walletNameLabel": "ウォレット / 銀行 / 口座名",
+    "walletNamePlaceholder": "例: メイン口座 / 貯蓄銀行 / 電子マネー",
+    "saveEdit": "ウォレットを更新",
+    "saveCreate": "ウォレットを保存"
+  },
+  "transactions": {
+    "heroBadge": "リアルタイム収支履歴",
+    "addTx": "取引を追加",
+    "heroTitle": "財務取引履歴",
+    "cards": {
+      "all": {
+        "label": "総取引数",
+        "detail": "自動同期済み",
+        "value": "{count} 件",
+        "insight": "記録されたすべての収入・支出取引を表示しています。"
+      },
+      "income": {
+        "label": "総収入",
+        "detail": "累計入金",
+        "insight": "全ウォレットの累計入金額は {amount} です。"
+      },
+      "expense": {
+        "label": "総支出",
+        "detail": "累計出金",
+        "insight": "各カテゴリで記録された総支出額は {amount} です。"
+      }
+    },
+    "searchLabel": "取引、カテゴリ、ウォレットを検索",
+    "searchPlaceholder": "取引、カテゴリ、ウォレットを検索...",
+    "filterAll": "すべて ({count})",
+    "filterIncome": "収入",
+    "filterExpense": "支出"
+  },
+  "budgets": {
+    "heroBadge": "月次支出コントロール",
+    "createBtn": "新しい予算を作成",
+    "heroTitle": "予算上限管理",
+    "cards": {
+      "limit": {
+        "label": "総予算上限",
+        "detail": "{count} 個の有効なカテゴリ",
+        "insight": "全カテゴリの月間支出上限合計は {amount} です。"
+      },
+      "spent": {
+        "label": "使用済み予算",
+        "detail": "{percent}% 使用済み",
+        "insight": "現在までの実際の支出額は {amount} です。"
+      },
+      "safe": {
+        "label": "残りの安全枠",
+        "detail": "残りの支出余裕額",
+        "insight": "今月安全に使用できる残り予算は {amount} です。"
+      }
+    },
+    "editTitle": "予算を編集",
+    "deleteTitle": "予算を削除",
+    "usedLabel": "使用済み:",
+    "limitLabel": "上限:",
+    "ofLimit": "上限の {percent}%",
+    "overBudget": "予算超過！",
+    "modalEditTitle": "カテゴリ予算を編集",
+    "modalTitle": "新しいカテゴリ予算を作成",
+    "modalSubtitle": "カテゴリごとの最大支出上限を設定します。",
+    "limitFieldLabel": "最大上限額",
+    "limitPlaceholder": "例: 1500000",
+    "categoryFieldLabel": "支出カテゴリを選択",
+    "saveBtn": "予算を保存",
+    "nearLimit": "上限間近",
+    "duplicateAlert": "このカテゴリの予算は既に存在します。別のカテゴリを選択してください。",
+    "confirmDelete": "このカテゴリ予算を削除しますか？",
+    "emptyTitle": "予算がまだ設定されていません",
+    "emptyDesc": "カテゴリごとの月間支出上限を設定して、キャッシュフローを管理しましょう。"
+  },
+  "goals": {
+    "exceedAlert": "積立額が目標金額を超えることはできません。",
+    "heroBadge": "財務目標の実現",
+    "addBtn": "目標を追加",
+    "heroTitle": "貯蓄目標・プラン",
+    "cards": {
+      "current": {
+        "label": "現在の積立額",
+        "detail": "すべての目標の合計",
+        "insight": "これまでに貯まった合計金額は {amount} です。"
+      },
+      "target": {
+        "label": "全体目標額",
+        "detail": "{count} 件の目標",
+        "insight": "すべての財務目標の累計目標額は {amount} です。"
+      },
+      "percent": {
+        "label": "平均達成率",
+        "detail": "貯蓄の進捗率",
+        "insight": "平均すると、現在の貯蓄進捗率は目標達成に向けて {percent}% です。"
+      }
+    },
+    "itemType": "財務目標",
+    "editTitle": "残高を編集 / 追加",
+    "deleteTitle": "目標を削除",
+    "collectedLabel": "積立済み",
+    "finalTargetLabel": "最終目標",
+    "progressLabel": "達成進捗",
+    "modalEditTitle": "貯蓄目標残高の編集 / 追加",
+    "modalCreateTitle": "新しい貯蓄目標を追加",
+    "modalSubtitle": "目標金額を計画し、貯蓄の積み上げを追跡します。",
+    "presets": [
+      "ガジェット",
+      "旅行",
+      "緊急資金",
+      "車両"
+    ],
+    "nameFieldLabel": "目標名 / プラン名",
+    "namePlaceholder": "例: 新しいノートPC / 家族旅行",
+    "targetFieldLabel": "最終目標金額",
+    "currentFieldLabel": "現在の積立金額",
+    "saveBtn": "目標を保存",
+    "confirmDelete": "この貯蓄目標を削除しますか？",
+    "emptyTitle": "貯蓄目標がまだありません",
+    "emptyDesc": "目標を追加して、貯蓄の進捗状況の追跡を始めましょう。"
+  },
+  "reports": {
+    "heroBadge": "監査・純キャッシュフロー集計",
+    "printBtn": "レポートを印刷 / エクスポート",
+    "heroTitle": "総合財務レポート",
+    "cards": {
+      "net": {
+        "label": "純キャッシュフロー残高",
+        "detail": "現在利用可能な現金",
+        "insight": "すべての取引を反映した現在利用可能な正味キャッシュフロー残高です。",
+        "currentBalanceLabel": "現在の総残高",
+        "periodLabel": "期間純キャッシュフロー"
+      },
+      "incomeWallets": {
+        "label": "総収入（+ 残高）",
+        "detail": "初期残高 {amount}",
+        "insight": "総収入にウォレットの初期残高 {amount} を加えた合計です。"
+      },
+      "expenseTotal": {
+        "label": "総支出",
+        "detail": "累計出金取引",
+        "insight": "記録された実際の総支出額は {amount} に達しています。"
+      }
+    },
+    "breakdownTitle": "カテゴリ別支出内訳",
+    "ofTotalExpense": "（総支出の {percent}%）",
+    "print": {
+      "subtitle": "財務管理・監査明細書",
+      "badge": "公式明細書 / レポート",
+      "ownerLabel": "口座名義人 / ユーザー",
+      "userFallback": "ユーザー",
+      "printTimeLabel": "印刷日時",
+      "auditVerified": "監査ステータス: 自動検証済み",
+      "sec1Title": "1. キャッシュフロー概要",
+      "initialWalletRow": "全ウォレット・口座の初期残高",
+      "totalIncomeRow": "累計収入合計 (+)",
+      "totalExpenseRow": "実績支出合計 (-)",
+      "netCashflowRow": "実純キャッシュフロー残高",
+      "sec2Title": "2. カテゴリ別支出内訳",
+      "colNo": "番号",
+      "colCategory": "カテゴリ",
+      "colShare": "割合 (%)",
+      "colSubtotal": "支出小計",
+      "totalRecordedRow": "記録済み支出合計:",
+      "sec3Title": "3. 完全取引元帳",
+      "colDate": "日付",
+      "colTxTitle": "取引タイトル",
+      "colCatShort": "カテゴリ",
+      "colWallet": "ウォレット",
+      "colType": "種別",
+      "colAmount": "金額",
+      "typeIn": "入金",
+      "typeOut": "出金",
+      "footerBrand": "FinTrack 個人財務管理",
+      "footerAuto": "この公式集計書類はリアルタイムで自動印刷されています。",
+      "footerPrivacy": "財務データの機密性はユーザーアカウントシステムにより保護されています。",
+      "signedBy": "確認者 / 責任者,",
+      "ownerRole": "財務ポートフォリオ所有者",
+      "currentBalanceRow": "現在の総残高",
+      "periodNetCashflowRow": "期間純キャッシュフロー"
+    },
+    "emptyTitle": "支出の記録がまだありません",
+    "emptyDesc": "支出取引を記録すると、カテゴリ別の支出内訳がここに表示されます。"
+  },
+  "settings": {
+    "heroBadge": "アカウント・セキュリティ・設定",
+    "loadDemoBtn": "サンプルデータを読み込む",
+    "demoConfirmAlert": "サンプルデータを読み込むと、現在のすべてのウォレット、取引、予算、貯蓄目標が上書きされます。続行しますか？",
+    "demoLoadedAlert": "サンプルデータを読み込みました！すべてのグラフと表が入力されました。",
+    "demoData": {
+      "walletBank1": "メイン銀行口座",
+      "walletBank2": "貯蓄銀行口座",
+      "walletEwallet": "電子ウォレット",
+      "walletCash": "現金",
+      "txSalary": "ソフトウェアエンジニア月給",
+      "txFreelance": "フリーランス UI/UX 案件報酬",
+      "txGroceries": "スーパーマーケット・日用品購入",
+      "txLunch": "今週の昼食・カフェ代",
+      "txBills": "電気料金・光回線インターネット",
+      "txTransport": "ガソリン・高速道路料金",
+      "goalLaptop": "MacBook Pro M3 Max",
+      "goalEmergency": "6か月分の緊急予備資金",
+      "goalVacation": "年末年始の日本旅行資金"
+    },
+    "heroTitle": "アカウントと設定",
+    "cards": {
+      "userProfile": {
+        "label": "ユーザープロフィール",
+        "insight": "{name} の財務ポートフォリオは自動同期されています。"
+      },
+      "security": {
+        "label": "アカウントセキュリティ",
+        "pinActiveValue": "PIN 有効",
+        "pinUnsetValue": "PIN 未設定",
+        "privacyOnDetail": "プライバシーモード有効",
+        "privacyOffDetail": "プライバシーモード無効",
+        "insight": "セキュリティ・プライバシータブで 6 桁の PIN と残高プライバシーモードを管理できます。"
+      },
+      "preferences": {
+        "label": "有効な設定",
+        "detail": "給料日サイクル: {day}日",
+        "insight": "主要通貨は {currency}、毎月の給料日サイクルは {day}日です。"
+      }
+    },
+    "tabs": {
+      "profil": "プロフィール・アカウント",
+      "preferensi": "財務設定",
+      "keamanan": "セキュリティ・プライバシー",
+      "notifikasi": "通知・アラート",
+      "data": "バックアップ・復元"
+    },
+    "profile": {
+      "defaultRole": "個人財務アナリスト",
+      "defaultBio": "個人のキャッシュフローと FinTrack ポートフォリオの管理者。",
+      "activeBadge": "有効",
+      "savedSuccess": "プロフィールがアカウントに正常に保存されました！",
+      "saveFailed": "プロフィールの保存に失敗しました。",
+      "currentPwdRequiredAlert": "メールアドレスを変更するには現在のパスワードを入力してください。",
+      "nameLabel": "氏名",
+      "emailLabel": "メールアドレス",
+      "currentPwdForEmailLabel": "現在のパスワード（メール変更時に必須）",
+      "currentPwdPlaceholder": "現在のパスワードを入力",
+      "phoneLabel": "電話番号 / WhatsApp",
+      "roleLabel": "職業 / 役職",
+      "bioLabel": "自己紹介 / 財務メモ",
+      "saveBtn": "プロフィール変更を保存"
+    },
+    "password": {
+      "title": "パスワード・認証情報",
+      "subtitle": "FinTrack アカウントのログインパスワードを更新します",
+      "mismatchMsg": "新しいパスワードの確認入力が一致しません！",
+      "successMsg": "パスワードを安全に更新しました！",
+      "failedMsg": "パスワードの更新に失敗しました。",
+      "currentLabel": "現在のパスワード",
+      "newLabel": "新しいパスワード",
+      "newPlaceholder": "8文字以上の組み合わせ",
+      "confirmLabel": "新しいパスワードの確認",
+      "confirmPlaceholder": "新しいパスワードを再入力",
+      "securityTitle": "セキュリティ基準:",
+      "rule1": "8文字以上の組み合わせ",
+      "rule2": "サーバー上で安全にハッシュ化保存",
+      "submitBtn": "パスワードを更新"
+    },
+    "preferences": {
+      "languageTitle": "表示言語・地域",
+      "languageSubtitle": "FinTrack アプリ全体の言語と日付形式を調整します",
+      "languageLabel": "有効な言語・地域",
+      "currencyTitle": "通貨・数値書式",
+      "currencySubtitle": "ポートフォリオ金額の表示形式",
+      "mainCurrencyLabel": "主要通貨",
+      "currencies": {
+        "IDR": "ルピア",
+        "USD": "米ドル",
+        "EUR": "ユーロ",
+        "SGD": "シンガポールドル"
+      },
+      "paydayLabel": "給料日サイクル",
+      "payday1": "1日（暦月の月初）",
+      "payday15": "15日（月中旬）",
+      "payday25": "25日（企業給与支給日）",
+      "payday28": "28日（財務月末）",
+      "paydayHint": "予算上限クォータの計算はこのサイクル日に基づいて調整されます。",
+      "separatorLabel": "桁区切り書式",
+      "dotTitle": "ピリオド (ID)",
+      "dotExample": "例: Rp 15.500.000",
+      "commaTitle": "カンマ (US)",
+      "commaExample": "例: $ 15,500,000",
+      "allocatorTitle": "配分計算機（50/30/20 法則）",
+      "allocatorSubtitle": "月収の配分計算式",
+      "needsShort": "生活必需費 ({pct}%)",
+      "wantsShort": "娯楽・裁量費 ({pct}%)",
+      "savingsShort": "貯蓄・投資 ({pct}%)",
+      "needsLabel": "基本必需費 (Needs)",
+      "wantsLabel": "娯楽・ライフスタイル (Wants)",
+      "savingsLabel": "投資・緊急資金 (Savings)",
+      "ratioError": "生活必需費 + 娯楽・裁量費 + 貯蓄・投資の合計はちょうど 100% にしてください。",
+      "savedSuccess": "設定がアカウントに正常に保存されました。",
+      "saveFailed": "設定の保存に失敗しました。",
+      "hintText": "通貨、書式、給料日サイクル、予算比率の変更をアカウントに保存します。",
+      "saveBtn": "設定を保存",
+      "ratioTotalLabel": "合計: {total}%"
+    },
+    "security": {
+      "title": "表示プライバシー",
+      "subtitle": "金額の機密性を保護",
+      "privacyTitle": "残高プライバシーモード",
+      "privacyDesc": "残高を伏せ字 (••••••) で隠します",
+      "saveBtn": "プライバシーを保存",
+      "privacyDisablePinRequired": "残高プライバシーモードを無効にするには6桁のPINを入力してください。",
+      "privacyPinLabel": "残高プライバシーを解除するために6桁のPINを確認",
+      "pinTitle": "取引セキュリティPIN（6桁）",
+      "pinSubtitle": "バックアップの復元を承認し、プライバシーモードを解除します",
+      "pinStatusActive": "有効",
+      "pinStatusUnset": "未設定",
+      "pinCurrentPwdRequired": "現在のアカウントパスワードを入力してください。",
+      "pinInvalidLength": "新しいPINは6桁の数字である必要があります。",
+      "pinMismatch": "新しいPINの確認が一致しません。",
+      "pinUpdated": "6桁のセキュリティPINを更新しました。",
+      "pinUpdateFailed": "セキュリティPINの更新に失敗しました。",
+      "pinCurrentPwdLabel": "現在のアカウントパスワード",
+      "pinNewLabel": "新しいPIN（6桁）",
+      "pinConfirmLabel": "新しいPINの確認",
+      "pinUpdateBtn": "PINを更新",
+      "pinEnableBtn": "PINを有効化",
+      "pinDisableBtn": "PINを無効化",
+      "pinDisabled": "6桁のセキュリティPINを無効化しました。"
+    },
+    "notifications": {
+      "quotaTitle": "予算枠アラート",
+      "quotaSubtitle": "支出の予防的管理",
+      "quota80Title": "予算 80% 超アラート",
+      "quota80Desc": "支出が上限に近づいた際に通知します",
+      "lowBalanceTitle": "残高不足アラート",
+      "lowBalanceDesc": "総現金残高が {amount} 未満の際に通知します",
+      "hintText": "通知設定をアカウントに保存します。",
+      "saveBtn": "通知設定を保存"
+    },
+    "backup": {
+      "exportTitle": "データバックアップをエクスポート (JSON)",
+      "exportSubtitle": "全取引履歴とウォレットをダウンロード",
+      "exportDesc": "すべての財務データを標準 JSON ファイルとして安全に保存できます。ローカル保管や任意のタイミングでの復元に利用できます。",
+      "exportBtn": "JSON バックアップファイルをダウンロード",
+      "importTitle": "バックアップからデータを復元",
+      "importSubtitle": "JSON ファイルからデータを復元",
+      "importDesc": "以前にダウンロードした FinTrack JSON バックアップファイルを選択し、すべての取引、ウォレット、予算を復元します。",
+      "importBtn": "JSON バックアップファイルを選択してアップロード",
+      "fileTooLargeAlert": "バックアップファイルのサイズが上限 10 MB を超えています。",
+      "invalidFileAlert": "無効なバックアップファイルです: {msg}",
+      "importSuccessAlert": "JSON バックアップからデータを復元しました。サーバーへ同期されます。",
+      "dangerResetTitle": "危険ゾーン: アプリデータをリセット",
+      "dangerResetDesc": "すべての取引履歴とカスタムウォレットを削除し、ポートフォリオを初期設定に戻します。",
+      "dangerResetBtn": "すべてのデータを今すぐリセット",
+      "dangerDeleteTitle": "危険ゾーン: アカウントを永久削除",
+      "dangerDeleteDesc": "FinTrack アカウントとすべての取引、ウォレット、予算、貯蓄目標を完全に削除します。",
+      "dangerDeleteBtn": "アカウントを永久削除",
+      "importModalTitle": "バックアップ復元の確認",
+      "importModalWarn": "{file} をインポートすると、サーバー上のすべてのウォレット、取引、予算、貯蓄目標データが上書きされます。",
+      "walletsCount": "ウォレット",
+      "txCount": "取引",
+      "budgetsCount": "予算",
+      "goalsCount": "貯蓄目標",
+      "exportedAt": "エクスポート日時: {date}",
+      "importConfirmBtn": "上書きしてデータを復元",
+      "resetModalTitle": "データリセットの確認",
+      "resetModalDesc": "すべての取引、ウォレット、予算、貯蓄目標が完全に削除されます。続行するにはアカウントパスワードを入力してください。",
+      "accountPwdLabel": "アカウントパスワード",
+      "accountPwdPlaceholder": "パスワードを入力してください",
+      "resetConfirmPwdErr": "確認のためアカウントパスワードを入力してください。",
+      "resetFailedErr": "データのリセットに失敗しました。",
+      "resetting": "リセット中...",
+      "resetConfirmBtn": "完全にリセット",
+      "deleteModalTitle": "アカウント永久削除の確認",
+      "deleteModalDesc": "この操作は取り消せません。アカウント、有効セッション、取引、ウォレット、予算、貯蓄目標がすべて完全に削除されます。",
+      "deletePwdErr": "パスワードが一致しないか、アカウント削除に失敗しました。",
+      "deleting": "削除中...",
+      "deleteConfirmBtn": "マイアカウントを削除",
+      "validation": {
+        "rootObj": "JSON ルート構造は有効な FinTrack オブジェクトである必要があります。",
+        "walletsArray": "ウォレット一覧は 1〜500 件の配列である必要があります。",
+        "finiteRange": "{label} は {min} から {max} の間の数値である必要があります。",
+        "walletName": "ウォレット #{idx} には有効なテキスト名が必要です。",
+        "walletBalanceLabel": "ウォレット #{idx} 残高",
+        "txArray": "取引一覧は最大 50,000 件の配列である必要があります。",
+        "txObject": "取引 #{idx} は有効なオブジェクトではありません。",
+        "txTitle": "取引 #{idx} のタイトルが無効です。",
+        "txType": "取引 #{idx} の種別は income または expense である必要があります。",
+        "txCategory": "取引 #{idx} のカテゴリが無効です。",
+        "txDate": "取引 #{idx} の日付は YYYY-MM-DD 形式である必要があります。",
+        "txAmountLabel": "取引 #{idx} 金額",
+        "budgetArray": "予算一覧は最大 500 件の配列である必要があります。",
+        "budgetCategory": "予算 #{idx} には有効なカテゴリが必要です。",
+        "budgetLimitLabel": "予算 #{idx} 上限",
+        "goalArray": "貯蓄目標一覧は最大 500 件の配列である必要があります。",
+        "goalTitle": "目標 #{idx} には有効なタイトルが必要です。",
+        "goalTargetLabel": "目標 #{idx} 目標金額",
+        "goalCurrentLabel": "目標 #{idx} 積立金額",
+        "goalExceed": "目標 #{idx} の積立金額は目標金額を超えることはできません。"
+      },
+      "pinRequired": "データを復元するには6桁のセキュリティPINを入力してください。",
+      "pinVerifyRequired": "6桁のセキュリティPINを入力してください。",
+      "pinMismatch": "セキュリティPINが一致しません。",
+      "pinLabel": "セキュリティPINの確認（6桁）",
+      "pinVerifying": "確認中..."
+    }
+  },
+  "help": {
+    "heroBadge": "ガイド・システム FAQ センター",
+    "heroTitle": "ヘルプセンター",
+    "cards": {
+      "faq": {
+        "label": "よくある質問 (FAQ)",
+        "detail": "機能クイックガイド",
+        "value": "システム FAQ",
+        "insight": "取引、ウォレット、予算、データバックアップに関するよくある質問への回答を見つけます。"
+      },
+      "guides": {
+        "label": "システム操作ガイド",
+        "detail": "主な操作手順",
+        "value": "ワークフロー",
+        "insight": "収支記録のフロー、予算管理、バックアップの安全運用を学びます。"
+      },
+      "downloads": {
+        "label": "ダウンロードセンター",
+        "detail": "マニュアル、早見表、CSV テンプレート",
+        "value": "3 資料",
+        "insight": "ユーザーマニュアル、50/30/20 ガイド、サンプル CSV テンプレートをダウンロードします。"
+      }
+    },
+    "tabs": {
+      "faq": "よくある質問 (FAQ)",
+      "panduan": "システム操作ガイド",
+      "unduhan": "ダウンロードセンター"
+    },
+    "searchLabel": "解決策を検索",
+    "searchPlaceholder": "取引、ウォレット、印刷などのヘルプを検索...",
+    "faqCategories": [
+      {
+        "id": "all",
+        "label": "すべてのカテゴリ"
+      },
+      {
+        "id": "Transaksi",
+        "label": "取引履歴"
+      },
+      {
+        "id": "Dompet",
+        "label": "ウォレット"
+      },
+      {
+        "id": "Anggaran",
+        "label": "予算管理"
+      },
+      {
+        "id": "Keamanan",
+        "label": "セキュリティ"
+      },
+      {
+        "id": "Laporan",
+        "label": "レポート"
+      }
+    ],
+    "faqs": [
+      {
+        "id": "faq-1",
+        "categoryId": "Transaksi",
+        "categoryLabel": "取引履歴",
+        "q": "新しい収入・支出の取引はどのように記録しますか？",
+        "a": "上部ナビゲーションの「+ 取引を記録」または取引履歴画面の「+ 取引を追加」をクリックします。種別（収入または支出）を選び、金額と日付を入力し、対象ウォレットとカテゴリを選択してください。"
+      },
+      {
+        "id": "faq-2",
+        "categoryId": "Transaksi",
+        "categoryLabel": "取引履歴",
+        "q": "誤って入力した取引を編集または削除できますか？",
+        "a": "はい。取引履歴ページのテーブルで鉛筆アイコンをクリックして編集するか、赤いゴミ箱アイコンで削除できます。関連するウォレット残高も即座に自動補正されます。"
+      },
+      {
+        "id": "faq-3",
+        "categoryId": "Dompet",
+        "categoryLabel": "ウォレット",
+        "q": "銀行口座や電子ウォレットを新しく追加するにはどうすればよいですか？",
+        "a": "左メニューの「ウォレット」を開き、「+ 新しいウォレットを追加」をクリックします。口座名を入力し、種別（銀行、電子マネー、または現金）と初期残高を設定してください。"
+      },
+      {
+        "id": "faq-4",
+        "categoryId": "Anggaran",
+        "categoryLabel": "予算管理",
+        "q": "予算上限アラート機能はどのように動作しますか？",
+        "a": "「予算管理」でカテゴリごとの月間支出上限を設定できます。FinTrack は各カテゴリの累計支出を自動計算し、上限を超えると視覚的なアラートを表示します。"
+      },
+      {
+        "id": "faq-5",
+        "categoryId": "Keamanan",
+        "categoryLabel": "セキュリティ",
+        "q": "公共の場で残高を隠すにはどうすればよいですか？",
+        "a": "「設定」→「セキュリティ・プライバシー」タブを開き、「残高プライバシーモード」を有効にします。このプライバシー設定はアカウントに保存されます。"
+      },
+      {
+        "id": "faq-6",
+        "categoryId": "Laporan",
+        "categoryLabel": "レポート",
+        "q": "監査明細書を印刷したり PDF としてエクスポートするにはどうすればよいですか？",
+        "a": "「レポート」を開き、キャッシュ概要と取引元帳を確認して右上の「レポートを印刷 / エクスポート」をクリックします。ブラウザの印刷ダイアログから PDF 保存または印刷ができます。"
+      },
+      {
+        "id": "faq-7",
+        "categoryId": "Keamanan",
+        "categoryLabel": "セキュリティ",
+        "q": "取引データはどこに保存され、安全ですか？",
+        "a": "すべての財務履歴は FinTrack アカウントのサーバーに安全に保存され、第三者と共有されることはありません。また、「設定」→「バックアップ・復元」からいつでも JSON バックアップをエクスポートできます。"
+      },
+      {
+        "id": "faq-8",
+        "categoryId": "Anggaran",
+        "categoryLabel": "予算管理",
+        "q": "貯蓄目標の達成状況をどのように追跡できますか？",
+        "a": "「貯蓄目標」を開き、「+ 目標を追加」をクリックします。目標名、目標金額、現在の積立額を入力すると、FinTrack が達成率を自動で追跡します。"
+      }
+    ],
+    "helpfulQuestion": "この回答は役に立ちましたか？",
+    "helpfulThanks": "ご意見ありがとうございます！",
+    "copySuccessAlert": "回答テキストをクリップボードにコピーしました！",
+    "copyBtn": "解決策をコピー",
+    "tryReady": "ご自身のシステムで試す準備はできましたか？",
+    "guides": [
+      {
+        "id": "cashflow",
+        "title": "マルチウォレットとキャッシュフロー管理",
+        "tag": "基本ガイド",
+        "targetPage": "Dompet",
+        "actionLabel": "ウォレット画面を開く",
+        "desc": "銀行口座、電子マネー、手元現金を整理し、すべての取引を正確に記録して残高を自動同期するための総合ガイドです。",
+        "steps": [
+          {
+            "no": "01",
+            "title": "口座・ウォレットを登録する",
+            "desc": "ウォレット画面を開き、現在の初期残高とともに銀行口座や電子マネーを追加します。"
+          },
+          {
+            "no": "02",
+            "title": "日々の取引を記録する",
+            "desc": "給与の入金や買い物のたびに「+ 取引を記録」をクリックし、対象のウォレットを指定します。"
+          },
+          {
+            "no": "03",
+            "title": "純残高と傾向を確認する",
+            "desc": "メインダッシュボードで日々の収支動向や最大の支出カテゴリを確認します。"
+          }
+        ]
+      },
+      {
+        "id": "budgeting",
+        "title": "50/30/20 予算ルールの実践",
+        "tag": "財務戦略",
+        "targetPage": "Anggaran",
+        "actionLabel": "予算管理画面を開く",
+        "desc": "現代的な家計設計戦略：50%を生活必需費、30%をライフスタイル、20%を将来への貯蓄・緊急資金に配分します。",
+        "steps": [
+          {
+            "no": "01",
+            "title": "設定で比率を調整する",
+            "desc": "設定の財務設定タブを開き、必需費 50%、裁量費 30%、貯蓄 20% のスライダーを調整します。"
+          },
+          {
+            "no": "02",
+            "title": "カテゴリ別上限を設定する",
+            "desc": "予算管理で買い物、食費、請求、交通費の月間上限を設定します。"
+          },
+          {
+            "no": "03",
+            "title": "上限アラートを確認する",
+            "desc": "支出が月間予算上限を超えると、システムが視覚的なアラートで通知します。"
+          }
+        ]
+      },
+      {
+        "id": "reporting",
+        "title": "財務監査と公式レポート印刷",
+        "tag": "レポート・アーカイブ",
+        "targetPage": "Laporan",
+        "actionLabel": "レポート画面を開く",
+        "desc": "取引元帳を確認し、そのまま印刷や PDF エクスポートが可能な見やすい公式レポートを作成します。",
+        "steps": [
+          {
+            "no": "01",
+            "title": "対象期間の明細を確認する",
+            "desc": "レポート画面を開き、監査・報告対象の取引一覧を確認します。"
+          },
+          {
+            "no": "02",
+            "title": "純キャッシュフロー集計を確認する",
+            "desc": "累計収入、支出、および実純残高が一致していることを確認します。"
+          },
+          {
+            "no": "03",
+            "title": "公式書類を印刷する",
+            "desc": "右上の「レポートを印刷 / エクスポート」をクリックし、PDF として保存または印刷します。"
+          }
+        ]
+      },
+      {
+        "id": "security",
+        "title": "セキュリティ規定と JSON バックアップ",
+        "tag": "データ保護",
+        "targetPage": "Pengaturan",
+        "actionLabel": "セキュリティ設定を開く",
+        "desc": "アカウントプライバシー設定、パスワード保護、および自主的な JSON バックアップと復元の手順です。",
+        "steps": [
+          {
+            "no": "01",
+            "title": "プライバシーモードを設定する",
+            "desc": "設定 → セキュリティ・プライバシーを開き、残高非表示設定を管理します。"
+          },
+          {
+            "no": "02",
+            "title": "定期的に JSON バックアップを取得",
+            "desc": "設定のバックアップ・復元を開き、「JSON バックアップファイルをダウンロード」でオフライン保管します。"
+          },
+          {
+            "no": "03",
+            "title": "端末移行時にデータを復元",
+            "desc": "「バックアップからデータを復元」を使ってすべての取引履歴を素早く復元できます。"
+          }
+        ]
+      }
+    ],
+    "guideFallbackTitle": "FinTrack システム操作ガイド",
+    "guideFallbackDesc": "左側のトピックを選択して手順ガイドをお読みください。",
+    "downloads": {
+      "title": "公式ダウンロードセンター",
+      "subtitle": "ユーザーマニュアル、50/30/20 予算早見表、取引 CSV サンプルテンプレートをダウンロードできます。",
+      "downloadBtn": "ダウンロード",
+      "errorAlert": "ドキュメントのダウンロードに失敗しました: {msg}",
+      "items": [
+        {
+          "title": "完全ユーザーマニュアル (.txt)",
+          "desc": "FinTrack のワークフローと主要機能の包括的ドキュメント。",
+          "type": "manual"
+        },
+        {
+          "title": "50/30/20 予算早見表 (.txt)",
+          "desc": "必需費・ライフスタイル・貯蓄への配分クイックリファレンス。",
+          "type": "cheatsheet"
+        },
+        {
+          "title": "取引 CSV サンプルテンプレート (.csv)",
+          "desc": "取引記録の参考用スプレッドシートサンプル形式。",
+          "type": "template"
+        }
+      ],
+      "files": {
+        "manualName": "FinTrack_User_Manual_JA.txt",
+        "manualContent": "=====================================================\nFINTRACK ユーザーマニュアル（資産・財務管理）\n=====================================================\n\n1. はじめに\nFinTrack は、日々の収支記録、複数ウォレット管理、予算コント\nロール、財務レポート出力を行うための個人向け家計・資産管理アプリです。\n\n2. 主な機能\n- キャッシュフロー概要ダッシュボード\n- マルチウォレット管理（銀行・電子マネー・現金）\n- 収入・支出の取引明細管理\n- カテゴリ別予算上限と貯蓄目標の進捗管理\n- 帳票印刷 / PDF 出力および JSON バックアップ・復元\n\n3. 基本操作ガイド\n- 取引を追加：「取引履歴」から「＋ 取引を追加」をクリック。\n- 口座を追加：「ウォレット」から「＋ 新しいウォレットを追加」をクリック。\n- 予算を設定：「予算管理」でカテゴリ別の月間上限を設定。\n- データ保存：「設定」→「バックアップ・復元」タブから操作。\n",
+        "cheatsheetName": "FinTrack_50_30_20_Budget_Guide_JA.txt",
+        "cheatsheetContent": "=====================================================\nFINTRACK 50/30/20 予算配分早見ガイド\n=====================================================\n\n1. 50% 生活必需費（NEEDS）\n生活に不可欠な固定費・基本支出：\n- 食料品および日用品の購入\n- 電気・水道・通信費・住居費\n- 通勤交通費（ガソリン・定期券・公共交通機関）\n- 医療費・保険料・常備薬\n\n2. 30% 娯楽・ライフスタイル（WANTS）\n柔軟に調整できる裁量支出：\n- 動画・音楽サブスクリプションや娯楽\n- 外食・カフェ利用\n- 趣味やファッション関連の購入\n- 週末の旅行・レジャー\n\n3. 20% 貯蓄・投資（SAVINGS）\n将来の資産形成のための確保分：\n- 緊急予備資金（生活必需費の3〜6か月分）\n- 資産運用（投資信託・株式・積立投資）\n- 長期目標に向けた計画的貯蓄\n",
+        "templateName": "FinTrack_Transactions_Template_JA.csv",
+        "templateContent": "日付,取引名,カテゴリ,種別,金額,ウォレット\n2026-11-11,ソフトウェアエンジニア月給,給与,収入,10500000,メイン銀行\n2026-11-11,UI/UXフリーランス案件報酬,フリーランス,収入,4500000,サブ銀行\n2026-11-11,スーパーでの日用品まとめ買い,買い物,支出,1250000,メイン銀行\n2026-11-11,昼食・カフェ代,食費,支出,420000,電子マネー\n2026-11-11,電気料金・光回線請求,請求・光熱費,支出,850000,サブ銀行\n2026-11-11,ガソリン・高速道路料金,交通費,支出,350000,電子マネー\n"
+      }
+    },
+    "copiedBtn": "コピー済み"
+  }
+}

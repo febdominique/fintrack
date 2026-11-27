@@ -1,0 +1,871 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "loadingData": "Loading data from server...",
+    "loadingPage": "Loading page...",
+    "loadingDashboard": "Loading Dashboard...",
+    "loadingWallets": "Loading Wallets...",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving...",
+    "close": "Close",
+    "all": "All",
+    "clearSearch": "Clear search",
+    "userFallback": "FinTrack User",
+    "confirmDeleteTx": "Are you sure you want to delete this transaction?",
+    "months": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
+    ],
+    "chartK": "k",
+    "chartM": "M",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "api": {
+    "genericError": "Something went wrong. Please try again.",
+    "networkError": "Unable to connect to the server. Please check your connection.",
+    "rateLimited": "Too many attempts. Please wait a moment and try again.",
+    "saveServerFailed": "Failed to save data to the server.",
+    "serverUpdated": "Data was updated on another device or session.",
+    "serverUpdatedRetry": "Server data was updated by another session while saving."
+  },
+  "nav": {
+    "financeGroup": "FINANCE",
+    "otherGroup": "OTHER",
+    "items": {
+      "Dashboard": "Dashboard",
+      "Transaksi": "Transactions",
+      "Dompet": "Wallets",
+      "Anggaran": "Budgets",
+      "Target Tabungan": "Savings Goals",
+      "Laporan": "Reports",
+      "Pengaturan": "Settings",
+      "Bantuan": "Help"
+    }
+  },
+  "header": {
+    "recordTx": "Add Transaction",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "verifyEmailNotice": "Your email ({email}) is not verified yet.",
+    "resendVerify": "Resend Verification",
+    "sending": "Sending...",
+    "verifySent": "Verification link has been resent to your email.",
+    "verifyFailed": "Failed to resend verification email. Please try again later.",
+    "emailVerifiedSuccess": "Your email has been successfully verified.",
+    "emailVerifiedInvalid": "Email verification link is invalid or has expired.",
+    "refreshTitle": "Refresh FinTrack",
+    "refreshing": "Refreshing...",
+    "financialManagement": "Financial Management",
+    "logoutTitle": "Sign out of FinTrack",
+    "logoutLabel": "Log Out",
+    "loggingOut": "Signing Out...",
+    "closingSession": "Closing session...",
+    "logoutSubUser": "Sign out ({name})",
+    "logoutSubDefault": "End FinTrack session"
+  },
+  "conflict": {
+    "title": "Sync Version Conflict",
+    "body": "Data on the server has changed. You can load the latest server version or overwrite the server with your local changes.",
+    "loadServer": "Load Server Data",
+    "overwrite": "Overwrite with My Data"
+  },
+  "categories": {
+    "Makanan": "Food",
+    "Transportasi": "Transport",
+    "Belanja": "Shopping",
+    "Tagihan": "Bills",
+    "Hiburan": "Entertainment",
+    "Kesehatan": "Health",
+    "Lainnya": "Other",
+    "Gaji": "Salary",
+    "Freelance": "Freelance",
+    "Investasi": "Investment",
+    "Hadiah": "Gifts",
+    "Pendapatan Lain": "Other Income"
+  },
+  "txForm": {
+    "createTitle": "Record New Transaction",
+    "editTitle": "Update Transaction",
+    "subtitle": "Enter details for your cash inflow or outflow.",
+    "income": "Income",
+    "expense": "Expense",
+    "amountLabel": "Transaction Amount",
+    "titleLabel": "Title / Description",
+    "titlePlaceholder": "E.g., Monthly Groceries / Base Salary",
+    "categoryLabel": "Category",
+    "walletLabel": "Select Wallet / Account",
+    "dateLabel": "Transaction Date",
+    "monthPrefix": "Month",
+    "submitCreate": "Save Transaction",
+    "submitEdit": "Save Changes",
+    "defaultCash": "Cash"
+  },
+  "txTable": {
+    "emptyTitle": "No Transactions Yet",
+    "emptyDesc": "Your income and expense history will appear neatly in this table once recorded.",
+    "colTx": "Transaction",
+    "colCatWallet": "Category & Wallet",
+    "colDate": "Date",
+    "colAmount": "Amount",
+    "colAction": "Actions",
+    "income": "Income",
+    "expense": "Expense",
+    "editTitle": "Edit Transaction",
+    "deleteTitle": "Delete Transaction"
+  },
+  "dashboard": {
+    "heroTitle": "Start Your Journey",
+    "addTx": "Add Transaction",
+    "goTo": "Go to {target} →",
+    "cards": {
+      "balance": {
+        "label": "Total Cash Balance",
+        "detail": "Combined across all wallets & net cash",
+        "insight": "Your combined balance across all accounts and wallets is ready to use."
+      },
+      "income": {
+        "label": "Monthly Income",
+        "detail": "Active period: {month}",
+        "insight": "Total income recorded during the {month} period."
+      },
+      "expense": {
+        "label": "Monthly Expenses",
+        "detail": "Net cash flow: {net}",
+        "insight": "Net cash flow (income - expenses): {net}."
+      }
+    },
+    "chartCashflowTitle": "Cash flow this year",
+    "chartCashflowSub": "Monthly total income and expenses",
+    "chartIncomeName": "Income",
+    "chartExpenseName": "Expenses",
+    "chartCompTitle": "Expense breakdown",
+    "chartCompSub": "Across all categories",
+    "totalOut": "Total spent",
+    "noExpense": "No expenses recorded yet",
+    "recentTitle": "Recent transactions",
+    "recentSub": "Latest financial activity",
+    "viewAll": "View all →",
+    "alerts": {
+      "lowBalanceTitle": "Low Cash Balance Alert",
+      "lowBalanceDesc": "Your total cash balance ({balance}) is below the {threshold} threshold.",
+      "checkWallets": "View Wallets",
+      "budgetAlertTitle": "Budget Quota Alert",
+      "budgetAlertDesc": "Spending in these categories has reached ≥80% of the monthly limit: {items}.",
+      "checkBudgets": "Review Budgets"
+    }
+  },
+  "wallets": {
+    "duplicateAlert": "Wallet name already exists. Please choose another name.",
+    "minOneAlert": "At least 1 active wallet is required!",
+    "hasTxAlert": "This wallet still has transactions. Delete or move them before deleting the wallet.",
+    "confirmDelete": "Delete this wallet?",
+    "heroBadge": "Active Accounts & Cash Balances",
+    "addWallet": "Add New Wallet",
+    "heroTitle": "Wallet & Cash Management",
+    "cards": {
+      "totalBalance": {
+        "label": "Total Balance Across Wallets",
+        "detail": "Active cash ready to use",
+        "insight": "Your combined balance across all accounts and wallets currently totals {amount}."
+      },
+      "connected": {
+        "label": "Connected Wallets",
+        "detail": "Banks, E-Wallets & Cash",
+        "value": "{count} Accounts",
+        "insight": "Connected to {count} financial accounts synced automatically."
+      },
+      "topWallet": {
+        "label": "Highest Balance Wallet",
+        "insight": "Your highest active wallet balance is currently {name} at {amount}.",
+        "emptyInsight": "Add your first wallet to start tracking balances."
+      }
+    },
+    "editTitle": "Edit Wallet",
+    "deleteTitle": "Delete Wallet",
+    "activeBalance": "Active Balance",
+    "inPrefix": "In: +{amount}",
+    "outPrefix": "Out: -{amount}",
+    "modalEditTitle": "Edit Wallet Details",
+    "modalCreateTitle": "Add New Wallet / Account",
+    "modalSubtitle": "Configure your bank account, e-wallet, or cash balance.",
+    "presets": {
+      "bank": "Bank",
+      "ewallet": "E-Wallet",
+      "cash": "Cash",
+      "bankDefault": "Bank Account",
+      "ewalletDefault": "Digital Wallet",
+      "cashDefault": "Cash"
+    },
+    "initialBalanceLabel": "Initial Wallet Balance",
+    "walletNameLabel": "Wallet / Bank / Account Name",
+    "walletNamePlaceholder": "E.g., Main Checking / Mandiri / GoPay",
+    "saveEdit": "Update Wallet",
+    "saveCreate": "Save Wallet"
+  },
+  "transactions": {
+    "heroBadge": "Real-Time Cash Flow History",
+    "addTx": "Add Transaction",
+    "heroTitle": "Financial Transaction History",
+    "cards": {
+      "all": {
+        "label": "Total Transactions",
+        "detail": "Synced automatically",
+        "value": "{count} Items",
+        "insight": "Showing all recorded income and expense transactions."
+      },
+      "income": {
+        "label": "Total Income",
+        "detail": "Cumulative cash inflow",
+        "insight": "Total recorded inflow of {amount} across all wallet accounts."
+      },
+      "expense": {
+        "label": "Total Expenses",
+        "detail": "Cumulative cash outflow",
+        "insight": "Total recorded expenses of {amount} across spending categories."
+      }
+    },
+    "searchLabel": "Search transactions, categories, or wallets",
+    "searchPlaceholder": "Search transactions, categories, or wallets...",
+    "filterAll": "All ({count})",
+    "filterIncome": "Income",
+    "filterExpense": "Expenses"
+  },
+  "budgets": {
+    "heroBadge": "Monthly Spending Control",
+    "createBtn": "Create New Budget",
+    "heroTitle": "Budget Limit Management",
+    "cards": {
+      "limit": {
+        "label": "Total Budget Limit",
+        "detail": "{count} Active categories",
+        "insight": "Your total monthly spending cap across all budget categories is {amount}."
+      },
+      "spent": {
+        "label": "Budget Used",
+        "detail": "{percent}% used",
+        "insight": "Actual spending used so far totals {amount}."
+      },
+      "safe": {
+        "label": "Remaining Safe Quota",
+        "detail": "Available spending room",
+        "insight": "Remaining safe budget available this month is {amount}."
+      }
+    },
+    "editTitle": "Edit Budget",
+    "deleteTitle": "Delete Budget",
+    "usedLabel": "Spent:",
+    "limitLabel": "Budget Limit:",
+    "ofLimit": "{percent}% of budget limit",
+    "overBudget": "Over Budget!",
+    "modalEditTitle": "Edit Category Budget Limit",
+    "modalTitle": "Create New Category Budget",
+    "modalSubtitle": "Set a maximum monthly spending limit per category.",
+    "limitFieldLabel": "Maximum Limit",
+    "limitPlaceholder": "E.g., 1500000",
+    "categoryFieldLabel": "Select Expense Category",
+    "saveBtn": "Save Budget",
+    "nearLimit": "Near Limit",
+    "duplicateAlert": "A budget for this category already exists. Please choose another category or edit the existing budget.",
+    "confirmDelete": "Delete this category budget?",
+    "emptyTitle": "No Category Budgets Yet",
+    "emptyDesc": "Set monthly spending limits per category to keep your cash flow under control."
+  },
+  "goals": {
+    "exceedAlert": "Saved amount cannot exceed the target amount.",
+    "heroBadge": "Achieve Your Financial Goals",
+    "addBtn": "Add Savings Goal",
+    "heroTitle": "Savings Goals & Targets",
+    "cards": {
+      "current": {
+        "label": "Saved So Far",
+        "detail": "Across all goals",
+        "insight": "Total savings accumulated across your goals has reached {amount}."
+      },
+      "target": {
+        "label": "Overall Target",
+        "detail": "{count} Savings goals",
+        "insight": "Combined target amount for all your financial goals is {amount}."
+      },
+      "percent": {
+        "label": "Average Progress",
+        "detail": "Overall goal completion",
+        "insight": "On average, your savings progress is currently at {percent}% toward completion."
+      }
+    },
+    "itemType": "Financial Goal",
+    "editTitle": "Edit / Top Up",
+    "deleteTitle": "Delete Goal",
+    "collectedLabel": "Saved",
+    "finalTargetLabel": "Final Target",
+    "progressLabel": "Goal Progress",
+    "modalEditTitle": "Edit / Top Up Savings Goal",
+    "modalCreateTitle": "Add New Savings Goal",
+    "modalSubtitle": "Plan your target amount and track your accumulated savings.",
+    "presets": [
+      "Gadget",
+      "Vacation",
+      "Emergency Fund",
+      "Vehicle"
+    ],
+    "nameFieldLabel": "Goal Name",
+    "namePlaceholder": "E.g., MacBook Pro M3 / Japan Trip",
+    "targetFieldLabel": "Final Target Amount",
+    "currentFieldLabel": "Current Saved Amount",
+    "saveBtn": "Save Goal",
+    "confirmDelete": "Delete this savings goal?",
+    "emptyTitle": "No Savings Goals Yet",
+    "emptyDesc": "Add your financial goals to start tracking your savings progress."
+  },
+  "reports": {
+    "heroBadge": "Audit & Net Cash Summary",
+    "printBtn": "Print / Export Report",
+    "heroTitle": "Comprehensive Financial Report",
+    "cards": {
+      "net": {
+        "label": "Net Cash Balance",
+        "currentBalanceLabel": "Total Current Balance",
+        "periodLabel": "Period Net Cashflow",
+        "detail": "Current available funds",
+        "insight": "Real net cash remaining after accounting for all recorded transactions."
+      },
+      "incomeWallets": {
+        "label": "Total Income (+ Balances)",
+        "detail": "Initial balance {amount}",
+        "insight": "Total inflow plus initial wallet balances equals {amount}."
+      },
+      "expenseTotal": {
+        "label": "Total Expenses",
+        "detail": "Cumulative cash outflow",
+        "insight": "Total recorded expenses have reached {amount}."
+      }
+    },
+    "breakdownTitle": "Expense Breakdown by Category",
+    "ofTotalExpense": "({percent}% of total expenses)",
+    "print": {
+      "subtitle": "Financial Management & Audit Statement",
+      "badge": "Official Statement",
+      "ownerLabel": "Account Holder",
+      "userFallback": "User",
+      "printTimeLabel": "Printed At",
+      "auditVerified": "Audit Status: Auto-Verified",
+      "sec1Title": "1. Cashflow Summary",
+      "initialWalletRow": "Initial Balance Across All Wallets",
+      "totalIncomeRow": "Total Cumulative Income (+)",
+      "totalExpenseRow": "Total Cumulative Expenses (-)",
+      "netCashflowRow": "Net Real Cashflow",
+      "currentBalanceRow": "Total Current Balance",
+      "periodNetCashflowRow": "Period Net Cashflow",
+      "sec2Title": "2. Expense Summary by Category",
+      "colNo": "No",
+      "colCategory": "Category",
+      "colShare": "Share (%)",
+      "colSubtotal": "Subtotal",
+      "totalRecordedRow": "Total Recorded Expenses:",
+      "sec3Title": "3. Full Transaction Ledger",
+      "colDate": "Date",
+      "colTxTitle": "Transaction Title",
+      "colCatShort": "Category",
+      "colWallet": "Wallet",
+      "colType": "Type",
+      "colAmount": "Amount",
+      "typeIn": "In",
+      "typeOut": "Out",
+      "footerBrand": "FinTrack Personal Financial Management",
+      "footerAuto": "This official summary document was generated automatically in real time.",
+      "footerPrivacy": "Your financial data confidentiality is protected under your user account.",
+      "signedBy": "Authorized By,",
+      "ownerRole": "Financial Portfolio Owner"
+    },
+    "emptyTitle": "No Expenses Recorded Yet",
+    "emptyDesc": "Category expense breakdown and percentages will appear here once you record expense transactions."
+  },
+  "settings": {
+    "heroBadge": "Account, Security & Preferences",
+    "loadDemoBtn": "Load Sample Data Now",
+    "demoConfirmAlert": "Loading sample data will overwrite all your current wallets, transactions, budgets, and savings goals. Continue?",
+    "demoLoadedAlert": "Sample data loaded! All charts and tables are now populated.",
+    "demoData": {
+      "walletBank1": "Main Bank Account",
+      "walletBank2": "Savings Bank Account",
+      "walletEwallet": "Digital E-Wallet",
+      "walletCash": "Cash",
+      "txSalary": "Monthly Software Engineer Salary",
+      "txFreelance": "Freelance UI/UX Project Bonus",
+      "txGroceries": "Supermarket & Household Groceries",
+      "txLunch": "Weekly Lunch & Coffee",
+      "txBills": "Electricity & Fiber Internet Bill",
+      "txTransport": "Fuel & Commute Tolls",
+      "goalLaptop": "MacBook Pro M3 Max",
+      "goalEmergency": "6-Month Emergency Fund",
+      "goalVacation": "Year-End Trip to Japan"
+    },
+    "heroTitle": "Account & Preference Settings",
+    "cards": {
+      "userProfile": {
+        "label": "User Profile",
+        "insight": "Financial portfolio for {name} is synced automatically."
+      },
+      "security": {
+        "label": "Account Security",
+        "pinActiveValue": "PIN Active",
+        "pinUnsetValue": "PIN Not Set",
+        "privacyOnDetail": "Privacy Mode On",
+        "privacyOffDetail": "Privacy Mode Off",
+        "insight": "Manage your 6-digit security PIN and Balance Privacy Mode in Security & Privacy."
+      },
+      "preferences": {
+        "label": "Active Preferences",
+        "detail": "Payday cycle: Day {day}",
+        "insight": "Primary currency {currency} with payday cycle on day {day} each month."
+      }
+    },
+    "tabs": {
+      "profil": "Profile & Account",
+      "preferensi": "Financial Preferences",
+      "keamanan": "Security & Privacy",
+      "notifikasi": "Notifications & Alerts",
+      "data": "Backup & Restore"
+    },
+    "profile": {
+      "defaultRole": "Personal Financial Analyst",
+      "defaultBio": "Personal FinTrack cashflow and asset portfolio manager.",
+      "activeBadge": "Active",
+      "savedSuccess": "Profile saved to your account!",
+      "saveFailed": "Failed to save profile.",
+      "currentPwdRequiredAlert": "Enter your current password to change your email address.",
+      "nameLabel": "Full Name",
+      "emailLabel": "Email Address",
+      "currentPwdForEmailLabel": "Current Password (required to change email)",
+      "currentPwdPlaceholder": "Enter your current password",
+      "phoneLabel": "Phone / WhatsApp",
+      "roleLabel": "Role / Title",
+      "bioLabel": "Bio / Financial Notes",
+      "saveBtn": "Save Profile Changes"
+    },
+    "password": {
+      "title": "Password & Credentials",
+      "subtitle": "Update your FinTrack account login password",
+      "mismatchMsg": "New password confirmation does not match!",
+      "successMsg": "Password updated securely!",
+      "failedMsg": "Failed to update password.",
+      "currentLabel": "Current Password",
+      "newLabel": "New Password",
+      "newPlaceholder": "At least 8 unique characters",
+      "confirmLabel": "Confirm New Password",
+      "confirmPlaceholder": "Re-type new password",
+      "securityTitle": "Security Standards:",
+      "rule1": "Minimum 8-character combination",
+      "rule2": "Securely hashed on the server",
+      "submitBtn": "Update Password"
+    },
+    "preferences": {
+      "languageTitle": "Display Language & Region",
+      "languageSubtitle": "Adjust language and date formatting across FinTrack",
+      "languageLabel": "Active Language & Region",
+      "currencyTitle": "Currency & Number Format",
+      "currencySubtitle": "Portfolio amount presentation",
+      "mainCurrencyLabel": "Main Currency",
+      "currencies": {
+        "IDR": "Rupiah",
+        "USD": "US Dollar",
+        "EUR": "Euro",
+        "SGD": "SG Dollar"
+      },
+      "paydayLabel": "Monthly Payday Cycle",
+      "payday1": "Day 1 (Start of Calendar Month)",
+      "payday15": "15th (Mid-Month)",
+      "payday25": "Day 25 (Corporate Payday)",
+      "payday28": "Day 28 (End of Financial Month)",
+      "paydayHint": "Budget quota calculations align with this payday cycle date.",
+      "separatorLabel": "Thousands Separator Format",
+      "dotTitle": "Dot (ID)",
+      "dotExample": "E.g., Rp 15.500.000",
+      "commaTitle": "Comma (US)",
+      "commaExample": "E.g., $ 15,500,000",
+      "allocatorTitle": "Allocation Calculator (50/30/20 Rule)",
+      "allocatorSubtitle": "Monthly income split formula",
+      "needsShort": "Needs ({pct}%)",
+      "wantsShort": "Wants ({pct}%)",
+      "savingsShort": "Savings ({pct}%)",
+      "needsLabel": "Essential Needs",
+      "wantsLabel": "Lifestyle & Wants",
+      "savingsLabel": "Savings & Emergency Fund",
+      "ratioError": "Needs + Wants + Savings must total exactly 100%.",
+      "savedSuccess": "Preferences saved to your account.",
+      "saveFailed": "Failed to save preferences.",
+      "hintText": "Save currency, format, payday cycle, and budget ratio changes to your account.",
+      "saveBtn": "Save Preferences",
+      "ratioTotalLabel": "Total: {total}%"
+    },
+    "security": {
+      "title": "Display Privacy",
+      "subtitle": "Protect amount visibility",
+      "privacyTitle": "Balance Privacy Mode",
+      "privacyDesc": "Mask balances with asterisks (••••••)",
+      "saveBtn": "Save Privacy",
+      "privacyDisablePinRequired": "Enter your 6-digit PIN to disable Balance Privacy Mode.",
+      "privacyPinLabel": "Verify 6-Digit PIN to Unlock Balance Privacy",
+      "pinTitle": "Transaction Security PIN (6-Digit)",
+      "pinSubtitle": "Authorize backup restoration and unlock privacy mode",
+      "pinStatusActive": "Active",
+      "pinStatusUnset": "Not Set",
+      "pinCurrentPwdRequired": "Enter your current account password.",
+      "pinInvalidLength": "New PIN must be exactly 6 numeric digits.",
+      "pinMismatch": "New PIN confirmation does not match.",
+      "pinUpdated": "6-digit security PIN updated successfully.",
+      "pinUpdateFailed": "Failed to update security PIN.",
+      "pinCurrentPwdLabel": "Current Account Password",
+      "pinNewLabel": "New PIN (6 Digits)",
+      "pinConfirmLabel": "Confirm New PIN",
+      "pinUpdateBtn": "Update PIN",
+      "pinEnableBtn": "Enable PIN",
+      "pinDisableBtn": "Disable PIN",
+      "pinDisabled": "6-digit security PIN disabled successfully."
+    },
+    "notifications": {
+      "quotaTitle": "Budget Quota Alerts",
+      "quotaSubtitle": "Preventive spending controls",
+      "quota80Title": ">80% Quota Alert",
+      "quota80Desc": "Notify when spending approaches your category limit",
+      "lowBalanceTitle": "Low Balance Alert",
+      "lowBalanceDesc": "Notify when total cash drops below {amount}",
+      "hintText": "Save notification preferences to your account.",
+      "saveBtn": "Save Notifications"
+    },
+    "backup": {
+      "exportTitle": "Export Data Backup (JSON)",
+      "exportSubtitle": "Download full transaction & wallet history",
+      "exportDesc": "Back up your financial dataset into a standard JSON file to store locally or restore anytime.",
+      "exportBtn": "Download JSON Backup File",
+      "importTitle": "Restore Data from Backup",
+      "importSubtitle": "Restore dataset from a JSON file",
+      "importDesc": "Select a previously downloaded FinTrack JSON backup file to restore all transactions, wallets, and budgets.",
+      "importBtn": "Choose & Upload JSON Backup File",
+      "fileTooLargeAlert": "Backup file size exceeds the 10 MB limit.",
+      "invalidFileAlert": "Invalid backup file: {msg}",
+      "importSuccessAlert": "Data restored from JSON backup and will sync to the server.",
+      "dangerResetTitle": "Danger Zone: Reset Application Data",
+      "dangerResetDesc": "Permanently erase all transactions, custom wallets, budgets, and goals from your portfolio.",
+      "dangerResetBtn": "Reset All Data Now",
+      "dangerDeleteTitle": "Danger Zone: Delete Account Permanently",
+      "dangerDeleteDesc": "Permanently delete your FinTrack account along with all transactions, wallets, budgets, and goals.",
+      "dangerDeleteBtn": "Delete Account Permanently",
+      "importModalTitle": "Confirm Backup Restore",
+      "importModalWarn": "Importing {file} will overwrite all wallets, transactions, budgets, and savings goals on the server.",
+      "walletsCount": "Wallets",
+      "txCount": "Transactions",
+      "budgetsCount": "Budgets",
+      "goalsCount": "Savings Goals",
+      "exportedAt": "Exported at: {date}",
+      "importConfirmBtn": "Overwrite & Restore Data",
+      "resetModalTitle": "Confirm Data Reset",
+      "resetModalDesc": "All transactions, wallets, budgets, and savings goals will be permanently deleted. Enter your account password to continue.",
+      "accountPwdLabel": "Account Password",
+      "accountPwdPlaceholder": "Enter your password",
+      "resetConfirmPwdErr": "Enter your account password to confirm.",
+      "resetFailedErr": "Failed to reset data.",
+      "resetting": "Resetting...",
+      "resetConfirmBtn": "Reset Permanently",
+      "deleteModalTitle": "Confirm Permanent Account Deletion",
+      "deleteModalDesc": "This action cannot be undone. Your account, active sessions, transactions, wallets, budgets, and goals will be permanently deleted.",
+      "deletePwdErr": "Incorrect password or failed to delete account.",
+      "deleting": "Deleting...",
+      "deleteConfirmBtn": "Delete My Account",
+      "validation": {
+        "rootObj": "Root JSON structure must be a valid FinTrack object.",
+        "walletsArray": "Wallets list must be an array of 1–500 items.",
+        "finiteRange": "{label} must be a number between {min} and {max}.",
+        "walletName": "Wallet #{idx} must have a valid text name.",
+        "walletBalanceLabel": "Wallet #{idx} balance",
+        "txArray": "Transactions list must be an array of up to 50,000 items.",
+        "txObject": "Transaction #{idx} is not a valid object.",
+        "txTitle": "Transaction #{idx} title is invalid.",
+        "txType": "Transaction #{idx} type must be income or expense.",
+        "txCategory": "Transaction #{idx} category is invalid.",
+        "txDate": "Transaction #{idx} date must use YYYY-MM-DD format.",
+        "txAmountLabel": "Transaction #{idx} amount",
+        "budgetArray": "Budgets list must be an array of up to 500 items.",
+        "budgetCategory": "Budget #{idx} must have a valid category.",
+        "budgetLimitLabel": "Budget #{idx} limit",
+        "goalArray": "Savings goals list must be an array of up to 500 items.",
+        "goalTitle": "Goal #{idx} must have a valid title.",
+        "goalTargetLabel": "Goal #{idx} target amount",
+        "goalCurrentLabel": "Goal #{idx} saved amount",
+        "goalExceed": "Goal #{idx} saved amount cannot exceed its target."
+      },
+      "pinRequired": "Enter your 6-digit security PIN to restore data.",
+      "pinVerifyRequired": "Please enter your 6-digit security PIN.",
+      "pinMismatch": "Security PIN does not match.",
+      "pinLabel": "Verify Security PIN (6-Digit)",
+      "pinVerifying": "Verifying..."
+    }
+  },
+  "help": {
+    "heroBadge": "Guides & System FAQ Hub",
+    "heroTitle": "Help Center",
+    "cards": {
+      "faq": {
+        "label": "Frequently Asked Questions",
+        "detail": "Quick feature usage guides",
+        "value": "System FAQ",
+        "insight": "Find answers to common questions about transactions, wallets, budgets, and backups."
+      },
+      "guides": {
+        "label": "System Workflow Guides",
+        "detail": "Core operational steps",
+        "value": "Workflows",
+        "insight": "Learn how to record cash flow, manage budgets, and secure your data backups."
+      },
+      "downloads": {
+        "label": "Download Center",
+        "detail": "Manual, Cheat Sheet & CSV Template",
+        "value": "3 Documents",
+        "insight": "Download the user manual, 50/30/20 budget summary, and CSV template."
+      }
+    },
+    "tabs": {
+      "faq": "FAQ",
+      "panduan": "System Guides",
+      "unduhan": "Downloads"
+    },
+    "searchLabel": "Search solutions",
+    "searchPlaceholder": "Search solutions for transactions, wallets, printing...",
+    "faqCategories": [
+      {
+        "id": "all",
+        "label": "All Categories"
+      },
+      {
+        "id": "Transaksi",
+        "label": "Transactions"
+      },
+      {
+        "id": "Dompet",
+        "label": "Wallets"
+      },
+      {
+        "id": "Anggaran",
+        "label": "Budgets"
+      },
+      {
+        "id": "Keamanan",
+        "label": "Security"
+      },
+      {
+        "id": "Laporan",
+        "label": "Reports"
+      }
+    ],
+    "faqs": [
+      {
+        "id": "faq-1",
+        "categoryId": "Transaksi",
+        "categoryLabel": "Transactions",
+        "q": "How do I record a new income or expense transaction?",
+        "a": "Click \"Add Transaction\" in the top bar or on the Transactions page. Select Income or Expense, enter the amount, pick the date, choose the source wallet, and select the matching category."
+      },
+      {
+        "id": "faq-2",
+        "categoryId": "Transaksi",
+        "categoryLabel": "Transactions",
+        "q": "Can an incorrect transaction be edited or deleted?",
+        "a": "Yes. On the Transactions page table, click the pencil icon to edit the amount or category, or click the trash icon to delete it. The linked wallet balance updates automatically."
+      },
+      {
+        "id": "faq-3",
+        "categoryId": "Dompet",
+        "categoryLabel": "Wallets",
+        "q": "How do I add a bank account or e-wallet?",
+        "a": "Open \"Wallets\" from the left sidebar and click \"Add New Wallet\". Enter the account name, choose Bank, E-Wallet, or Cash preset, and enter the initial balance."
+      },
+      {
+        "id": "faq-4",
+        "categoryId": "Anggaran",
+        "categoryLabel": "Budgets",
+        "q": "How does the budget quota warning system work?",
+        "a": "In \"Budgets\", set monthly spending limits per category. FinTrack automatically totals expenses in each category and displays a visual warning when spending exceeds your limit."
+      },
+      {
+        "id": "faq-5",
+        "categoryId": "Keamanan",
+        "categoryLabel": "Security",
+        "q": "How do I hide balances in public?",
+        "a": "Go to \"Settings\" -> \"Security & Privacy\" tab -> toggle \"Balance Privacy Mode\" and save your preferences."
+      },
+      {
+        "id": "faq-6",
+        "categoryId": "Laporan",
+        "categoryLabel": "Reports",
+        "q": "How do I print an audit receipt or export a report as PDF?",
+        "a": "Open \"Reports\", review the cashflow summary and full ledger, then click \"Print / Export Report\" at the top right to preview and save as PDF or print."
+      },
+      {
+        "id": "faq-7",
+        "categoryId": "Keamanan",
+        "categoryLabel": "Security",
+        "q": "Where is my transaction data stored, and is it safe?",
+        "a": "Your financial history is securely stored on your FinTrack account server and is never shared with third parties. You can also export a JSON backup anytime under Settings -> Backup & Restore."
+      },
+      {
+        "id": "faq-8",
+        "categoryId": "Anggaran",
+        "categoryLabel": "Budgets",
+        "q": "How do I track my savings goals until completion?",
+        "a": "Open \"Savings Goals\" and click \"Add Savings Goal\". Set the goal name, target amount, and saved amount so far to track completion progress automatically."
+      }
+    ],
+    "helpfulQuestion": "Was this answer helpful?",
+    "helpfulThanks": "Thank you for your feedback!",
+    "copySuccessAlert": "FAQ answer copied to clipboard!",
+    "copyBtn": "Copy Link",
+    "tryReady": "Ready to try it yourself?",
+    "guides": [
+      {
+        "id": "cashflow",
+        "title": "Multi-Wallet & Cashflow Management",
+        "tag": "Basic Guide",
+        "targetPage": "Dompet",
+        "actionLabel": "Open Wallets Page",
+        "desc": "Complete guide to organizing bank accounts, e-wallets, and cash so every balance stays accurate automatically.",
+        "steps": [
+          {
+            "no": "01",
+            "title": "Register Your Accounts",
+            "desc": "Open Wallets and add your bank accounts or e-wallets with their current starting balances."
+          },
+          {
+            "no": "02",
+            "title": "Log Daily Transactions",
+            "desc": "Whenever you receive income or spend money, click \"Add Transaction\" and assign the target wallet."
+          },
+          {
+            "no": "03",
+            "title": "Monitor Net Cash & Trends",
+            "desc": "Check the main Dashboard to view cash flow trends and top spending categories."
+          }
+        ]
+      },
+      {
+        "id": "budgeting",
+        "title": "Applying the 50/30/20 Budget Rule",
+        "tag": "Financial Strategy",
+        "targetPage": "Anggaran",
+        "actionLabel": "Open Budgets Page",
+        "desc": "Modern budgeting framework: 50% essential needs, 30% lifestyle wants, and 20% savings and emergency funds.",
+        "steps": [
+          {
+            "no": "01",
+            "title": "Adjust Ratios in Settings",
+            "desc": "Open Financial Preferences in Settings and adjust the sliders for Needs, Wants, and Savings."
+          },
+          {
+            "no": "02",
+            "title": "Set Category Caps",
+            "desc": "Open Budgets and set monthly spending limits for groceries, food, bills, and transport."
+          },
+          {
+            "no": "03",
+            "title": "Watch Over-Budget Alerts",
+            "desc": "Monitor category progress bars so monthly spending stays within safe bounds."
+          }
+        ]
+      },
+      {
+        "id": "reporting",
+        "title": "Financial Audit & Official Statements",
+        "tag": "Reporting & Archive",
+        "targetPage": "Laporan",
+        "actionLabel": "Open Reports Page",
+        "desc": "Verify your transaction ledger and generate clean printable audit statements or PDF exports.",
+        "steps": [
+          {
+            "no": "01",
+            "title": "Review Report Data",
+            "desc": "Open Reports and inspect recorded cash inflows, outflows, and category breakdowns."
+          },
+          {
+            "no": "02",
+            "title": "Verify Net Cash Balance",
+            "desc": "Confirm that initial wallet balances, income, and expenses reconcile cleanly."
+          },
+          {
+            "no": "03",
+            "title": "Print or Export PDF",
+            "desc": "Click \"Print / Export Report\" in the top right and save as PDF or print directly."
+          }
+        ]
+      },
+      {
+        "id": "security",
+        "title": "Security Protocols & JSON Backups",
+        "tag": "Data Security",
+        "targetPage": "Pengaturan",
+        "actionLabel": "Open Security Settings",
+        "desc": "Privacy preferences, password hygiene, and self-service JSON backup and restore workflows.",
+        "steps": [
+          {
+            "no": "01",
+            "title": "Enable Privacy Preferences",
+            "desc": "Open Settings -> Security & Privacy to configure your balance privacy preferences."
+          },
+          {
+            "no": "02",
+            "title": "Download Periodic Backups",
+            "desc": "Open Settings -> Backup & Restore and click \"Download JSON Backup File\" for offline archiving."
+          },
+          {
+            "no": "03",
+            "title": "Restore Data Anytime",
+            "desc": "Use \"Restore Data from Backup\" to recover all wallets and transactions seamlessly."
+          }
+        ]
+      }
+    ],
+    "guideFallbackTitle": "FinTrack System Guides",
+    "guideFallbackDesc": "Select a topic on the left to read the step-by-step guide.",
+    "downloads": {
+      "title": "Official Download Center",
+      "subtitle": "Download the user manual, 50/30/20 budget summary, and sample CSV transaction template.",
+      "downloadBtn": "Download",
+      "errorAlert": "Failed to download document: {msg}",
+      "items": [
+        {
+          "title": "Complete User Manual (.txt)",
+          "desc": "Documentation of FinTrack workflows and core features.",
+          "type": "manual"
+        },
+        {
+          "title": "50/30/20 Budget Quick Guide (.txt)",
+          "desc": "Reference for splitting needs, lifestyle, and savings.",
+          "type": "cheatsheet"
+        },
+        {
+          "title": "Sample CSV Transaction Template (.csv)",
+          "desc": "Sample spreadsheet format for transaction recording reference.",
+          "type": "template"
+        }
+      ],
+      "files": {
+        "manualName": "FinTrack_User_Manual_EN.txt",
+        "manualContent": "=====================================================\nFINTRACK USER MANUAL (FINANCIAL MANAGEMENT)\n=====================================================\n\n1. INTRODUCTION\nFinTrack is a personal finance app to record cash flow\ntransactions, manage multiple wallets, control budgets, and\ngenerate comprehensive financial reports.\n\n2. KEY FEATURES\n- Cash Flow Summary Dashboard\n- Multi-Wallet Management (Bank, E-Wallet, Cash)\n- Income & Expense Transaction Ledger\n- Category Budget Caps & Savings Goal Tracking\n- Printable Reports & JSON Backup/Restore\n\n3. QUICK OPERATIONS\n- Add Transaction: Open 'Transactions' -> Click '+ Add Transaction'.\n- Add Wallet: Open 'Wallets' -> Click '+ Add New Wallet'.\n- Set Budgets: Open 'Budgets' to define monthly category limits.\n- Backup/Restore: Open 'Settings' -> 'Backup & Restore' tab.\n",
+        "cheatsheetName": "FinTrack_50_30_20_Budget_CheatSheet_EN.txt",
+        "cheatsheetContent": "=====================================================\nFINTRACK 50/30/20 BUDGET RULE CHEAT SHEET\n=====================================================\n\n1. 50% ESSENTIAL NEEDS\nRequired living expenses:\n- Groceries & household essentials\n- Electricity, water, internet utilities, & housing rent\n- Work commute (fuel, tolls, public transit)\n- Healthcare, insurance, & regular medication\n\n2. 30% LIFESTYLE & WANTS\nFlexible discretionary spending:\n- Streaming subscriptions & entertainment\n- Dining out & coffee shops\n- Hobbies & personal shopping\n- Weekend trips & leisure\n\n3. 20% SAVINGS & INVESTMENTS\nBuilding long-term financial security:\n- Emergency fund (at least 3-6 months of core expenses)\n- Diversified investments (stocks, mutual funds, gold)\n- Savings for major long-term goals\n",
+        "templateName": "FinTrack_Transactions_Template_EN.csv",
+        "templateContent": "Date,Transaction_Title,Category,Type,Amount,Wallet\n2026-11-11,Monthly Software Engineer Salary,Salary,Income,10500000,Main Bank\n2026-11-11,Freelance UI/UX Project Bonus,Freelance,Income,4500000,Secondary Bank\n2026-11-11,Weekly Household Grocery Shopping,Shopping,Expense,1250000,Main Bank\n2026-11-11,Lunch & Coffee This Week,Food,Expense,420000,E-Wallet\n2026-11-11,Electricity & Fiber Internet Bill,Bills,Expense,850000,Secondary Bank\n2026-11-11,Fuel & Highway Tolls,Transport,Expense,350000,E-Wallet\n"
+      }
+    },
+    "copiedBtn": "Copied"
+  }
+}

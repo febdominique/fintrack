@@ -1,0 +1,871 @@
+{
+  "common": {
+    "loading": "Laden...",
+    "loadingData": "Gegevens van server laden...",
+    "loadingPage": "Pagina laden...",
+    "loadingDashboard": "Dashboard laden...",
+    "loadingWallets": "Portemonnees laden...",
+    "cancel": "Annuleren",
+    "save": "Opslaan",
+    "saving": "Opslaan...",
+    "close": "Sluiten",
+    "all": "Alles",
+    "clearSearch": "Zoekopdracht wissen",
+    "userFallback": "FinTrack-gebruiker",
+    "confirmDeleteTx": "Weet u zeker dat u deze transactie wilt verwijderen?",
+    "months": [
+      "jan",
+      "feb",
+      "mrt",
+      "apr",
+      "mei",
+      "jun",
+      "jul",
+      "aug",
+      "sep",
+      "okt",
+      "nov",
+      "dec"
+    ],
+    "chartK": "k",
+    "chartM": "M",
+    "yes": "Ja",
+    "no": "Nee"
+  },
+  "api": {
+    "genericError": "Er is een fout opgetreden. Probeer het opnieuw.",
+    "networkError": "Kan geen verbinding maken met de server. Controleer uw verbinding.",
+    "rateLimited": "Te veel pogingen. Wacht even en probeer het opnieuw.",
+    "saveServerFailed": "Gegevens opslaan op server mislukt.",
+    "serverUpdated": "Gegevens zijn op een ander apparaat of in een andere sessie bijgewerkt.",
+    "serverUpdatedRetry": "Servergegevens zijn tijdens het opslaan door een andere sessie bijgewerkt."
+  },
+  "nav": {
+    "financeGroup": "FINANCIËN",
+    "otherGroup": "OVERIG",
+    "items": {
+      "Dashboard": "Dashboard",
+      "Transaksi": "Transacties",
+      "Dompet": "Portemonnees",
+      "Anggaran": "Budgetten",
+      "Target Tabungan": "Spaardoelen",
+      "Laporan": "Rapporten",
+      "Pengaturan": "Instellingen",
+      "Bantuan": "Help"
+    }
+  },
+  "header": {
+    "recordTx": "Transactie vastleggen",
+    "openMenu": "Menu openen",
+    "closeMenu": "Menu sluiten",
+    "verifyEmailNotice": "Uw e-mailadres ({email}) is nog niet geverifieerd.",
+    "resendVerify": "Verificatie opnieuw verzenden",
+    "sending": "Verzenden...",
+    "verifySent": "De verificatielink is opnieuw verzonden.",
+    "verifyFailed": "Opnieuw verzenden van verificatie-e-mail mislukt. Probeer het later opnieuw.",
+    "emailVerifiedSuccess": "Uw e-mailadres is succesvol geverifieerd.",
+    "emailVerifiedInvalid": "De e-mailverificatielink is ongeldig of verlopen.",
+    "refreshTitle": "FinTrack vernieuwen",
+    "refreshing": "Vernieuwen...",
+    "financialManagement": "Financieel beheer",
+    "logoutTitle": "Uitloggen bij FinTrack",
+    "logoutLabel": "Uitloggen",
+    "loggingOut": "Uitloggen...",
+    "closingSession": "Sessie afsluiten...",
+    "logoutSubUser": "Uitloggen ({name})",
+    "logoutSubDefault": "FinTrack-sessie beëindigen"
+  },
+  "conflict": {
+    "title": "Synchronisatieversieconflict",
+    "body": "De gegevens op de server zijn gewijzigd. U kunt de nieuwste versie van de server laden of de server overschrijven met uw lokale wijzigingen.",
+    "loadServer": "Servergegevens laden",
+    "overwrite": "Overschrijven met mijn gegevens"
+  },
+  "categories": {
+    "Makanan": "Eten & drinken",
+    "Transportasi": "Vervoer",
+    "Belanja": "Winkelen",
+    "Tagihan": "Rekeningen",
+    "Hiburan": "Entertainment",
+    "Kesehatan": "Gezondheid",
+    "Lainnya": "Overig",
+    "Gaji": "Salaris",
+    "Freelance": "Freelance",
+    "Investasi": "Investeringen",
+    "Hadiah": "Cadeau",
+    "Pendapatan Lain": "Overige inkomsten"
+  },
+  "txForm": {
+    "createTitle": "Nieuwe transactie vastleggen",
+    "editTitle": "Transactie bijwerken",
+    "subtitle": "Voer de details van uw inkomende of uitgaande kasstroom in.",
+    "income": "Inkomsten",
+    "expense": "Uitgaven",
+    "amountLabel": "Transactiebedrag",
+    "titleLabel": "Titel / Omschrijving",
+    "titlePlaceholder": "Bijv.: Maandboodschappen / Basissalaris",
+    "categoryLabel": "Categorie",
+    "walletLabel": "Portemonnee / Rekening kiezen",
+    "dateLabel": "Transactiedatum",
+    "monthPrefix": "Maand",
+    "submitCreate": "Transactie vastleggen",
+    "submitEdit": "Wijzigingen opslaan",
+    "defaultCash": "Contant"
+  },
+  "txTable": {
+    "emptyTitle": "Nog geen transacties",
+    "emptyDesc": "Uw overzicht van inkomsten en uitgaven verschijnt hier overzichtelijk zodra deze zijn vastgelegd.",
+    "colTx": "Transactie",
+    "colCatWallet": "Categorie & Portemonnee",
+    "colDate": "Datum",
+    "colAmount": "Bedrag",
+    "colAction": "Actie",
+    "income": "Inkomsten",
+    "expense": "Uitgaven",
+    "editTitle": "Transactie bewerken",
+    "deleteTitle": "Transactie verwijderen"
+  },
+  "dashboard": {
+    "heroTitle": "Begin uw reis",
+    "addTx": "Transactie toevoegen",
+    "goTo": "Naar {target} →",
+    "cards": {
+      "balance": {
+        "label": "Totaal kassaldo",
+        "detail": "Totaal van alle portemonnees & netto contant",
+        "insight": "Uw gecombineerde kassaldo van alle rekeningen en portemonnees staat klaar voor gebruik."
+      },
+      "income": {
+        "label": "Inkomsten deze maand",
+        "detail": "Actieve periode: {month}",
+        "insight": "Totale inkomsten vastgelegd in de periode {month}."
+      },
+      "expense": {
+        "label": "Uitgaven deze maand",
+        "detail": "Netto kasstroom: {net}",
+        "insight": "Netto kasstroomsaldo (inkomsten - uitgaven): {net}."
+      }
+    },
+    "chartCashflowTitle": "Kasstroom dit jaar",
+    "chartCashflowSub": "Totale inkomsten en uitgaven per maand",
+    "chartIncomeName": "Inkomsten",
+    "chartExpenseName": "Uitgaven",
+    "chartCompTitle": "Uitgavensamenstelling",
+    "chartCompSub": "Op basis van totale categorieën",
+    "totalOut": "Totaal uitgegeven",
+    "noExpense": "Nog geen uitgaven vastgelegd",
+    "recentTitle": "Recente transacties",
+    "recentSub": "Laatste financiële activiteiten",
+    "viewAll": "Alles bekijken →",
+    "alerts": {
+      "lowBalanceTitle": "Waarschuwing laag saldo",
+      "lowBalanceDesc": "Uw totale kassaldo ({balance}) ligt onder de drempel van {threshold}.",
+      "checkWallets": "Portemonnees bekijken",
+      "budgetAlertTitle": "Budgetlimietwaarschuwing",
+      "budgetAlertDesc": "Uitgaven in deze categorieën hebben ≥80% van de maandlimiet bereikt: {items}.",
+      "checkBudgets": "Budgetten bekijken"
+    }
+  },
+  "wallets": {
+    "duplicateAlert": "Portemonneenaam bestaat al. Gebruik een andere naam.",
+    "minOneAlert": "Er moet minimaal 1 actieve portemonnee zijn!",
+    "hasTxAlert": "Deze portemonnee bevat nog transacties. Verwijder of verplaats de transacties eerst voordat u deze portemonnee verwijdert.",
+    "confirmDelete": "Deze portemonnee verwijderen?",
+    "heroBadge": "Actieve rekeningen & kassaldi",
+    "addWallet": "Nieuwe portemonnee toevoegen",
+    "heroTitle": "Portemonnee- & kasbeheer",
+    "cards": {
+      "totalBalance": {
+        "label": "Totaalsaldo alle portemonnees",
+        "detail": "Actief kassaldo beschikbaar",
+        "insight": "Het gecombineerde saldo van al uw rekeningen en portemonnees bedraagt momenteel {amount}."
+      },
+      "connected": {
+        "label": "Gekoppelde portemonnees",
+        "detail": "Bank, e-wallet & contant",
+        "value": "{count} rekeningen",
+        "insight": "Verbonden met {count} automatisch gesynchroniseerde financiële rekeningen."
+      },
+      "topWallet": {
+        "label": "Hoogste portemonneesaldo",
+        "insight": "Uw hoogste actieve portemonneesaldo is momenteel {name} met {amount}.",
+        "emptyInsight": "Voeg uw eerste portemonnee toe om saldo’s bij te houden."
+      }
+    },
+    "editTitle": "Portemonnee bewerken",
+    "deleteTitle": "Portemonnee verwijderen",
+    "activeBalance": "Actief saldo",
+    "inPrefix": "In: +{amount}",
+    "outPrefix": "Uit: -{amount}",
+    "modalEditTitle": "Portemonneedetails bewerken",
+    "modalCreateTitle": "Nieuwe portemonnee / rekening toevoegen",
+    "modalSubtitle": "Stel de naam van uw bankrekening, digitale portemonnee of kaspost in.",
+    "presets": {
+      "bank": "Bank",
+      "ewallet": "E-wallet",
+      "cash": "Contant",
+      "bankDefault": "Bankrekening",
+      "ewalletDefault": "Digitale portemonnee",
+      "cashDefault": "Contant geld"
+    },
+    "initialBalanceLabel": "Beginsaldo portemonnee",
+    "walletNameLabel": "Naam portemonnee / bank / rekening",
+    "walletNamePlaceholder": "Bijv.: Hoofdrekening / Spaarbank / E-wallet",
+    "saveEdit": "Portemonnee bijwerken",
+    "saveCreate": "Portemonnee opslaan"
+  },
+  "transactions": {
+    "heroBadge": "Realtime kasstroomgeschiedenis",
+    "addTx": "Transactie toevoegen",
+    "heroTitle": "Financiële transactiegeschiedenis",
+    "cards": {
+      "all": {
+        "label": "Totaal transacties",
+        "detail": "Automatisch gesynchroniseerd",
+        "value": "{count} activiteiten",
+        "insight": "Toont alle vastgelegde inkomsten- en uitgaventransacties."
+      },
+      "income": {
+        "label": "Totale inkomsten",
+        "detail": "Geaccumuleerde instroom",
+        "insight": "Totale geaccumuleerde instroom van {amount} over alle portemonnees."
+      },
+      "expense": {
+        "label": "Totale uitgaven",
+        "detail": "Geaccumuleerde uitstroom",
+        "insight": "Totale vastgelegde uitgaven van {amount} verdeeld over diverse categorieën."
+      }
+    },
+    "searchLabel": "Zoek transactie, categorie of portemonnee",
+    "searchPlaceholder": "Zoek transactie, categorie of portemonnee...",
+    "filterAll": "Alles ({count})",
+    "filterIncome": "Inkomsten",
+    "filterExpense": "Uitgaven"
+  },
+  "budgets": {
+    "heroBadge": "Maandelijkse uitgavencontrole",
+    "createBtn": "Nieuw budget maken",
+    "heroTitle": "Budgetlimietbeheer",
+    "cards": {
+      "limit": {
+        "label": "Totale budgetlimiet",
+        "detail": "{count} actieve categorieën",
+        "insight": "Uw totale maandelijkse bestedingslimiet voor alle categorieën bedraagt {amount}."
+      },
+      "spent": {
+        "label": "Gebruikt budget",
+        "detail": "{percent}% gebruikt",
+        "insight": "Werkelijke bestedingen bedragen tot nu toe {amount}."
+      },
+      "safe": {
+        "label": "Resterend veilig quotum",
+        "detail": "Resterende bestedingsruimte",
+        "insight": "Het resterende veilige budget voor deze maand bedraagt {amount}."
+      }
+    },
+    "editTitle": "Budget bewerken",
+    "deleteTitle": "Budget verwijderen",
+    "usedLabel": "Gebruikt:",
+    "limitLabel": "Limiet:",
+    "ofLimit": "{percent}% van limiet",
+    "overBudget": "Budget overschreden!",
+    "modalEditTitle": "Categoriebudget bewerken",
+    "modalTitle": "Nieuw categoriebudget maken",
+    "modalSubtitle": "Stel de maximale bestedingslimiet per categorie in.",
+    "limitFieldLabel": "Maximale limiet",
+    "limitPlaceholder": "Bijv.: 1500000",
+    "categoryFieldLabel": "Uitgavencategorie kiezen",
+    "saveBtn": "Budget opslaan",
+    "nearLimit": "Bijna op limiet",
+    "duplicateAlert": "Er bestaat al een budget voor deze categorie. Kies een andere categorie.",
+    "confirmDelete": "Dit categoriebudget verwijderen?",
+    "emptyTitle": "Nog geen categoriebudgetten",
+    "emptyDesc": "Stel maandelijkse uitgavenlimieten per categorie in om uw cashflow onder controle te houden."
+  },
+  "goals": {
+    "exceedAlert": "Opgebouwd bedrag mag het doelbedrag niet overschrijden.",
+    "heroBadge": "Realiseer financiële doelen",
+    "addBtn": "Spaardoel toevoegen",
+    "heroTitle": "Spaardoelen & dromen",
+    "cards": {
+      "current": {
+        "label": "Gespaard bedrag",
+        "detail": "Van alle doelen samen",
+        "insight": "Uw totaal tot nu toe opgebouwde spaargeld bedraagt {amount}."
+      },
+      "target": {
+        "label": "Totaal doel",
+        "detail": "{count} spaardoelen",
+        "insight": "Het totale doelbedrag voor al uw financiële doelen bedraagt {amount}."
+      },
+      "percent": {
+        "label": "Gemiddelde voortgang",
+        "detail": "Spaarvoortgangspercentage",
+        "insight": "Gemiddeld ligt uw spaarvoortgang momenteel op {percent}% richting voltooiing."
+      }
+    },
+    "itemType": "Financieel doel",
+    "editTitle": "Saldo bewerken / toevoegen",
+    "deleteTitle": "Doel verwijderen",
+    "collectedLabel": "Gespaard",
+    "finalTargetLabel": "Einddoel",
+    "progressLabel": "Voortgang",
+    "modalEditTitle": "Spaardoelsaldo bewerken / toevoegen",
+    "modalCreateTitle": "Nieuw spaardoel toevoegen",
+    "modalSubtitle": "Plan uw doelbedrag en volg uw spaaropbouw.",
+    "presets": [
+      "Apparatuur",
+      "Vakantie",
+      "Noodfonds",
+      "Voertuig"
+    ],
+    "nameFieldLabel": "Doelnaam / spaarplan",
+    "namePlaceholder": "Bijv.: Nieuwe laptop / Zomervakantie",
+    "targetFieldLabel": "Einddoelbedrag",
+    "currentFieldLabel": "Huidig gespaard bedrag",
+    "saveBtn": "Doel opslaan",
+    "confirmDelete": "Dit spaardoel verwijderen?",
+    "emptyTitle": "Nog geen spaardoelen",
+    "emptyDesc": "Voeg uw financiële doelen toe om uw spaarvoortgang bij te houden."
+  },
+  "reports": {
+    "heroBadge": "Audit & nettokasstroomoverzicht",
+    "printBtn": "Rapport afdrukken / exporteren",
+    "heroTitle": "Uitgebreid financieel rapport",
+    "cards": {
+      "net": {
+        "label": "Netto kasstroomsaldo",
+        "detail": "Huidig beschikbaar kasgeld",
+        "insight": "Netto geaccumuleerde kasstroom die momenteel beschikbaar is na alle transacties.",
+        "currentBalanceLabel": "Huidig Totaalsaldo",
+        "periodLabel": "Netto Kasstroom Periode"
+      },
+      "incomeWallets": {
+        "label": "Totale inkomsten (+ saldo)",
+        "detail": "Beginsaldo {amount}",
+        "insight": "Totale inkomsten plus het beginsaldo van uw portemonnees van {amount}."
+      },
+      "expenseTotal": {
+        "label": "Totale uitgaven",
+        "detail": "Geaccumuleerde uitgaande transacties",
+        "insight": "De totale gerealiseerde en vastgelegde uitgaven bedragen {amount}."
+      }
+    },
+    "breakdownTitle": "Uitgavenoverzicht per categorie",
+    "ofTotalExpense": "({percent}% van de totale uitgaven)",
+    "print": {
+      "subtitle": "Financieel beheer & auditoverzicht",
+      "badge": "Officieel overzicht / rapport",
+      "ownerLabel": "Rekeninghouder / gebruiker",
+      "userFallback": "Gebruiker",
+      "printTimeLabel": "Afdruktijdstip",
+      "auditVerified": "Auditstatus: Automatisch geverifieerd",
+      "sec1Title": "1. Kasstroomoverzicht",
+      "initialWalletRow": "Beginsaldo van alle portemonnees & rekeningen",
+      "totalIncomeRow": "Totaal geaccumuleerde inkomsten (+)",
+      "totalExpenseRow": "Totaal gerealiseerde uitgaven (-)",
+      "netCashflowRow": "Werkelijk nettokasstroomsaldo",
+      "sec2Title": "2. Uitgavenoverzicht per categorie",
+      "colNo": "Nr.",
+      "colCategory": "Categorie",
+      "colShare": "Aandeel (%)",
+      "colSubtotal": "Subtotaal uitgaven",
+      "totalRecordedRow": "Totaal vastgelegde uitgaven:",
+      "sec3Title": "3. Volledig transactiegrootboek",
+      "colDate": "Datum",
+      "colTxTitle": "Transactietitel",
+      "colCatShort": "Categorie",
+      "colWallet": "Portemonnee",
+      "colType": "Type",
+      "colAmount": "Bedrag",
+      "typeIn": "In",
+      "typeOut": "Uit",
+      "footerBrand": "FinTrack Persoonlijk Financieel Beheer",
+      "footerAuto": "Dit officiële overzichtsdocument wordt automatisch en realtime afgedrukt.",
+      "footerPrivacy": "De vertrouwelijkheid van financiële gegevens wordt beschermd door het gebruikersaccountsysteem.",
+      "signedBy": "Goedgekeurd door / Verantwoordelijke,",
+      "ownerRole": "Eigenaar financiële portefeuille",
+      "currentBalanceRow": "Huidig Totaalsaldo",
+      "periodNetCashflowRow": "Netto Kasstroom Periode"
+    },
+    "emptyTitle": "Nog geen uitgaven geregistreerd",
+    "emptyDesc": "De uitsplitsing van uitgaven per categorie verschijnt hier zodra u uitgaven toevoegt."
+  },
+  "settings": {
+    "heroBadge": "Account, Beveiliging & Voorkeuren",
+    "loadDemoBtn": "Voorbeeldgegevens laden",
+    "demoConfirmAlert": "Het laden van voorbeeldgegevens overschrijft al uw huidige portemonnees, transacties, budgetten en spaardoelen. Doorgaan?",
+    "demoLoadedAlert": "Voorbeeldgegevens geladen! Alle grafieken en tabellen zijn volledig gevuld.",
+    "demoData": {
+      "walletBank1": "Hoofdbankrekening",
+      "walletBank2": "Spaarrekening",
+      "walletEwallet": "E-wallet",
+      "walletCash": "Contant geld",
+      "txSalary": "Maandsalaris Software Engineer",
+      "txFreelance": "Freelance UI/UX-projectbonus",
+      "txGroceries": "Supermarkt & Huishoudboodschappen",
+      "txLunch": "Wekelijkse Lunch & Koffie",
+      "txBills": "Elektriciteit- & Glasvezelrekening",
+      "txTransport": "Brandstof & Tolkosten",
+      "goalLaptop": "MacBook Pro M3 Max",
+      "goalEmergency": "Noodfonds voor 6 Maanden",
+      "goalVacation": "Eindejaarsvakantie naar Japan"
+    },
+    "heroTitle": "Account- & voorkeursinstellingen",
+    "cards": {
+      "userProfile": {
+        "label": "Gebruikersprofiel",
+        "insight": "Financiële portefeuille voor {name} wordt automatisch gesynchroniseerd."
+      },
+      "security": {
+        "label": "Accountbeveiliging",
+        "pinActiveValue": "PIN actief",
+        "pinUnsetValue": "PIN niet ingesteld",
+        "privacyOnDetail": "Privacymodus aan",
+        "privacyOffDetail": "Privacymodus uit",
+        "insight": "Beheer uw 6-cijferige pincode en saldoprivacymodus onder Beveiliging & privacy."
+      },
+      "preferences": {
+        "label": "Actieve voorkeuren",
+        "detail": "Betaaldagcyclus: Dag {day}",
+        "insight": "Hoofdvaluta {currency} met betaaldagcyclus op dag {day} van elke maand."
+      }
+    },
+    "tabs": {
+      "profil": "Profiel & account",
+      "preferensi": "Financiële voorkeuren",
+      "keamanan": "Beveiliging & privacy",
+      "notifikasi": "Meldingen & waarschuwingen",
+      "data": "Back-up & herstel"
+    },
+    "profile": {
+      "defaultRole": "Persoonlijk financieel analist",
+      "defaultBio": "Beheerder van persoonlijke kasstromen en FinTrack-portefeuille.",
+      "activeBadge": "Actief",
+      "savedSuccess": "Profiel succesvol opgeslagen in uw account!",
+      "saveFailed": "Opslaan van profiel mislukt.",
+      "currentPwdRequiredAlert": "Voer uw huidige wachtwoord in om uw e-mailadres te wijzigen.",
+      "nameLabel": "Volledige naam",
+      "emailLabel": "E-mailadres",
+      "currentPwdForEmailLabel": "Huidig wachtwoord (vereist om e-mail te wijzigen)",
+      "currentPwdPlaceholder": "Voer huidig wachtwoord in",
+      "phoneLabel": "Telefoonnummer / WhatsApp",
+      "roleLabel": "Beroep / Functie",
+      "bioLabel": "Bio / Financiële notities",
+      "saveBtn": "Profielwijzigingen opslaan"
+    },
+    "password": {
+      "title": "Wachtwoord & inloggegevens",
+      "subtitle": "Werk uw FinTrack-wachtwoord bij",
+      "mismatchMsg": "Bevestiging van nieuw wachtwoord komt niet overeen!",
+      "successMsg": "Wachtwoord veilig bijgewerkt!",
+      "failedMsg": "Bijwerken van wachtwoord mislukt.",
+      "currentLabel": "Huidig wachtwoord",
+      "newLabel": "Nieuw wachtwoord",
+      "newPlaceholder": "Minimaal 8 tekens",
+      "confirmLabel": "Nieuw wachtwoord bevestigen",
+      "confirmPlaceholder": "Typ nieuw wachtwoord opnieuw",
+      "securityTitle": "Beveiligingsnormen:",
+      "rule1": "Minimaal 8 tekens gecombineerd",
+      "rule2": "Veilig gehasht opgeslagen op de server",
+      "submitBtn": "Wachtwoord bijwerken"
+    },
+    "preferences": {
+      "languageTitle": "Weergavetaal & regio",
+      "languageSubtitle": "Pas taal en datumnotatie aan in de hele FinTrack-applicatie",
+      "languageLabel": "Actieve taal & regio",
+      "currencyTitle": "Valuta & getalnotatie",
+      "currencySubtitle": "Weergave van portefeuillebedragen",
+      "mainCurrencyLabel": "Hoofdvaluta",
+      "currencies": {
+        "IDR": "Rupiah",
+        "USD": "US Dollar",
+        "EUR": "Euro",
+        "SGD": "SG Dollar"
+      },
+      "paydayLabel": "Betaaldag van cyclus",
+      "payday1": "Dag 1 (Begin kalendermaand)",
+      "payday15": "Dag 15 (Halverwege de maand)",
+      "payday25": "Dag 25 (Salarisdag bedrijven)",
+      "payday28": "Dag 28 (Financieel maandeinde)",
+      "paydayHint": "Budgetlimietberekeningen worden aangepast vanaf deze cyclusdatum.",
+      "separatorLabel": "Duizendtalscheidingsteken",
+      "dotTitle": "Punt (EU/ID)",
+      "dotExample": "Bijv.: Rp 15.500.000",
+      "commaTitle": "Komma (VS)",
+      "commaExample": "Bijv.: $ 15,500,000",
+      "allocatorTitle": "Verdelingscalculator (50/30/20-methode)",
+      "allocatorSubtitle": "Formule voor verdeling van maandelijks inkomen",
+      "needsShort": "Behoeften ({pct}%)",
+      "wantsShort": "Wensen ({pct}%)",
+      "savingsShort": "Sparen ({pct}%)",
+      "needsLabel": "Basisbehoeften (Needs)",
+      "wantsLabel": "Wensen & levensstijl (Wants)",
+      "savingsLabel": "Investeringen & noodfonds (Savings)",
+      "ratioError": "De som van Behoeften + Wensen + Sparen moet exact 100% zijn.",
+      "savedSuccess": "Voorkeuren succesvol opgeslagen in uw account.",
+      "saveFailed": "Opslaan van voorkeuren mislukt.",
+      "hintText": "Sla wijzigingen voor valuta, notatie, betaaldag en budgetratio op in uw account.",
+      "saveBtn": "Voorkeuren opslaan",
+      "ratioTotalLabel": "Totaal: {total}%"
+    },
+    "security": {
+      "title": "Weergaveprivacy",
+      "subtitle": "Vertrouwelijkheid van bedragen beschermen",
+      "privacyTitle": "Saldoprivacy-modus",
+      "privacyDesc": "Maskeer saldi met sterretjes (••••••)",
+      "saveBtn": "Privacy opslaan",
+      "privacyDisablePinRequired": "Voer uw 6-cijferige pincode in om de saldo-privacymodus uit te schakelen.",
+      "privacyPinLabel": "Verifieer 6-cijferige pincode om saldoprivacy te ontgrendelen",
+      "pinTitle": "Transactiebeveiligingspincode (6 cijfers)",
+      "pinSubtitle": "Autoriseer back-upherstel en ontgrendel de privacymodus",
+      "pinStatusActive": "Actief",
+      "pinStatusUnset": "Niet ingesteld",
+      "pinCurrentPwdRequired": "Voer het huidige wachtwoord van uw account in.",
+      "pinInvalidLength": "De nieuwe pincode moet uit precies 6 cijfers bestaan.",
+      "pinMismatch": "De bevestiging van de nieuwe pincode komt niet overeen.",
+      "pinUpdated": "6-cijferige beveiligingspincode succesvol bijgewerkt.",
+      "pinUpdateFailed": "Kan beveiligingspincode niet bijwerken.",
+      "pinCurrentPwdLabel": "Huidig accountwachtwoord",
+      "pinNewLabel": "Nieuwe pincode (6 cijfers)",
+      "pinConfirmLabel": "Bevestig nieuwe pincode",
+      "pinUpdateBtn": "Pincode bijwerken",
+      "pinEnableBtn": "Pincode inschakelen",
+      "pinDisableBtn": "PIN uitschakelen",
+      "pinDisabled": "6-cijferige beveiligings-PIN succesvol uitgeschakeld."
+    },
+    "notifications": {
+      "quotaTitle": "Budgetlimietwaarschuwingen",
+      "quotaSubtitle": "Preventieve uitgavencontrole",
+      "quota80Title": "Waarschuwing bij >80% quotum",
+      "quota80Desc": "Waarschuw wanneer uitgaven het budgetplafond naderen",
+      "lowBalanceTitle": "Waarschuwing laag saldo",
+      "lowBalanceDesc": "Waarschuw wanneer totaal kasgeld < {amount} is",
+      "hintText": "Sla meldingsinstellingen op in uw account.",
+      "saveBtn": "Meldingen opslaan"
+    },
+    "backup": {
+      "exportTitle": "Gegevensback-up exporteren (JSON)",
+      "exportSubtitle": "Download volledige transactie- & portemonneegeschiedenis",
+      "exportDesc": "Beveilig al uw financiële gegevens in een standaard JSON-bestand. U kunt dit bestand lokaal bewaren of op elk moment herstellen.",
+      "exportBtn": "JSON-back-upbestand downloaden",
+      "importTitle": "Gegevens herstellen uit back-up",
+      "importSubtitle": "Gegevens herstellen uit JSON-bestand",
+      "importDesc": "Selecteer een eerder gedownload FinTrack JSON-back-upbestand om alle transacties, portemonnees en budgetten te herstellen.",
+      "importBtn": "JSON-back-upbestand kiezen & uploaden",
+      "fileTooLargeAlert": "De back-upbestandsgrootte overschrijdt de limiet van 10 MB.",
+      "invalidFileAlert": "Ongeldig back-upbestand: {msg}",
+      "importSuccessAlert": "Gegevens hersteld uit JSON-back-up en worden gesynchroniseerd met de server.",
+      "dangerResetTitle": "Gevarenzone: App-gegevens resetten",
+      "dangerResetDesc": "Verwijder alle transactiegeschiedenis en aangepaste portemonnees en zet de portefeuille terug naar de beginwaarden.",
+      "dangerResetBtn": "Alle gegevens nu resetten",
+      "dangerDeleteTitle": "Gevarenzone: Account permanent verwijderen",
+      "dangerDeleteDesc": "Verwijder uw FinTrack-account en alle transacties, portemonnees, budgetten en spaardoelen permanent.",
+      "dangerDeleteBtn": "Account permanent verwijderen",
+      "importModalTitle": "Herstel uit back-up bevestigen",
+      "importModalWarn": "Het importeren van {file} overschrijft alle portemonnee-, transactie-, budget- en spaardoelgegevens op de server.",
+      "walletsCount": "Portemonnees",
+      "txCount": "Transacties",
+      "budgetsCount": "Budgetten",
+      "goalsCount": "Spaardoelen",
+      "exportedAt": "Exportdatum: {date}",
+      "importConfirmBtn": "Gegevens overschrijven & herstellen",
+      "resetModalTitle": "Gegevensreset bevestigen",
+      "resetModalDesc": "Alle transacties, portemonnees, budgetten en spaardoelen worden permanent verwijderd. Voer uw accountwachtwoord in om door te gaan.",
+      "accountPwdLabel": "Accountwachtwoord",
+      "accountPwdPlaceholder": "Voer uw wachtwoord in",
+      "resetConfirmPwdErr": "Voer uw accountwachtwoord in ter bevestiging.",
+      "resetFailedErr": "Resetten van gegevens mislukt.",
+      "resetting": "Resetten...",
+      "resetConfirmBtn": "Permanent resetten",
+      "deleteModalTitle": "Permanente accountverwijdering bevestigen",
+      "deleteModalDesc": "Deze actie kan niet ongedaan worden gemaakt. Uw volledige account, actieve sessies, transacties, portemonnees, budgetten en spaardoelen worden permanent verwijderd.",
+      "deletePwdErr": "Wachtwoord komt niet overeen of verwijderen van account mislukt.",
+      "deleting": "Verwijderen...",
+      "deleteConfirmBtn": "Mijn account verwijderen",
+      "validation": {
+        "rootObj": "De JSON-hoofdstructuur moet een geldig FinTrack-object zijn.",
+        "walletsArray": "De portemonneelijst moet een array zijn met 1–500 items.",
+        "finiteRange": "{label} moet een getal zijn tussen {min} en {max}.",
+        "walletName": "Portemonnee #{idx} moet een geldige tekstnaam hebben.",
+        "walletBalanceLabel": "Saldo portemonnee #{idx}",
+        "txArray": "De transactielijst moet een array zijn van maximaal 50.000 items.",
+        "txObject": "Transactie #{idx} is geen geldig object.",
+        "txTitle": "Transactietitel #{idx} is ongeldig.",
+        "txType": "Transactietype #{idx} moet income of expense zijn.",
+        "txCategory": "Transactiecategorie #{idx} is ongeldig.",
+        "txDate": "Transactiedatum #{idx} moet het formaat YYYY-MM-DD hebben.",
+        "txAmountLabel": "Bedrag transactie #{idx}",
+        "budgetArray": "De budgetlijst moet een array zijn van maximaal 500 items.",
+        "budgetCategory": "Budget #{idx} moet een geldige categorie hebben.",
+        "budgetLimitLabel": "Budgetlimiet #{idx}",
+        "goalArray": "De spaardoelenlijst moet een array zijn van maximaal 500 items.",
+        "goalTitle": "Doel #{idx} moet een geldige titel hebben.",
+        "goalTargetLabel": "Doelbedrag #{idx}",
+        "goalCurrentLabel": "Gespaard bedrag #{idx}",
+        "goalExceed": "Het gespaarde bedrag voor Doel #{idx} mag het doel niet overschrijden."
+      },
+      "pinRequired": "Voer uw 6-cijferige beveiligingspincode in om gegevens te herstellen.",
+      "pinVerifyRequired": "Voer uw 6-cijferige beveiligingspincode in.",
+      "pinMismatch": "Beveiligingspincode komt niet overeen.",
+      "pinLabel": "Beveiligingspincode verifiëren (6 cijfers)",
+      "pinVerifying": "Verifiëren..."
+    }
+  },
+  "help": {
+    "heroBadge": "Handleiding & systeem-FAQ",
+    "heroTitle": "Helpcentrum",
+    "cards": {
+      "faq": {
+        "label": "Veelgestelde vragen (FAQ)",
+        "detail": "Snelle functiehandleiding",
+        "value": "Systeem-FAQ",
+        "insight": "Vind antwoorden op veelgestelde vragen over transacties, portemonnees, budgetten en back-ups."
+      },
+      "guides": {
+        "label": "Systeemwerkstroomgidsen",
+        "detail": "Belangrijkste operationele stappen",
+        "value": "Werkstromen",
+        "insight": "Leer hoe u kasstromen vastlegt, budgetten beheert en gegevensback-ups beveiligt."
+      },
+      "downloads": {
+        "label": "Downloadcentrum",
+        "detail": "Handleiding, spiekbriefje & CSV-sjabloon",
+        "value": "3 documenten",
+        "insight": "Download de gebruikershandleiding, 50/30/20-gids en een CSV-voorbeeldsjabloon."
+      }
+    },
+    "tabs": {
+      "faq": "Veelgestelde vragen (FAQ)",
+      "panduan": "Systeemwerkstroomgidsen",
+      "unduhan": "Downloadcentrum"
+    },
+    "searchLabel": "Zoek oplossingen",
+    "searchPlaceholder": "Zoek hulp bij transacties, portemonnees, afdrukken...",
+    "faqCategories": [
+      {
+        "id": "all",
+        "label": "Alle categorieën"
+      },
+      {
+        "id": "Transaksi",
+        "label": "Transacties"
+      },
+      {
+        "id": "Dompet",
+        "label": "Portemonnees"
+      },
+      {
+        "id": "Anggaran",
+        "label": "Budgetten"
+      },
+      {
+        "id": "Keamanan",
+        "label": "Beveiliging"
+      },
+      {
+        "id": "Laporan",
+        "label": "Rapporten"
+      }
+    ],
+    "faqs": [
+      {
+        "id": "faq-1",
+        "categoryId": "Transaksi",
+        "categoryLabel": "Transacties",
+        "q": "Hoe leg ik nieuwe inkomsten- en uitgaventransacties vast?",
+        "a": "Klik op '+ Transactie vastleggen' in de bovenste navigatie of '+ Transactie toevoegen' in Transacties. Kies het type (Inkomsten of Uitgaven), voer het bedrag en de datum in, selecteer de doelportemonnee en kies een budgetcategorie."
+      },
+      {
+        "id": "faq-2",
+        "categoryId": "Transaksi",
+        "categoryLabel": "Transacties",
+        "q": "Kan ik een verkeerd ingevoerde transactie wijzigen of verwijderen?",
+        "a": "Ja. Klik in de geschiedenistabel op Transacties op het potloodpictogram om gegevens te bewerken of op de rode prullenbak om te verwijderen. Het bijbehorende portemonneesaldo wordt direct automatisch aangepast."
+      },
+      {
+        "id": "faq-3",
+        "categoryId": "Dompet",
+        "categoryLabel": "Portemonnees",
+        "q": "Hoe voeg ik een nieuwe bankrekening of digitale portemonnee toe?",
+        "a": "Open Portemonnees in het linkermenu en klik op '+ Nieuwe portemonnee toevoegen'. Voer de rekeningnaam in, kies het type (Bank, E-wallet of Contant) en geef uw beginsaldo op."
+      },
+      {
+        "id": "faq-4",
+        "categoryId": "Anggaran",
+        "categoryLabel": "Budgetten",
+        "q": "Hoe werken waarschuwingen voor budgetlimieten?",
+        "a": "In Budgetten stelt u een maandelijkse bestedingslimiet per categorie in. FinTrack berekent automatisch de opgebouwde uitgaven en toont een visuele waarschuwing wanneer een limiet wordt overschreden."
+      },
+      {
+        "id": "faq-5",
+        "categoryId": "Keamanan",
+        "categoryLabel": "Beveiliging",
+        "q": "Hoe verberg ik mijn saldi in het openbaar?",
+        "a": "Ga naar Instellingen -> tabblad Beveiliging & privacy -> schakel de Saldoprivacy-modus in. Deze privacyvoorkeur wordt opgeslagen in uw account."
+      },
+      {
+        "id": "faq-6",
+        "categoryId": "Laporan",
+        "categoryLabel": "Rapporten",
+        "q": "Hoe druk ik een auditoverzicht af of exporteer ik rapporten als PDF?",
+        "a": "Open Rapporten, bekijk het kasoverzicht en transactiegrootboek en klik rechtsboven op 'Rapport afdrukken / exporteren'. Gebruik het afdrukvenster van uw browser om op te slaan als PDF of af te drukken."
+      },
+      {
+        "id": "faq-7",
+        "categoryId": "Keamanan",
+        "categoryLabel": "Beveiliging",
+        "q": "Waar worden mijn transactiegegevens opgeslagen en zijn ze veilig?",
+        "a": "Al uw financiële gegevens worden veilig opgeslagen op uw FinTrack-accountserver en nooit gedeeld met derden. U kunt ook op elk moment een JSON-back-up downloaden via Instellingen -> Back-up & herstel."
+      },
+      {
+        "id": "faq-8",
+        "categoryId": "Anggaran",
+        "categoryLabel": "Budgetten",
+        "q": "Hoe volg ik een spaardoel tot voltooiing?",
+        "a": "Open Spaardoelen, klik op '+ Spaardoel toevoegen', geef het doel een naam en stel het doelbedrag en het huidige spaarbedrag in. FinTrack volgt automatisch uw voortgangspercentage."
+      }
+    ],
+    "helpfulQuestion": "Was dit antwoord nuttig?",
+    "helpfulThanks": "Bedankt voor uw feedback!",
+    "copySuccessAlert": "Antwoordtekst gekopieerd naar klembord!",
+    "copyBtn": "Oplossing kopiëren",
+    "tryReady": "Klaar om dit in uw systeem te proberen?",
+    "guides": [
+      {
+        "id": "cashflow",
+        "title": "Beheer van meerdere portemonnees & kasstromen",
+        "tag": "Basisgids",
+        "targetPage": "Dompet",
+        "actionLabel": "Portemonnees openen",
+        "desc": "Uitgebreide handleiding voor het organiseren van bankrekeningen, e-wallets en contant geld zodat transacties netjes zijn vastgelegd en saldi synchroon blijven.",
+        "steps": [
+          {
+            "no": "01",
+            "title": "Registreer uw rekeningen & portemonnees",
+            "desc": "Open Portemonnees, voeg bankrekeningen of digitale portemonnees toe met uw actuele beginsaldi."
+          },
+          {
+            "no": "02",
+            "title": "Leg dagelijkse transacties vast",
+            "desc": "Klik bij salarisinkomsten of aankopen op '+ Transactie vastleggen' en wijs deze toe aan de bijbehorende portemonnee."
+          },
+          {
+            "no": "03",
+            "title": "Volg nettosaldo & trends",
+            "desc": "Bekijk het hoofd-Dashboard om dagelijkse kasstroombewegingen en de grootste uitgavencategorieën te volgen."
+          }
+        ]
+      },
+      {
+        "id": "budgeting",
+        "title": "Het 50/30/20-budgetmodel toepassen",
+        "tag": "Financiële strategie",
+        "targetPage": "Anggaran",
+        "actionLabel": "Budgetten openen",
+        "desc": "Moderne financiële planningsstrategie: 50% voor basisbehoeften, 30% voor levensstijl en 20% voor sparen en noodfondsen.",
+        "steps": [
+          {
+            "no": "01",
+            "title": "Pas ratio's aan in Instellingen",
+            "desc": "Open Financiële voorkeuren in Instellingen en stel de schuifregelaars voor 50% Behoeften, 30% Wensen en 20% Sparen in."
+          },
+          {
+            "no": "02",
+            "title": "Stel categorielimieten in",
+            "desc": "Open Budgetten en stel maandelijkse limieten in voor winkelen, eten, rekeningen en vervoer."
+          },
+          {
+            "no": "03",
+            "title": "Controleer limietwaarschuwingen",
+            "desc": "Het systeem geeft visuele waarschuwingen wanneer uitgaven maandelijkse budgetlimieten overschrijden."
+          }
+        ]
+      },
+      {
+        "id": "reporting",
+        "title": "Financiële audit & officieel afdrukken",
+        "tag": "Rapportage & archief",
+        "targetPage": "Laporan",
+        "actionLabel": "Rapporten openen",
+        "desc": "Verifieer uw transactiegrootboek en maak een overzichtelijk officieel rapport klaar om af te drukken of als PDF te exporteren.",
+        "steps": [
+          {
+            "no": "01",
+            "title": "Bekijk de rapportperiode",
+            "desc": "Open Rapporten en controleer de lijst met transacties die u wilt auditen of rapporteren."
+          },
+          {
+            "no": "02",
+            "title": "Verifieer nettokasstroomoverzicht",
+            "desc": "Controleer of de geaccumuleerde inkomsten, uitgaven en het werkelijke nettosaldo in evenwicht zijn."
+          },
+          {
+            "no": "03",
+            "title": "Officieel document afdrukken",
+            "desc": "Klik rechtsboven op 'Rapport afdrukken / exporteren' en sla op als PDF of druk af."
+          }
+        ]
+      },
+      {
+        "id": "security",
+        "title": "Beveiligingsprotocol & JSON-back-ups",
+        "tag": "Gegevensbeveiliging",
+        "targetPage": "Pengaturan",
+        "actionLabel": "Beveiligingsinstellingen openen",
+        "desc": "Beheer accountprivacy, wachtwoordbeveiliging en zelfstandige JSON-back-up en -herstelprocedures.",
+        "steps": [
+          {
+            "no": "01",
+            "title": "Privacymodus instellen",
+            "desc": "Open Instellingen -> Beveiliging & privacy om uw voorkeuren voor het maskeren van saldi te beheren."
+          },
+          {
+            "no": "02",
+            "title": "Regelmatige JSON-back-ups downloaden",
+            "desc": "Open Back-up & herstel in Instellingen en klik op 'JSON-back-upbestand downloaden' voor een offline archief."
+          },
+          {
+            "no": "03",
+            "title": "Gegevens herstellen op een nieuw apparaat",
+            "desc": "Gebruik 'Gegevens herstellen uit back-up' om al uw transacties snel te herstellen."
+          }
+        ]
+      }
+    ],
+    "guideFallbackTitle": "FinTrack-systeemwerkstroomgids",
+    "guideFallbackDesc": "Selecteer een onderwerp aan de linkerkant om de stapsgewijze handleiding te lezen.",
+    "downloads": {
+      "title": "Officieel downloadcentrum",
+      "subtitle": "Download de gebruikershandleiding, 50/30/20-budgetsamenvatting en het voorbeeld CSV-transactiesjabloon.",
+      "downloadBtn": "Downloaden",
+      "errorAlert": "Downloaden van document mislukt: {msg}",
+      "items": [
+        {
+          "title": "Volledige gebruikershandleiding (.txt)",
+          "desc": "Volledige documentatie van FinTrack-werkstromen en kernfuncties.",
+          "type": "manual"
+        },
+        {
+          "title": "50/30/20-budgetspiekbriefje (.txt)",
+          "desc": "Snelle gids voor verdeling over basisbehoeften, levensstijl en sparen.",
+          "type": "cheatsheet"
+        },
+        {
+          "title": "Voorbeeld CSV-transactiesjabloon (.csv)",
+          "desc": "Voorbeeldspreadsheetindeling als referentie voor transactieregistratie.",
+          "type": "template"
+        }
+      ],
+      "files": {
+        "manualName": "FinTrack_Gebruikershandleiding_NL.txt",
+        "manualContent": "=====================================================\nFINTRACK GEBRUIKERSHANDLEIDING (FINANCIEEL BEHEER)\n=====================================================\n\n1. INLEIDING\nFinTrack is een persoonlijke financiële app om transacties vast\nte leggen, meerdere portemonnees te beheren, budgetten te bewaken en\nfinanciële rapporten te maken.\n\n2. BELANGRIJKSTE FUNCTIES\n- Dashboard met cashflow-overzicht\n- Beheer van meerdere portemonnees (Bank, E-wallet, Contant)\n- Inkomsten- en uitgavenregistratie\n- Budgetlimieten per categorie & spaardoelen\n- Afdrukbare rapporten & JSON back-up/herstel\n\n3. SNELLE BEDIENING\n- Transactie toevoegen: Open 'Transacties' -> '+ Transactie toevoegen'.\n- Portemonnee toevoegen: Open 'Portemonnees' -> '+ Nieuwe portemonnee toevoegen'.\n- Budget instellen: Open 'Budgetten' om maandlimieten in te stellen.\n- Back-up/Herstel: Open 'Instellingen' -> Tab 'Back-up & Herstel'.\n",
+        "cheatsheetName": "FinTrack_50_30_20_Budgetgids_NL.txt",
+        "cheatsheetContent": "=====================================================\nFINTRACK KORTE GIDS 50/30/20 BUDGETMETHODE\n=====================================================\n\n1. 50% BASISBEHOEFTEN (NEEDS)\nNoodzakelijke vaste lasten:\n- Boodschappen & huishoudelijke benodigdheden\n- Elektriciteit, water, internet & huur\n- Woon-werkverkeer (brandstof, OV, tol)\n- Zorgkosten & verzekeringen\n\n2. 30% WENSEN & LIFESTYLE (WANTS)\nFlexibele uitgaven:\n- Streamingdiensten & entertainment\n- Uit eten & koffietentjes\n- Hobby's & persoonlijke aankopen\n- Weekendjes weg & vrije tijd\n\n3. 20% SPAREN & BELEGGEN (SAVINGS)\nOpbouw van financiële reserve:\n- Noodfonds (minimaal 3-6 maanden aan vaste lasten)\n- Beleggingen (aandelen, indexfondsen, edelmetalen)\n- Sparen voor langetermijndoelen\n",
+        "templateName": "FinTrack_Transactie_Sjabloon_NL.csv",
+        "templateContent": "Datum,Titel,Categorie,Type,Bedrag,Portemonnee\n2026-11-11,Maandsalaris Software Engineer,Salaris,Inkomsten,10500000,Hoofdbank\n2026-11-11,Freelance UI/UX Projectbonus,Freelance,Inkomsten,4500000,Spaarrekening\n2026-11-11,Wekelijkse Supermarktboodschappen,Winkelen,Uitgaven,1250000,Hoofdbank\n2026-11-11,Lunch & Koffie van de Week,Eten,Uitgaven,420000,E-Wallet\n2026-11-11,Energie- & Internetrekening,Rekeningen,Uitgaven,850000,Spaarrekening\n2026-11-11,Brandstof & Parkeerkosten,Vervoer,Uitgaven,350000,E-Wallet\n"
+      }
+    },
+    "copiedBtn": "Gekopieerd"
+  }
+}

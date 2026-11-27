@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Support\MoneyAmount;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -12,7 +13,7 @@ class BudgetResource extends JsonResource
         return [
             'id' => $this->id,
             'category' => $this->category,
-            'limit' => $this->limit_amount,
+            'limit' => MoneyAmount::toApi($this->limit_amount),
         ];
     }
 }

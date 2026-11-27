@@ -5,10 +5,11 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\BudgetResource;
 use App\Models\Budget;
+use App\Support\ApiMessages;
+use App\Support\MoneyAmount;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Validation\Rule;
 
 class BudgetController extends Controller
 {
@@ -19,18 +20,31 @@ class BudgetController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        if (is_string($request->input('category'))) {
+            $request->merge(['category' => trim($request->input('category'))]);
+        }
+
         $data = $request->validate([
             'category' => [
                 'required', 'string', 'max:80',
-                Rule::unique('budgets')->where('user_id', $request->user()->id),
+                function (string $attribute, mixed $value, \Closure $fail) use ($request) {
+                    $exists = $request->user()->budgets()
+                        ->whereRaw('LOWER(category) = ?', [mb_strtolower(trim((string) $value))])
+                        ->exists();
+                    if ($exists) {
+                        $fail(ApiMessages::get('budget_duplicate'));
+                    }
+                },
             ],
-            'limit' => ['required', 'integer', 'min:1'],
+            'limit' => ['required', 'numeric', 'min:' . MoneyAmount::minPositive($request->user()->currency), 'max:999999999999'],
         ]);
 
         $budget = $request->user()->budgets()->create([
             'category' => $data['category'],
-            'limit_amount' => $data['limit'],
+            'limit_amount' => MoneyAmount::round($data['limit'], $request->user()->currency),
         ]);
+        $request->user()->increment('state_version');
+        $request->user()->refresh();
 
         return (new BudgetResource($budget))->response()->setStatusCode(201);
     }
@@ -39,15 +53,32 @@ class BudgetController extends Controller
     {
         $this->authorizeOwner($request, $budget);
 
+        if (is_string($request->input('category'))) {
+            $request->merge(['category' => trim($request->input('category'))]);
+        }
+
         $data = $request->validate([
             'category' => [
                 'required', 'string', 'max:80',
-                Rule::unique('budgets')->where('user_id', $request->user()->id)->ignore($budget->id),
+                function (string $attribute, mixed $value, \Closure $fail) use ($request, $budget) {
+                    $exists = $request->user()->budgets()
+                        ->where('id', '!=', $budget->id)
+                        ->whereRaw('LOWER(category) = ?', [mb_strtolower(trim((string) $value))])
+                        ->exists();
+                    if ($exists) {
+                        $fail(ApiMessages::get('budget_duplicate'));
+                    }
+                },
             ],
-            'limit' => ['required', 'integer', 'min:1'],
+            'limit' => ['required', 'numeric', 'min:' . MoneyAmount::minPositive($request->user()->currency), 'max:999999999999'],
         ]);
 
-        $budget->update(['category' => $data['category'], 'limit_amount' => $data['limit']]);
+        $budget->update([
+            'category' => $data['category'],
+            'limit_amount' => MoneyAmount::round($data['limit'], $request->user()->currency),
+        ]);
+        $request->user()->increment('state_version');
+        $request->user()->refresh();
 
         return new BudgetResource($budget);
     }
@@ -56,6 +87,8 @@ class BudgetController extends Controller
     {
         $this->authorizeOwner($request, $budget);
         $budget->delete();
+        $request->user()->increment('state_version');
+        $request->user()->refresh();
 
         return response()->json(null, 204);
     }

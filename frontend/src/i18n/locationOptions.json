@@ -1,0 +1,162 @@
+[
+  {
+    "id": "en-US",
+    "country": "United States",
+    "name": "English (US)",
+    "flag": "🇺🇸",
+    "region": "The Americas",
+    "code": "US",
+    "lang": "en",
+    "timezone": "America/New_York"
+  },
+  {
+    "id": "es-MX",
+    "country": "México",
+    "name": "Español (México)",
+    "flag": "🇲🇽",
+    "region": "The Americas",
+    "code": "MX",
+    "lang": "es",
+    "timezone": "America/Mexico_City"
+  },
+  {
+    "id": "pt-BR",
+    "country": "Brasil (Brazil)",
+    "name": "Português",
+    "flag": "🇧🇷",
+    "region": "The Americas",
+    "code": "BR",
+    "lang": "pt",
+    "timezone": "America/Sao_Paulo"
+  },
+  {
+    "id": "es-CO",
+    "country": "Colombia",
+    "name": "Español",
+    "flag": "🇨🇴",
+    "region": "The Americas",
+    "code": "CO",
+    "lang": "es",
+    "timezone": "America/Bogota"
+  },
+  {
+    "id": "es-AR",
+    "country": "Argentina",
+    "name": "Español",
+    "flag": "🇦🇷",
+    "region": "The Americas",
+    "code": "AR",
+    "lang": "es",
+    "timezone": "America/Argentina/Buenos_Aires"
+  },
+  {
+    "id": "es-CL",
+    "country": "Chile",
+    "name": "Español",
+    "flag": "🇨🇱",
+    "region": "The Americas",
+    "code": "CL",
+    "lang": "es",
+    "timezone": "America/Santiago"
+  },
+  {
+    "id": "en-GB",
+    "country": "United Kingdom",
+    "name": "English (UK)",
+    "flag": "🇬🇧",
+    "region": "Europe",
+    "code": "UK",
+    "lang": "en",
+    "timezone": "Europe/London"
+  },
+  {
+    "id": "de-DE",
+    "country": "Germany",
+    "name": "Deutsch",
+    "flag": "🇩🇪",
+    "region": "Europe",
+    "code": "DE",
+    "lang": "de",
+    "timezone": "Europe/Berlin"
+  },
+  {
+    "id": "fr-FR",
+    "country": "France",
+    "name": "Français",
+    "flag": "🇫🇷",
+    "region": "Europe",
+    "code": "FR",
+    "lang": "fr",
+    "timezone": "Europe/Paris"
+  },
+  {
+    "id": "es-ES",
+    "country": "España",
+    "name": "Español",
+    "flag": "🇪🇸",
+    "region": "Europe",
+    "code": "ES",
+    "lang": "es",
+    "timezone": "Europe/Madrid"
+  },
+  {
+    "id": "nl-NL",
+    "country": "Nederland",
+    "name": "Nederlands",
+    "flag": "🇳🇱",
+    "region": "Europe",
+    "code": "NL",
+    "lang": "nl",
+    "timezone": "Europe/Amsterdam"
+  },
+  {
+    "id": "id-ID",
+    "country": "Indonesia",
+    "name": "Bahasa Indonesia",
+    "flag": "🇮🇩",
+    "region": "Asia",
+    "code": "ID",
+    "lang": "id",
+    "timezone": "Asia/Jakarta"
+  },
+  {
+    "id": "ms-SG",
+    "country": "Singapore",
+    "name": "Bahasa Melayu",
+    "flag": "🇸🇬",
+    "region": "Asia",
+    "code": "SG",
+    "lang": "ms",
+    "timezone": "Asia/Singapore"
+  },
+  {
+    "id": "ja-JP",
+    "country": "日本 (Japan)",
+    "name": "日本語",
+    "flag": "🇯🇵",
+    "region": "Asia",
+    "code": "JP",
+    "lang": "ja",
+    "timezone": "Asia/Tokyo"
+  },
+  {
+    "id": "zh-CN",
+    "country": "中国大陆 (Mainland China)",
+    "name": "简体中文",
+    "flag": "🇨🇳",
+    "region": "Asia",
+    "code": "CN",
+    "lang": "zh",
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "id": "hi-IN",
+    "country": "India",
+    "name": "हिन्दी (Hindi)",
+    "flag": "🇮🇳",
+    "region": "Asia",
+    "code": "IN",
+    "lang": "hi",
+    "timezone": "Asia/Kolkata"
+  }
+]

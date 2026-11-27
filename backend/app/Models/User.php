@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     use HasApiTokens, HasFactory, Notifiable;
 
@@ -20,14 +21,23 @@ class User extends Authenticatable
         'currency',
         'payday_cycle',
         'pin',
-        'two_factor',
         'privacy_mode',
+        'preferences',
         'state_version',
         'password',
     ];
 
+    protected $attributes = [
+        'currency' => 'IDR',
+        'payday_cycle' => 25,
+        'two_factor' => false,
+        'privacy_mode' => false,
+        'state_version' => 1,
+    ];
+
     protected $hidden = [
         'password',
+        'pin',
         'remember_token',
     ];
 
@@ -36,8 +46,10 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'pin' => 'hashed',
             'two_factor' => 'boolean',
             'privacy_mode' => 'boolean',
+            'preferences' => 'array',
             'state_version' => 'integer',
             'payday_cycle' => 'integer',
         ];

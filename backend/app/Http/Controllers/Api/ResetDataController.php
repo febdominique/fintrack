@@ -3,9 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Support\ApiMessages;
+use App\Support\PinRateLimiter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 
 class ResetDataController extends Controller
 {
@@ -13,21 +17,41 @@ class ResetDataController extends Controller
     {
         $user = $request->user();
 
+        $data = $request->validate([
+            'password' => ['required', 'string'],
+            'pin' => ['nullable', 'string', 'regex:/^\d{6}$/'],
+        ]);
+
+        if (! Hash::check($data['password'], $user->password)) {
+            throw ValidationException::withMessages([
+                'password' => [ApiMessages::get('account_password_mismatch')],
+            ]);
+        }
+
+        if (! empty($user->pin)) {
+            PinRateLimiter::verifyOrFail(
+                $user,
+                $data['pin'] ?? null,
+                ApiMessages::get('pin_required')
+            );
+        }
+
         DB::transaction(function () use ($user) {
             $user->transactions()->delete();
             $user->budgets()->delete();
             $user->goals()->delete();
             $user->wallets()->delete();
 
-            $user->wallets()->createMany([
-                ['name' => 'BCA Utama', 'balance' => 14500000],
-                ['name' => 'Mandiri Prioritas', 'balance' => 8200000],
-                ['name' => 'GoPay / E-Wallet', 'balance' => 1650000],
-                ['name' => 'Uang Tunai (Cash)', 'balance' => 850000],
+            $user->wallets()->create([
+                'name' => ApiMessages::get('default_wallet_name'),
+                'balance' => 0,
             ]);
+
+            $user->increment('state_version');
         });
 
-        $stateController = new StateController();
-        return $stateController->index($request);
+        $request->user()->refresh();
+
+        return (new StateController())->index($request);
     }
 }

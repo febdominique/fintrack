@@ -1,0 +1,7 @@
+# FinTrack — Personal Finance Management
+
+> FinTrack helps users manage bank accounts, e-wallet balances, budgets, and daily financial transactions.
+
+## Pages
+
+- [Sign In / Register](/): Authenticate, register a new account, or reset your password.

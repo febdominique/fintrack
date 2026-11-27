@@ -11,7 +11,7 @@ class Budget extends Model
 
     protected function casts(): array
     {
-        return ['limit_amount' => 'integer'];
+        return ['limit_amount' => 'float'];
     }
 
     public function user(): BelongsTo

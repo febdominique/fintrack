@@ -11,7 +11,7 @@ class Goal extends Model
 
     protected function casts(): array
     {
-        return ['target' => 'integer', 'current' => 'integer'];
+        return ['target' => 'float', 'current' => 'float'];
     }
 
     public function user(): BelongsTo

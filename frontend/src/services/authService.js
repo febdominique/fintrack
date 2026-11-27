@@ -27,8 +27,13 @@ export const authService = {
     localStorage.removeItem('fintrack_user');
   },
 
+  isAuthenticated() {
+    return Boolean(localStorage.getItem(TOKEN_KEY));
+  },
+
   async me() {
     const res = await api.get('/me');
+    localStorage.setItem('fintrack_user', JSON.stringify(res.data));
     return res.data;
   },
 
@@ -55,6 +60,43 @@ export const authService = {
 
   async updatePassword(payload) {
     const res = await api.put('/password', payload);
+    return res.data;
+  },
+
+  async updatePin(payload) {
+    const res = await api.put('/pin', payload);
+    localStorage.setItem('fintrack_user', JSON.stringify(res.data));
+    return res.data;
+  },
+
+  async removePin(currentPassword) {
+    const res = await api.delete('/pin', { data: { current_password: currentPassword } });
+    localStorage.setItem('fintrack_user', JSON.stringify(res.data));
+    return res.data;
+  },
+
+  async verifyPin(pin) {
+    const res = await api.post('/verify-pin', { pin });
+    return res.data;
+  },
+
+  async resendVerification() {
+    const res = await api.post('/email/verification-notification');
+    return res.data;
+  },
+
+  async updatePreferences(payload) {
+    const res = await api.put('/preferences', payload);
+    localStorage.setItem('fintrack_user', JSON.stringify(res.data));
+    return res.data;
+  },
+
+  async deleteAccount(password, pin = '') {
+    const payload = { password };
+    if (pin) payload.pin = pin;
+    const res = await api.delete('/account', { data: payload });
+    localStorage.removeItem('fintrack_token');
+    localStorage.removeItem('fintrack_user');
     return res.data;
   },
 };

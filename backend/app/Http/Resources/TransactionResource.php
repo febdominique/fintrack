@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Support\MoneyAmount;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -15,7 +16,7 @@ class TransactionResource extends JsonResource
             'title' => $this->title,
             'type' => $this->type,
             'category' => $this->category,
-            'amount' => $this->amount,
+            'amount' => MoneyAmount::toApi($this->amount),
             'wallet_id' => $this->wallet_id,
             'wallet' => $this->wallet?->name,
             'date' => $this->date->format('Y-m-d'),

@@ -1055,58 +1055,32 @@ class FinTrackIntegrationTest extends TestCase
         ])->assertOk();
     }
 
-    public function test_register_sends_email_verification_and_signed_verify_route_works(): void
+    public function test_email_verification_is_removed_and_register_sends_no_verification_email(): void
     {
         \Illuminate\Support\Facades\Notification::fake();
 
         $res = $this->postJson('/api/register', [
-            'name' => 'Verif User',
-            'username' => 'verifuser',
-            'email' => 'verif@example.com',
+            'name' => 'No Verif User',
+            'username' => 'noverifuser',
+            'email' => 'noverif@example.com',
             'password' => 'rahasia123',
             'password_confirmation' => 'rahasia123',
         ]);
 
         $res->assertCreated();
-        $this->assertNull($res->json('user.email_verified_at'));
+        $user = User::where('email', 'noverif@example.com')->firstOrFail();
 
-        $user = User::where('email', 'verif@example.com')->firstOrFail();
-        \Illuminate\Support\Facades\Notification::assertSentTo(
+        \Illuminate\Support\Facades\Notification::assertNotSentTo(
             $user,
             \Illuminate\Auth\Notifications\VerifyEmail::class
         );
 
-        // Tampered hash must be rejected even with valid signature structure
-        $invalidUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute(
-            'verification.verify',
-            now()->addMinutes(30),
-            ['id' => $user->id, 'hash' => sha1('wrong@example.com')]
-        );
-        $this->getJson($invalidUrl)->assertStatus(403);
-
-        $validUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute(
-            'verification.verify',
-            now()->addMinutes(30),
-            ['id' => $user->id, 'hash' => sha1($user->getEmailForVerification())]
-        );
-        $this->getJson($validUrl)->assertOk();
-        $this->assertTrue($user->fresh()->hasVerifiedEmail());
-
-        // Second user testing resend verification
-        $unverified = User::create([
-            'name' => 'Resend User',
-            'username' => 'resenduser',
-            'email' => 'resend@example.com',
-            'password' => 'rahasia123',
-        ]);
-        \Illuminate\Support\Facades\Notification::fake();
-        $this->actingAs($unverified, 'sanctum')
+        $this->actingAs($user, 'sanctum')
             ->postJson('/api/email/verification-notification')
-            ->assertOk();
-        \Illuminate\Support\Facades\Notification::assertSentTo(
-            $unverified,
-            \Illuminate\Auth\Notifications\VerifyEmail::class
-        );
+            ->assertNotFound();
+
+        $this->getJson('/api/email/verify/' . $user->id . '/' . sha1($user->email))
+            ->assertNotFound();
     }
 
     public function test_delete_account_requires_valid_password_and_removes_all_user_data(): void
@@ -1341,26 +1315,6 @@ class FinTrackIntegrationTest extends TestCase
             'user_id' => $user->id,
             'name' => 'BCA Baru Renamed',
         ]);
-    }
-
-    public function test_browser_verify_email_redirects_to_frontend_instead_of_json(): void
-    {
-        $unverified = User::create([
-            'name' => 'Redirect Verif User',
-            'username' => 'redirectverif',
-            'email' => 'redirectverif@example.com',
-            'password' => 'rahasia123',
-        ]);
-
-        $validUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute(
-            'verification.verify',
-            now()->addMinutes(30),
-            ['id' => $unverified->id, 'hash' => sha1($unverified->getEmailForVerification())]
-        );
-
-        $res = $this->get($validUrl);
-        $res->assertRedirect(rtrim((string) config('app.url'), '/') . '/?email_verified=1');
-        $this->assertTrue($unverified->fresh()->hasVerifiedEmail());
     }
 
     public function test_state_sync_matches_wallet_names_case_insensitively(): void
@@ -2053,18 +2007,6 @@ class FinTrackIntegrationTest extends TestCase
 
         $txFallback = $user->transactions()->where('title', 'Tx via stale orphan wallet_id')->firstOrFail();
         $this->assertSame($walletA->id, $txFallback->wallet_id);
-    }
-
-    public function test_invalid_email_verification_signature_redirects_for_browser_and_returns_403_for_json(): void
-    {
-        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
-        $tamperedUrl = '/api/email/verify/' . $user->id . '/' . sha1($user->getEmailForVerification()) . '?expires=1&signature=invalid';
-
-        $browserRes = $this->get($tamperedUrl);
-        $browserRes->assertRedirect('/?email_verified=invalid');
-
-        $jsonRes = $this->getJson($tamperedUrl);
-        $jsonRes->assertStatus(403);
     }
 
     public function test_spa_entry_route_sends_no_cache_and_security_headers(): void

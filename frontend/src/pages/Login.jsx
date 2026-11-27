@@ -10,7 +10,7 @@ import LoginShowreelStage from '../components/auth/LoginShowreelStage';
 import RegisterWizard from '../components/auth/RegisterWizard';
 import { LanguageModal, LegalModal } from '../components/auth/AuthModals';
 
-export default function Login({ onLogin, emailVerifyStatus = null, onDismissEmailVerify }) {
+export default function Login({ onLogin }) {
   const [isRegister, setIsRegister] = useState(false);
 
   const {
@@ -535,40 +535,6 @@ export default function Login({ onLogin, emailVerifyStatus = null, onDismissEmai
 
             return (
               <div className="mt-6 space-y-4">
-                {emailVerifyStatus && (
-                  <div
-                    role="status"
-                    className={`rounded-2xl border p-4 text-xs font-semibold flex items-center justify-between gap-2.5 ${
-                      emailVerifyStatus === 'success'
-                        ? 'border-emerald-400/30 bg-emerald-500/15 text-emerald-200'
-                        : 'border-rose-400/35 bg-rose-500/15 text-rose-200'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      {emailVerifyStatus === 'success' ? (
-                        <CheckCircle2 size={18} className="text-emerald-400 shrink-0" aria-hidden="true" />
-                      ) : (
-                        <AlertCircle size={18} className="text-rose-400 shrink-0" aria-hidden="true" />
-                      )}
-                      <span>
-                        {emailVerifyStatus === 'success'
-                          ? appT.header.emailVerifiedSuccess
-                          : appT.header.emailVerifiedInvalid}
-                      </span>
-                    </div>
-                    {onDismissEmailVerify && (
-                      <button
-                        type="button"
-                        onClick={onDismissEmailVerify}
-                        aria-label={appT.common.close}
-                        className="rounded-lg p-1 opacity-75 hover:opacity-100 cursor-pointer"
-                      >
-                        <X size={14} aria-hidden="true" />
-                      </button>
-                    )}
-                  </div>
-                )}
-
                 {isGeneralLoginError && (
                   <div
                     id="sr-login-error-alert"

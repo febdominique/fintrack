@@ -4,7 +4,7 @@ import TransactionForm from "./components/TransactionForm";
 import { authService } from "./services/authService";
 import { stateService } from "./services/stateService";
 import { TOKEN_KEY, apiErrorMessage } from "./services/api";
-import { Menu, Plus, Loader2, CloudOff, Mail, CheckCircle2, AlertCircle, RefreshCw, KeyRound } from 'lucide-react';
+import { Menu, Plus, Loader2, CloudOff, RefreshCw, KeyRound } from 'lucide-react';
 import { useI18n } from "./i18n/I18nContext";
 import { setMoneyConfig, normalizeAmountInput, isTransferTx } from "./utils/helpers";
 
@@ -34,7 +34,7 @@ function resolvePageFromPath(pathname) {
 }
 
 export default function App() {
-  const { appT, tr, translateNav } = useI18n();
+  const { appT, translateNav } = useI18n();
   const [user, setUser] = useState(() => {
     try {
       const saved = localStorage.getItem('fintrack_user');
@@ -69,9 +69,6 @@ export default function App() {
   const [loadError, setLoadError] = useState(null);
   const [syncStatus, setSyncStatus] = useState('idle'); // idle | saving | saved | error
   const [serverErrorNotice, setServerErrorNotice] = useState(null);
-  const [resendingVerify, setResendingVerify] = useState(false);
-  const [verifyFeedback, setVerifyFeedback] = useState(null);
-  const [emailVerifyStatus, setEmailVerifyStatus] = useState(null); // 'success' | 'invalid' | null
   const [pendingResetLink, setPendingResetLink] = useState(false);
   const latestDataRef = useRef(data);
   latestDataRef.current = data;
@@ -79,7 +76,7 @@ export default function App() {
   const [showForm, setShowForm] = useState(false);
   const [editingTransaction, setEditingTransaction] = useState(null);
 
-  // Bersihkan key localStorage legacy, deteksi tautan reset password & tangani query ?email_verified=1|invalid
+  // Bersihkan key localStorage legacy & deteksi tautan reset password
   useEffect(() => {
     ['fintrack_wallets', 'fintrack_transactions', 'fintrack_help_tickets'].forEach((k) => {
       try { localStorage.removeItem(k); } catch {}
@@ -94,21 +91,6 @@ export default function App() {
     };
     checkResetParams();
     window.addEventListener('hashchange', checkResetParams);
-
-    const params = new URLSearchParams(window.location.search);
-    const ev = params.get('email_verified');
-    if (ev === '1' || ev === 'invalid') {
-      setEmailVerifyStatus(ev === '1' ? 'success' : 'invalid');
-      params.delete('email_verified');
-      const nextSearch = params.toString();
-      const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
-      window.history.replaceState({}, document.title, cleanUrl);
-      if (ev === '1' && authService.isAuthenticated()) {
-        authService.me()
-          .then((freshUser) => freshUser && setUser(freshUser))
-          .catch(() => {});
-      }
-    }
 
     return () => window.removeEventListener('hashchange', checkResetParams);
   }, []);
@@ -126,7 +108,6 @@ export default function App() {
     setShowForm(false);
     setEditingTransaction(null);
     setServerErrorNotice(null);
-    setVerifyFeedback(null);
   };
 
   // Token kedaluwarsa -> kembali ke halaman login
@@ -287,19 +268,6 @@ export default function App() {
     setUser(null);
   };
 
-  const handleResendVerification = async () => {
-    setResendingVerify(true);
-    setVerifyFeedback(null);
-    try {
-      const res = await authService.resendVerification();
-      setVerifyFeedback(res.message || appT.header.verifySent);
-    } catch {
-      setVerifyFeedback(appT.header.verifyFailed);
-    } finally {
-      setResendingVerify(false);
-    }
-  };
-
   const handleProceedResetPasswordLink = async () => {
     await authService.logout();
     resetSessionState({ preserveUrl: true });
@@ -406,11 +374,7 @@ export default function App() {
   if (!user) {
     return (
       <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-[#040714] text-slate-400 text-sm gap-2"><Loader2 size={18} className="animate-spin text-cyan-400" /> {appT.common.loading}</div>}>
-        <Login
-          onLogin={handleLogin}
-          emailVerifyStatus={emailVerifyStatus}
-          onDismissEmailVerify={() => setEmailVerifyStatus(null)}
-        />
+        <Login onLogin={handleLogin} />
       </Suspense>
     );
   }
@@ -499,57 +463,6 @@ export default function App() {
             </div>
           </div>
         </header>
-
-        {emailVerifyStatus && (
-          <div
-            role="status"
-            className={`mx-4 mt-3 flex items-center justify-between rounded-xl border px-4 py-2.5 text-xs sm:mx-8 print:hidden ${
-              emailVerifyStatus === 'success'
-                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                : 'border-rose-500/30 bg-rose-500/10 text-rose-300'
-            }`}
-          >
-            <div className="flex items-center gap-2">
-              {emailVerifyStatus === 'success' ? (
-                <CheckCircle2 size={15} className="shrink-0 text-emerald-400" aria-hidden="true" />
-              ) : (
-                <AlertCircle size={15} className="shrink-0 text-rose-400" aria-hidden="true" />
-              )}
-              <span>
-                {emailVerifyStatus === 'success'
-                  ? appT.header.emailVerifiedSuccess
-                  : appT.header.emailVerifiedInvalid}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setEmailVerifyStatus(null)}
-              aria-label={appT.common.close}
-              className="ml-3 font-bold opacity-80 hover:opacity-100 cursor-pointer"
-            >
-              ✕
-            </button>
-          </div>
-        )}
-
-        {user && !user.email_verified_at && (
-          <div className="mx-4 mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200 sm:mx-8 print:hidden">
-            <div className="flex items-center gap-2">
-              <Mail size={15} className="shrink-0 text-amber-400" />
-              <span>
-                {tr(appT.header.verifyEmailNotice, { email: user.email })}{verifyFeedback ? ` ${verifyFeedback}` : ''}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={handleResendVerification}
-              disabled={resendingVerify}
-              className="rounded-lg bg-amber-500/20 border border-amber-400/30 px-3 py-1 text-[11px] font-bold text-amber-200 hover:bg-amber-500/30 transition-all disabled:opacity-60 cursor-pointer"
-            >
-              {resendingVerify ? appT.header.sending : appT.header.resendVerify}
-            </button>
-          </div>
-        )}
 
         {serverErrorNotice && (
           <div className="mx-4 mt-3 flex items-center justify-between rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300 sm:mx-8 animate-in fade-in print:hidden">

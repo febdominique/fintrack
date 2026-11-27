@@ -10,7 +10,6 @@ use App\Support\MoneyAmount;
 use App\Support\PinRateLimiter;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -95,14 +94,6 @@ class AuthController extends Controller
             }
             throw ValidationException::withMessages($errors ?: ['email' => ['The email has already been taken.']]);
         }
-
-        dispatch(function () use ($user) {
-            try {
-                $user->sendEmailVerificationNotification();
-            } catch (\Throwable $e) {
-                report($e);
-            }
-        })->afterResponse();
 
         return response()->json([
             'user' => $this->userPayload($user),
@@ -321,18 +312,6 @@ class AuthController extends Controller
             ]);
         }
 
-        if ($emailChanged) {
-            $user->forceFill(['email_verified_at' => null])->save();
-
-            dispatch(function () use ($user) {
-                try {
-                    $user->sendEmailVerificationNotification();
-                } catch (\Throwable $e) {
-                    report($e);
-                }
-            })->afterResponse();
-        }
-
         return response()->json($this->userPayload($user->fresh()));
     }
 
@@ -359,51 +338,6 @@ class AuthController extends Controller
         }
 
         return response()->json(['message' => 'Kata sandi berhasil diperbarui.']);
-    }
-
-    public function verifyEmail(Request $request, string $id, string $hash): JsonResponse|RedirectResponse
-    {
-        $user = User::findOrFail($id);
-
-        if (! hash_equals(sha1($user->getEmailForVerification()), $hash)) {
-            if (! $request->expectsJson()) {
-                return redirect(rtrim((string) config('app.url'), '/') . '/?email_verified=invalid');
-            }
-
-            return response()->json(['message' => 'Tautan verifikasi email tidak valid.'], 403);
-        }
-
-        if (! $user->hasVerifiedEmail()) {
-            $user->markEmailAsVerified();
-        }
-
-        if (! $request->expectsJson()) {
-            return redirect(rtrim((string) config('app.url'), '/') . '/?email_verified=1');
-        }
-
-        return response()->json([
-            'message' => 'Email berhasil diverifikasi.',
-            'email_verified_at' => $user->email_verified_at,
-        ]);
-    }
-
-    public function resendVerification(Request $request): JsonResponse
-    {
-        $user = $request->user();
-
-        if ($user->hasVerifiedEmail()) {
-            return response()->json(['message' => 'Email sudah terverifikasi.']);
-        }
-
-        try {
-            $user->sendEmailVerificationNotification();
-        } catch (\Throwable $e) {
-            report($e);
-
-            return response()->json(['message' => 'Gagal mengirim email verifikasi.'], 500);
-        }
-
-        return response()->json(['message' => 'Tautan verifikasi email telah dikirim ulang.']);
     }
 
     public function updatePreferences(Request $request): JsonResponse
@@ -586,7 +520,6 @@ class AuthController extends Controller
             'phone' => $user->phone,
             'currency' => $user->currency,
             'payday_cycle' => $user->payday_cycle,
-            'email_verified_at' => $user->email_verified_at,
             'has_pin' => ! empty($user->pin),
             'privacy_mode' => (bool) $user->privacy_mode,
             'preferences' => $user->preferences ?? [],

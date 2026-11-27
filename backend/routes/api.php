@@ -15,9 +15,6 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:20
 Route::get('/check-availability', [AuthController::class, 'checkAvailability'])->middleware('throttle:10,1,check-availability');
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1,forgot-password');
 Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:5,1,reset-password');
-Route::get('/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])
-    ->middleware(['signed', 'throttle:6,1,verify-email'])
-    ->name('verification.verify');
 
 // Protected Routes (Sanctum)
 Route::middleware(['auth:sanctum', 'throttle:60,1,auth-api'])->group(function () {
@@ -30,7 +27,6 @@ Route::middleware(['auth:sanctum', 'throttle:60,1,auth-api'])->group(function ()
     Route::post('/verify-pin', [AuthController::class, 'verifyPin'])->middleware('throttle:10,1,verify-pin');
     Route::put('/preferences', [AuthController::class, 'updatePreferences']);
     Route::delete('/account', [AuthController::class, 'destroyAccount'])->middleware('throttle:5,1,delete-account');
-    Route::post('/email/verification-notification', [AuthController::class, 'resendVerification'])->middleware('throttle:6,1,resend-verification');
 
     // State Synchronization (Atomic State Sync for FinTrack)
     Route::get('/state', [StateController::class, 'index']);

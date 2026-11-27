@@ -80,11 +80,6 @@ export const authService = {
     return res.data;
   },
 
-  async resendVerification() {
-    const res = await api.post('/email/verification-notification');
-    return res.data;
-  },
-
   async updatePreferences(payload) {
     const res = await api.put('/preferences', payload);
     localStorage.setItem('fintrack_user', JSON.stringify(res.data));

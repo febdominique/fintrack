@@ -15,7 +15,7 @@ export default function ProfileTab({ user, setUser }) {
     bio: user?.preferences?.bio ?? appT.settings.profile.defaultBio,
   });
   const [profileCurrentPassword, setProfileCurrentPassword] = useState('');
-  const [profileSuccessMsg, setProfileSuccessMsg] = useState(false);
+  const [profileNotice, setProfileNotice] = useState(null);
   const [profileSaving, setProfileSaving] = useState(false);
 
   const [passwordForm, setPasswordForm] = useState({ old: '', newPass: '', confirm: '' });
@@ -41,10 +41,11 @@ export default function ProfileTab({ user, setUser }) {
     e.preventDefault();
     if (profileSaving) return;
     if (isEmailChanged && !profileCurrentPassword) {
-      alert(appT.settings.profile.currentPwdRequiredAlert);
+      setProfileNotice({ type: 'error', text: appT.settings.profile.currentPwdRequiredAlert });
       return;
     }
     setProfileSaving(true);
+    setProfileNotice(null);
     try {
       const payload = {
         name: profileForm.name,
@@ -59,10 +60,10 @@ export default function ProfileTab({ user, setUser }) {
       const updated = await authService.updateProfile(payload);
       if (setUser) setUser(updated);
       setProfileCurrentPassword('');
-      setProfileSuccessMsg(true);
-      setTimeout(() => setProfileSuccessMsg(false), 3000);
+      setProfileNotice({ type: 'success', text: appT.settings.profile.savedSuccess });
+      setTimeout(() => setProfileNotice((prev) => (prev?.type === 'success' ? null : prev)), 3000);
     } catch (err) {
-      alert(apiErrorMessage(err, appT.settings.profile.saveFailed));
+      setProfileNotice({ type: 'error', text: apiErrorMessage(err, appT.settings.profile.saveFailed) });
     } finally {
       setProfileSaving(false);
     }
@@ -104,10 +105,7 @@ export default function ProfileTab({ user, setUser }) {
               {profileForm.name.slice(0, 2).toUpperCase()}
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
-                <span>{profileForm.name}</span>
-                {Boolean(user?.email_verified_at) && <CheckCircle2 size={14} className="text-emerald-400" />}
-              </h3>
+              <h3 className="text-sm font-bold text-white">{profileForm.name}</h3>
               <p className="text-[11px] text-slate-400">{profileForm.role}</p>
             </div>
           </div>
@@ -116,10 +114,14 @@ export default function ProfileTab({ user, setUser }) {
           </span>
         </div>
 
-        {profileSuccessMsg && (
-          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-300 flex items-center gap-2 animate-fade-in">
-            <CheckCircle2 size={16} />
-            <span>{appT.settings.profile.savedSuccess}</span>
+        {profileNotice && (
+          <div className={`rounded-xl border p-3 text-xs flex items-center gap-2 ${
+            profileNotice.type === 'error'
+              ? 'border-rose-500/30 bg-rose-500/10 text-rose-300'
+              : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+          }`}>
+            {profileNotice.type === 'error' ? <AlertCircle size={15} className="shrink-0" /> : <CheckCircle2 size={15} className="shrink-0" />}
+            <span>{profileNotice.text}</span>
           </div>
         )}
 

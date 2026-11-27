@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertCircle, Download, FileSpreadsheet, RefreshCw, Trash2, Upload, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Download, FileSpreadsheet, RefreshCw, Trash2, Upload, X } from 'lucide-react';
 import { localTodayStr } from '../../utils/helpers';
 import { parseTransactionsCsv } from '../../utils/csvImport';
 import { validateBackupPayload } from '../../utils/backupValidation';
@@ -12,6 +12,7 @@ import { useI18n } from '../../i18n/I18nContext';
 export default function BackupTab({ data, stateVersion, user, onStateReplaced, onAccountDeleted }) {
   const { appT, tr } = useI18n();
 
+  const [backupNotice, setBackupNotice] = useState(null);
   const [showResetModal, setShowResetModal] = useState(false);
   const [resetPassword, setResetPassword] = useState('');
   const [resetPin, setResetPin] = useState('');
@@ -70,8 +71,9 @@ export default function BackupTab({ data, stateVersion, user, onStateReplaced, o
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    setBackupNotice(null);
     if (file.size > 10 * 1024 * 1024) {
-      alert(appT.settings.backup.fileTooLargeAlert);
+      setBackupNotice({ type: 'error', text: appT.settings.backup.fileTooLargeAlert });
       return;
     }
     const reader = new FileReader();
@@ -94,7 +96,7 @@ export default function BackupTab({ data, stateVersion, user, onStateReplaced, o
           normalizedData,
         });
       } catch (err) {
-        alert(tr(appT.settings.backup.invalidFileAlert, { msg: err.message }));
+        setBackupNotice({ type: 'error', text: tr(appT.settings.backup.invalidFileAlert, { msg: err.message }) });
       }
     };
     reader.readAsText(file);
@@ -104,8 +106,9 @@ export default function BackupTab({ data, stateVersion, user, onStateReplaced, o
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    setBackupNotice(null);
     if (file.size > 10 * 1024 * 1024) {
-      alert(appT.settings.backup.fileTooLargeAlert);
+      setBackupNotice({ type: 'error', text: appT.settings.backup.fileTooLargeAlert });
       return;
     }
     const reader = new FileReader();
@@ -127,7 +130,7 @@ export default function BackupTab({ data, stateVersion, user, onStateReplaced, o
           normalizedData: result.normalizedData,
         });
       } catch (err) {
-        alert(tr(appT.settings.backup.invalidFileAlert, { msg: err.message }));
+        setBackupNotice({ type: 'error', text: tr(appT.settings.backup.invalidFileAlert, { msg: err.message }) });
       }
     };
     reader.readAsText(file);
@@ -155,7 +158,7 @@ export default function BackupTab({ data, stateVersion, user, onStateReplaced, o
       setImportPin('');
       setImportPinError('');
       setImportBaseVersion(null);
-      alert(appT.settings.backup.importSuccessAlert);
+      setBackupNotice({ type: 'success', text: appT.settings.backup.importSuccessAlert });
     } catch (err) {
       if (err?.response?.status === 409 && err?.response?.data?.current_version) {
         setImportBaseVersion(err.response.data.current_version);
@@ -229,6 +232,29 @@ export default function BackupTab({ data, stateVersion, user, onStateReplaced, o
 
   return (
     <div className="page-enter space-y-6">
+      {backupNotice && (
+        <div
+          role="status"
+          className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs ${
+            backupNotice.type === 'error'
+              ? 'border-rose-500/30 bg-rose-500/10 text-rose-200'
+              : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
+          }`}
+        >
+          <div className="flex items-center gap-2">
+            {backupNotice.type === 'error' ? <AlertCircle size={15} className="shrink-0" /> : <CheckCircle2 size={15} className="shrink-0" />}
+            <span>{backupNotice.text}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setBackupNotice(null)}
+            aria-label={appT.common.close}
+            className="rounded-lg p-1 opacity-75 hover:opacity-100 cursor-pointer"
+          >
+            <X size={14} aria-hidden="true" />
+          </button>
+        </div>
+      )}
       <div className="grid gap-6 md:grid-cols-2">
         <div className="rounded-3xl border border-white/[0.11] bg-[#081026]/78 p-6 backdrop-blur-xl space-y-4 shadow-xl">
           <div className="flex items-center gap-3 border-b border-white/[0.06] pb-4">

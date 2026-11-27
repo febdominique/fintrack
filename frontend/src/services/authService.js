@@ -75,11 +75,6 @@ export const authService = {
     return res.data;
   },
 
-  async verifyPin(pin) {
-    const res = await api.post('/verify-pin', { pin });
-    return res.data;
-  },
-
   async updatePreferences(payload) {
     const res = await api.put('/preferences', payload);
     localStorage.setItem('fintrack_user', JSON.stringify(res.data));

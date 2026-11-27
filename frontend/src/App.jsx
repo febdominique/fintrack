@@ -4,7 +4,7 @@ import TransactionForm from "./components/TransactionForm";
 import { authService } from "./services/authService";
 import { stateService } from "./services/stateService";
 import { TOKEN_KEY, apiErrorMessage } from "./services/api";
-import { Menu, Plus, Loader2, CloudOff, RefreshCw, KeyRound } from 'lucide-react';
+import { AlertCircle, Menu, Plus, Loader2, CloudOff, RefreshCw, KeyRound, X } from 'lucide-react';
 import { useI18n } from "./i18n/I18nContext";
 import { setMoneyConfig, normalizeAmountInput, isTransferTx } from "./utils/helpers";
 
@@ -75,6 +75,8 @@ export default function App() {
   
   const [showForm, setShowForm] = useState(false);
   const [editingTransaction, setEditingTransaction] = useState(null);
+  const [pendingDeleteTx, setPendingDeleteTx] = useState(null);
+  const [deletingTx, setDeletingTx] = useState(false);
 
   // Bersihkan key localStorage legacy & deteksi tautan reset password
   useEffect(() => {
@@ -145,15 +147,17 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // Tutup modal tautan reset password dengan Escape
+  // Tutup modal konfirmasi dengan Escape
   useEffect(() => {
-    if (!pendingResetLink) return undefined;
+    if (!pendingResetLink && !pendingDeleteTx) return undefined;
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') handleDismissResetPasswordLink();
+      if (e.key !== 'Escape') return;
+      if (pendingDeleteTx && !deletingTx) setPendingDeleteTx(null);
+      else if (pendingResetLink) handleDismissResetPasswordLink();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [pendingResetLink]);
+  }, [pendingResetLink, pendingDeleteTx, deletingTx]);
 
   // Reset posisi scroll ke atas setiap berpindah halaman
   useEffect(() => {
@@ -333,13 +337,19 @@ export default function App() {
   };
 
   // Hapus transaksi melalui endpoint CRUD granular
-  const handleDeleteTransaction = async (id) => {
+  const handleDeleteTransaction = (id) => {
     const target = (latestDataRef.current.transactions || []).find((t) => String(t.id) === String(id));
     const groupId = target?.transfer_group_id || null;
-    const confirmMsg = groupId
+    const message = groupId
       ? (appT.common.confirmDeleteTransfer || appT.common.confirmDeleteTx)
       : appT.common.confirmDeleteTx;
-    if (!window.confirm(confirmMsg)) return;
+    setPendingDeleteTx({ id, groupId, message });
+  };
+
+  const handleConfirmDeleteTransaction = async () => {
+    if (!pendingDeleteTx || deletingTx) return;
+    const { id, groupId } = pendingDeleteTx;
+    setDeletingTx(true);
     try {
       let nextVersion = null;
       await runGranularAction(async () => {
@@ -352,8 +362,11 @@ export default function App() {
           groupId ? t.transfer_group_id !== groupId : String(t.id) !== String(id)
         ),
       }), nextVersion);
+      setPendingDeleteTx(null);
     } catch {
-      // error sudah ditampilkan di serverErrorNotice
+      setPendingDeleteTx(null);
+    } finally {
+      setDeletingTx(false);
     }
   };
 
@@ -534,6 +547,50 @@ export default function App() {
           onSave={handleSaveTransaction}
           onClose={() => { setShowForm(false); setEditingTransaction(null); }}
         />
+      )}
+
+      {pendingDeleteTx && (
+        <div
+          className="fixed inset-0 z-[95] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md print:hidden"
+          onMouseDown={(e) => e.target === e.currentTarget && !deletingTx && setPendingDeleteTx(null)}
+        >
+          <div className="modal-enter relative w-full max-w-sm overflow-hidden rounded-3xl border border-rose-500/30 bg-[#081026]/92 p-6 backdrop-blur-2xl shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85)] space-y-4 text-xs">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5 text-rose-400">
+                <AlertCircle size={18} />
+                <h3 className="text-base font-bold text-white">{appT.txTable.deleteTitle}</h3>
+              </div>
+              <button
+                type="button"
+                disabled={deletingTx}
+                onClick={() => setPendingDeleteTx(null)}
+                aria-label={appT.common.close}
+                className="rounded-full p-1.5 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            </div>
+            <p className="text-slate-300 leading-relaxed">{pendingDeleteTx.message}</p>
+            <div className="flex justify-end gap-3 pt-2 border-t border-white/[0.08]">
+              <button
+                type="button"
+                disabled={deletingTx}
+                onClick={() => setPendingDeleteTx(null)}
+                className="rounded-xl border border-white/12 bg-white/[0.04] px-4 py-2 font-semibold text-slate-300 hover:bg-white/[0.1] hover:text-white disabled:opacity-50 cursor-pointer"
+              >
+                {appT.common.cancel}
+              </button>
+              <button
+                type="button"
+                disabled={deletingTx}
+                onClick={handleConfirmDeleteTransaction}
+                className="rounded-xl bg-rose-600 px-5 py-2 font-bold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+              >
+                {deletingTx ? appT.common.saving : appT.txTable.deleteTitle}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {pendingResetLink && (

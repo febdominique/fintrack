@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { Plus, Trash2, CreditCard, Pencil, Wallet as WalletIcon, Sparkles, Building, Coins, X, ArrowLeftRight } from 'lucide-react';
+import { AlertCircle, Plus, Trash2, CreditCard, Pencil, Wallet as WalletIcon, Building, Coins, X, ArrowLeftRight } from 'lucide-react';
 import { money, getCurrencySymbol, getCurrencyStep, normalizeAmountInput } from '../utils/helpers';
 import { stateService } from '../services/stateService';
 import { apiErrorMessage } from '../services/api';
@@ -13,6 +13,9 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
   const [form, setForm] = useState({ name: '', balance: '' });
   const [editingWalletId, setEditingWalletId] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [walletError, setWalletError] = useState('');
+  const [walletNotice, setWalletNotice] = useState('');
+  const [pendingDeleteWalletId, setPendingDeleteWalletId] = useState(null);
   const [deletingWalletId, setDeletingWalletId] = useState(null);
   const [showTransferModal, setShowTransferModal] = useState(false);
   const [transferForm, setTransferForm] = useState({ fromId: '', toId: '', amount: '' });
@@ -20,15 +23,16 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
   const [transferError, setTransferError] = useState('');
 
   useEffect(() => {
-    if (!showModal && !showTransferModal) return undefined;
+    if (!showModal && !showTransferModal && !pendingDeleteWalletId) return undefined;
     const onKeyDown = (e) => {
       if (e.key !== 'Escape') return;
-      if (showModal && !loading) setShowModal(false);
-      if (showTransferModal && !transferSaving) setShowTransferModal(false);
+      if (pendingDeleteWalletId && deletingWalletId === null) setPendingDeleteWalletId(null);
+      else if (showModal && !loading) setShowModal(false);
+      else if (showTransferModal && !transferSaving) setShowTransferModal(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showModal, loading, showTransferModal, transferSaving]);
+  }, [showModal, loading, showTransferModal, transferSaving, pendingDeleteWalletId, deletingWalletId]);
 
   const txMatchesWallet = (t, w) => {
     if (!t || !w) return false;
@@ -44,6 +48,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
     e.preventDefault();
     const trimmedName = form.name.trim();
     if (!trimmedName || loading) return;
+    setWalletError('');
     setLoading(true);
     try {
       const normalizedTarget = trimmedName.toLowerCase();
@@ -52,7 +57,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
         (!editingWalletId || String(w.id) !== String(editingWalletId))
       );
       if (duplicate) {
-        alert(appT.wallets.duplicateAlert);
+        setWalletError(appT.wallets.duplicateAlert);
         return;
       }
 
@@ -87,9 +92,10 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
       }, nextVersion);
       setForm({ name: '', balance: '' });
       setEditingWalletId(null);
+      setWalletError('');
       setShowModal(false);
     } catch (err) {
-      alert(apiErrorMessage(err, appT.api?.saveServerFailed || 'Gagal menyimpan dompet.'));
+      setWalletError(apiErrorMessage(err, appT.api?.saveServerFailed || 'Gagal menyimpan dompet.'));
     } finally {
       setLoading(false);
     }
@@ -98,6 +104,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
   const handleOpenEdit = (w) => {
     setEditingWalletId(w.id);
     setForm({ name: w.name, balance: w.balance });
+    setWalletError('');
     setShowModal(true);
   };
 
@@ -158,10 +165,11 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
     }
   };
 
-  const handleDeleteWallet = async (id) => {
+  const handleDeleteWallet = (id) => {
     if (deletingWalletId !== null || loading) return;
+    setWalletNotice('');
     if (data.wallets.length <= 1) {
-      alert(appT.wallets.minOneAlert);
+      setWalletNotice(appT.wallets.minOneAlert);
       return;
     }
     const targetWallet = data.wallets.find(w => String(w.id) === String(id));
@@ -171,11 +179,15 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
         : (t.wallet_id !== undefined && t.wallet_id !== null && String(t.wallet_id) === String(id))
     );
     if (hasTransactions) {
-      alert(appT.wallets.hasTxAlert);
+      setWalletNotice(appT.wallets.hasTxAlert);
       return;
     }
-    if (!window.confirm(appT.wallets.confirmDelete)) return;
+    setPendingDeleteWalletId(id);
+  };
 
+  const handleConfirmDeleteWallet = async () => {
+    if (pendingDeleteWalletId === null || deletingWalletId !== null) return;
+    const id = pendingDeleteWalletId;
     setDeletingWalletId(String(id));
     try {
       let nextVersion = null;
@@ -187,8 +199,9 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
         ...d,
         wallets: (d.wallets || []).filter((w) => String(w.id) !== String(id)),
       }), nextVersion);
+      setPendingDeleteWalletId(null);
     } catch {
-      // error sudah ditampilkan di serverErrorNotice
+      setPendingDeleteWalletId(null);
     } finally {
       setDeletingWalletId(null);
     }
@@ -306,7 +319,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
             )}
             <button
               type="button"
-              onClick={() => { setEditingWalletId(null); setForm({ name: '', balance: '' }); setShowModal(true); }}
+              onClick={() => { setEditingWalletId(null); setForm({ name: '', balance: '' }); setWalletError(''); setShowModal(true); }}
               className={CINEMA_PRIMARY_BTN}
             >
               <Plus size={15} />
@@ -317,6 +330,23 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
         title={appT.wallets.heroTitle}
         cards={metricCards}
       />
+
+      {walletNotice && (
+        <div role="status" className="flex items-center justify-between gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+          <div className="flex items-center gap-2">
+            <AlertCircle size={15} className="shrink-0 text-amber-400" />
+            <span>{walletNotice}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setWalletNotice('')}
+            aria-label={appT.common.close}
+            className="rounded-lg p-1 opacity-75 hover:opacity-100 cursor-pointer"
+          >
+            <X size={14} aria-hidden="true" />
+          </button>
+        </div>
+      )}
 
       {/* Grid Kartu Dompet Berdesain ala Kartu Keuangan */}
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
@@ -504,6 +534,11 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
 
             {/* Form Body */}
             <div className="p-6 space-y-4 text-xs">
+              {walletError && (
+                <div className="rounded-xl border border-rose-400/35 bg-rose-500/15 px-3.5 py-2.5 text-rose-200 font-medium">
+                  {walletError}
+                </div>
+              )}
               {/* Saldo Awal (Rp) */}
               <div>
                 <label htmlFor="wallet-initial-balance" className="mb-1.5 block font-semibold text-slate-200">
@@ -678,6 +713,51 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
               </div>
             </div>
           </form>
+        </div>,
+        document.body
+      )}
+      {/* Modal Konfirmasi Hapus Dompet */}
+      {pendingDeleteWalletId !== null && typeof document !== 'undefined' && createPortal(
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md print:hidden"
+          onMouseDown={(e) => e.target === e.currentTarget && deletingWalletId === null && setPendingDeleteWalletId(null)}
+        >
+          <div className="modal-enter relative w-full max-w-sm overflow-hidden rounded-3xl border border-rose-500/30 bg-[#081026]/92 p-6 backdrop-blur-2xl shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85)] space-y-4 text-xs">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5 text-rose-400">
+                <AlertCircle size={18} />
+                <h2 className="text-base font-bold text-white">{appT.wallets.deleteTitle}</h2>
+              </div>
+              <button
+                type="button"
+                disabled={deletingWalletId !== null}
+                onClick={() => setPendingDeleteWalletId(null)}
+                aria-label={appT.common.close}
+                className="rounded-full p-1.5 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            </div>
+            <p className="text-slate-300 leading-relaxed">{appT.wallets.confirmDelete}</p>
+            <div className="flex justify-end gap-3 pt-2 border-t border-white/[0.08]">
+              <button
+                type="button"
+                disabled={deletingWalletId !== null}
+                onClick={() => setPendingDeleteWalletId(null)}
+                className="rounded-xl border border-white/12 bg-white/[0.04] px-4 py-2 font-semibold text-slate-300 hover:bg-white/[0.1] hover:text-white disabled:opacity-50 cursor-pointer"
+              >
+                {appT.common.cancel}
+              </button>
+              <button
+                type="button"
+                disabled={deletingWalletId !== null}
+                onClick={handleConfirmDeleteWallet}
+                className="rounded-xl bg-rose-600 px-5 py-2 font-bold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+              >
+                {deletingWalletId !== null ? appT.common.saving : appT.wallets.deleteTitle}
+              </button>
+            </div>
+          </div>
         </div>,
         document.body
       )}

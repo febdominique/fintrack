@@ -70,7 +70,6 @@ export default function RegisterWizard({
   const [regPassword, setRegPassword] = useState('');
   const [regConfirmPassword, setRegConfirmPassword] = useState('');
   const [regShowPassword, setRegShowPassword] = useState(false);
-  const [regCurrency, setRegCurrency] = useState('IDR');
   const [regPayday, setRegPayday] = useState('25');
 
   const walletTypeOptions = [
@@ -217,7 +216,7 @@ export default function RegisterWizard({
         phone: formattedPhone,
         password: regPassword,
         password_confirmation: regConfirmPassword,
-        currency: regCurrency,
+        currency: 'IDR',
         payday_cycle: Number(regPayday),
         wallet_name: regWalletName.trim(),
         initial_balance: Number(regInitialBalance) || 0,
@@ -492,34 +491,6 @@ export default function RegisterWizard({
           className="space-y-4"
         >
           <div>
-            <span id="reg-currency-label" className="mb-1.5 block text-xs font-semibold text-slate-200">
-              {t.currencyLabel}
-            </span>
-            <div role="group" aria-labelledby="reg-currency-label" className="grid grid-cols-4 gap-2">
-              {[
-                { code: 'IDR', label: t.currencyOptions.idr },
-                { code: 'USD', label: t.currencyOptions.usd },
-                { code: 'EUR', label: t.currencyOptions.eur },
-                { code: 'SGD', label: t.currencyOptions.sgd },
-              ].map((curr) => (
-                <button
-                  key={curr.code}
-                  type="button"
-                  onClick={() => setRegCurrency(curr.code)}
-                  className={`rounded-xl p-2.5 text-center text-xs font-bold transition-all border cursor-pointer ${
-                    regCurrency === curr.code
-                      ? 'border-cyan-400/70 bg-cyan-400/15 text-cyan-200 shadow-sm'
-                      : 'border-white/12 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]'
-                  }`}
-                >
-                  <span className="block text-sm">{curr.code}</span>
-                  <span className="text-[9px] font-normal text-slate-400">{curr.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
             <span id="reg-payday-label" className="mb-1.5 block text-xs font-semibold text-slate-200">
               {t.paydayCycleLabel}
             </span>
@@ -598,7 +569,7 @@ export default function RegisterWizard({
                   id="reg-initial-balance"
                   name="initial_balance"
                   type="number"
-                  step={regCurrency === 'IDR' ? '1' : '0.01'}
+                  step="1"
                   min={0}
                   max={999999999999}
                   value={regInitialBalance}
@@ -673,7 +644,7 @@ export default function RegisterWizard({
               {t.summaryName} <span className="font-semibold">{regFullName || appT?.common?.userFallback || 'User'}</span> ({regEmail})
             </p>
             <p className="text-[11px]">
-              {t.summaryWallet} <span className="font-semibold">{regWalletName}</span> ({regCurrency} {Number(regInitialBalance || 0).toLocaleString(currentLocation?.id || 'id-ID')})
+              {t.summaryWallet} <span className="font-semibold">{regWalletName}</span> (IDR {Number(regInitialBalance || 0).toLocaleString(currentLocation?.id || 'id-ID')})
             </p>
           </div>
 

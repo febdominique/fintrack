@@ -97,13 +97,6 @@
   "passwordMatch": "Kata sandi cocok ✓",
   "passwordMismatch": "Belum cocok ✕",
   "nextFinancial": "Lanjut ke Preferensi Finansial",
-  "currencyLabel": "Mata Uang Utama",
-  "currencyOptions": {
-    "idr": "Rupiah (Rp)",
-    "usd": "Dolar AS ($)",
-    "eur": "Euro (€)",
-    "sgd": "Dolar Singapura (S$)"
-  },
   "paydayCycleLabel": "Siklus / Tanggal Gajian Bulanan",
   "paydayOptions": {
     "end": "Tanggal 25 (Akhir Bulan)",

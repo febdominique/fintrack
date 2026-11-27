@@ -205,7 +205,20 @@
     "walletNameLabel": "Nama Dompet / Bank / Rekening",
     "walletNamePlaceholder": "Contoh: BCA Utama / Mandiri / GoPay",
     "saveEdit": "Perbarui Dompet",
-    "saveCreate": "Simpan Dompet"
+    "saveCreate": "Simpan Dompet",
+    "transfer": {
+      "btn": "Transfer",
+      "modalTitle": "Transfer Antar-Dompet",
+      "modalSubtitle": "Pindahkan saldo tanpa memengaruhi pemasukan/pengeluaran",
+      "fromLabel": "Dompet Asal",
+      "toLabel": "Dompet Tujuan",
+      "amountLabel": "Nominal Transfer",
+      "submitBtn": "Transfer Sekarang",
+      "errSameWallet": "Pilih dompet asal dan tujuan yang berbeda.",
+      "errInvalidAmount": "Masukkan nominal transfer yang valid.",
+      "errInsufficientBalance": "Saldo dompet asal tidak mencukupi untuk transfer ini.",
+      "errFailed": "Gagal melakukan transfer antar-dompet."
+    }
   },
   "transactions": {
     "heroBadge": "Riwayat Arus Kas Waktu Nyata",
@@ -448,15 +461,8 @@
       "languageTitle": "Bahasa & Wilayah Tampilan",
       "languageSubtitle": "Sesuaikan bahasa dan format tanggal di seluruh aplikasi FinTrack",
       "languageLabel": "Bahasa & Wilayah Aktif",
-      "currencyTitle": "Mata Uang & Format Angka",
-      "currencySubtitle": "Penyajian nominal portofolio",
-      "mainCurrencyLabel": "Mata Uang Utama",
-      "currencies": {
-        "IDR": "Rupiah",
-        "USD": "US Dollar",
-        "EUR": "Euro",
-        "SGD": "SG Dollar"
-      },
+      "currencyTitle": "Format Angka & Siklus Gajian",
+      "currencySubtitle": "Penyajian nominal portofolio (IDR)",
       "paydayLabel": "Hari Siklus Gajian",
       "payday1": "Tanggal 1 (Awal Bulan Kalender)",
       "payday15": "Tanggal 15 (Tengah Bulan)",
@@ -467,7 +473,7 @@
       "dotTitle": "Titik (ID)",
       "dotExample": "Contoh: Rp 15.500.000",
       "commaTitle": "Koma (AS)",
-      "commaExample": "Contoh: $ 15,500,000",
+      "commaExample": "Contoh: Rp 15,500,000",
       "allocatorTitle": "Kalkulator Alokasi (Metode 50/30/20)",
       "allocatorSubtitle": "Formula pembagian pendapatan bulanan",
       "needsShort": "Kebutuhan ({pct}%)",
@@ -479,7 +485,7 @@
       "ratioError": "Total rasio Kebutuhan + Keinginan + Tabungan harus tepat 100%.",
       "savedSuccess": "Preferensi berhasil disimpan ke akun Anda.",
       "saveFailed": "Gagal menyimpan preferensi.",
-      "hintText": "Simpan perubahan mata uang, format, siklus gajian, dan rasio anggaran ke akun.",
+      "hintText": "Simpan perubahan format angka, siklus gajian, rasio anggaran, dan peringatan ke akun.",
       "saveBtn": "Simpan Preferensi",
       "ratioTotalLabel": "Total: {total}%"
     },

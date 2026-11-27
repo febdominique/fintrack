@@ -1133,7 +1133,7 @@ class FinTrackIntegrationTest extends TestCase
 
         $res = $this->actingAs($user, 'sanctum')
             ->putJson('/api/preferences', [
-                'currency' => 'USD',
+                'currency' => 'IDR',
                 'payday_cycle' => 1,
                 'privacy_mode' => true,
                 'preferences' => [
@@ -1147,7 +1147,7 @@ class FinTrackIntegrationTest extends TestCase
             ]);
 
         $res->assertOk()
-            ->assertJsonPath('currency', 'USD')
+            ->assertJsonPath('currency', 'IDR')
             ->assertJsonPath('payday_cycle', 1)
             ->assertJsonPath('privacy_mode', true)
             ->assertJsonPath('preferences.number_format', 'comma')
@@ -1933,23 +1933,30 @@ class FinTrackIntegrationTest extends TestCase
 
     public function test_register_and_preferences_reject_unsupported_currency_codes(): void
     {
-        $regRes = $this->postJson('/api/register', [
-            'name' => 'Invalid Currency User',
-            'username' => 'invalidcurr',
-            'email' => 'invalidcurr@example.com',
-            'password' => 'rahasia123',
-            'password_confirmation' => 'rahasia123',
-            'currency' => 'INVALID',
-        ]);
-        $regRes->assertStatus(422)
-            ->assertJsonValidationErrors(['currency']);
+        foreach (['USD', 'EUR', 'INVALID'] as $badCurrency) {
+            $this->postJson('/api/register', [
+                'name' => 'Invalid Currency User',
+                'username' => 'invalidcurr_' . strtolower($badCurrency),
+                'email' => 'invalidcurr_' . strtolower($badCurrency) . '@example.com',
+                'password' => 'rahasia123',
+                'password_confirmation' => 'rahasia123',
+                'currency' => $badCurrency,
+            ])->assertStatus(422)
+                ->assertJsonValidationErrors(['currency']);
+        }
 
         $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
-        $prefRes = $this->actingAs($user, 'sanctum')->putJson('/api/preferences', [
-            'currency' => 'XYZ',
-        ]);
-        $prefRes->assertStatus(422)
-            ->assertJsonValidationErrors(['currency']);
+        foreach (['USD', 'EUR', 'SGD', 'XYZ'] as $badCurrency) {
+            $this->actingAs($user, 'sanctum')->putJson('/api/preferences', [
+                'currency' => $badCurrency,
+            ])->assertStatus(422)
+                ->assertJsonValidationErrors(['currency']);
+        }
+
+        $this->actingAs($user, 'sanctum')->putJson('/api/preferences', [
+            'currency' => 'IDR',
+        ])->assertOk()
+            ->assertJsonPath('currency', 'IDR');
     }
 
     public function test_state_sync_remaps_old_backup_wallet_ids_and_stale_ids_safely(): void

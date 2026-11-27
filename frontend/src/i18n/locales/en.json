@@ -97,13 +97,6 @@
   "passwordMatch": "Password matches ✓",
   "passwordMismatch": "Does not match ✕",
   "nextFinancial": "Continue to Financial Preferences",
-  "currencyLabel": "Main Currency",
-  "currencyOptions": {
-    "idr": "Indonesian Rupiah (Rp)",
-    "usd": "US Dollar ($)",
-    "eur": "Euro (€)",
-    "sgd": "Singapore Dollar (S$)"
-  },
   "paydayCycleLabel": "Monthly Payday Cycle",
   "paydayOptions": {
     "end": "Day 25 (End of Month)",

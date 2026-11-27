@@ -49,7 +49,7 @@ class AuthController extends Controller
             ],
             'phone' => ['nullable', 'string', 'max:30'],
             'password' => ['required', 'confirmed', Password::min(8)],
-            'currency' => ['nullable', 'string', Rule::in(['IDR', 'USD', 'EUR', 'SGD'])],
+            'currency' => ['nullable', 'string', Rule::in(['IDR'])],
             'payday_cycle' => ['nullable', 'integer', 'between:1,31'],
             'pin' => ['nullable', 'digits:6'],
             'privacy_mode' => ['nullable', 'boolean'],
@@ -345,7 +345,7 @@ class AuthController extends Controller
         $user = $request->user();
 
         $data = $request->validate([
-            'currency' => ['sometimes', 'string', Rule::in(['IDR', 'USD', 'EUR', 'SGD'])],
+            'currency' => ['sometimes', 'string', Rule::in(['IDR'])],
             'payday_cycle' => ['sometimes', 'integer', 'between:1,31'],
             'privacy_mode' => ['sometimes', 'boolean'],
             'pin' => ['nullable', 'string', 'regex:/^\d{6}$/'],

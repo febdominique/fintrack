@@ -124,17 +124,17 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
     e.preventDefault();
     if (transferSaving) return;
     if (!transferForm.fromId || !transferForm.toId || transferForm.fromId === transferForm.toId) {
-      setTransferError('Pilih dompet asal dan tujuan yang berbeda.');
+      setTransferError(appT.wallets.transfer.errSameWallet);
       return;
     }
     const amountNum = normalizeAmountInput(transferForm.amount);
     if (!amountNum || amountNum <= 0) {
-      setTransferError('Masukkan nominal transfer yang valid.');
+      setTransferError(appT.wallets.transfer.errInvalidAmount);
       return;
     }
     const fromStat = walletsWithStats.find((w) => String(w.id) === String(transferForm.fromId));
     if (fromStat && fromStat.currentBalance + 0.00001 < amountNum) {
-      setTransferError('Saldo dompet asal tidak mencukupi untuk transfer ini.');
+      setTransferError(appT.wallets.transfer.errInsufficientBalance);
       return;
     }
 
@@ -159,7 +159,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
       setShowTransferModal(false);
       setTransferForm({ fromId: '', toId: '', amount: '' });
     } catch (err) {
-      setTransferError(apiErrorMessage(err, 'Gagal melakukan transfer antar-dompet.'));
+      setTransferError(apiErrorMessage(err, appT.wallets.transfer.errFailed));
     } finally {
       setTransferSaving(false);
     }
@@ -314,7 +314,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
                 className={CINEMA_SECONDARY_BTN}
               >
                 <ArrowLeftRight size={15} className="text-cyan-300" />
-                <span>Transfer</span>
+                <span>{appT.wallets.transfer.btn}</span>
               </button>
             )}
             <button
@@ -359,17 +359,6 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
             appT.txForm?.defaultCash,
             'tunai',
             'cash',
-            'efectivo',
-            'dinheiro',
-            'espécie',
-            'especie',
-            'bargeld',
-            'espèces',
-            'especes',
-            'contant',
-            '現金',
-            '现金',
-            'नकद',
           ]
             .filter(Boolean)
             .map((term) => term.toLowerCase());
@@ -621,8 +610,8 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
                     <ArrowLeftRight size={17} />
                   </div>
                   <div>
-                    <h2 className="text-base font-bold tracking-tight">Transfer Antar-Dompet</h2>
-                    <p className="text-xs text-slate-300/80">Pindahkan saldo tanpa memengaruhi pemasukan/pengeluaran</p>
+                    <h2 className="text-base font-bold tracking-tight">{appT.wallets.transfer.modalTitle}</h2>
+                    <p className="text-xs text-slate-300/80">{appT.wallets.transfer.modalSubtitle}</p>
                   </div>
                 </div>
                 <button
@@ -645,7 +634,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
               )}
 
               <div>
-                <label htmlFor="transfer-from" className="mb-1.5 block font-semibold text-slate-200">Dompet Asal</label>
+                <label htmlFor="transfer-from" className="mb-1.5 block font-semibold text-slate-200">{appT.wallets.transfer.fromLabel}</label>
                 <select
                   id="transfer-from"
                   value={transferForm.fromId}
@@ -661,7 +650,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
               </div>
 
               <div>
-                <label htmlFor="transfer-to" className="mb-1.5 block font-semibold text-slate-200">Dompet Tujuan</label>
+                <label htmlFor="transfer-to" className="mb-1.5 block font-semibold text-slate-200">{appT.wallets.transfer.toLabel}</label>
                 <select
                   id="transfer-to"
                   value={transferForm.toId}
@@ -677,7 +666,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
               </div>
 
               <div>
-                <label htmlFor="transfer-amount" className="mb-1.5 block font-semibold text-slate-200">Nominal Transfer</label>
+                <label htmlFor="transfer-amount" className="mb-1.5 block font-semibold text-slate-200">{appT.wallets.transfer.amountLabel}</label>
                 <div className="relative flex items-center">
                   <span className="absolute left-4 font-bold text-slate-400">{getCurrencySymbol()}</span>
                   <input
@@ -708,7 +697,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
                   disabled={transferSaving}
                   className="rounded-xl bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 px-6 py-2.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-cyan-500/25 hover:brightness-110 disabled:opacity-50 cursor-pointer"
                 >
-                  {transferSaving ? appT.common.saving : 'Transfer Sekarang'}
+                  {transferSaving ? appT.common.saving : appT.wallets.transfer.submitBtn}
                 </button>
               </div>
             </div>

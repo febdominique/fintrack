@@ -9,7 +9,6 @@ export default function PreferencesTab({ user, setUser, data }) {
   const { appT, tr, locationId, locationOptions, setLocationById } = useI18n();
   const userPrefs = user?.preferences || {};
 
-  const [currency, setCurrency] = useState(user?.currency || 'IDR');
   const [numberFormat, setNumberFormat] = useState(userPrefs.number_format === 'comma' ? 'en-US' : 'id-ID');
   const [paydayCycle, setPaydayCycle] = useState(String(user?.payday_cycle || 25));
   const [ratioNeeds, setRatioNeeds] = useState(userPrefs.ratio_needs ?? 50);
@@ -24,7 +23,6 @@ export default function PreferencesTab({ user, setUser, data }) {
   useEffect(() => {
     if (!user) return;
     const prefs = user.preferences || {};
-    setCurrency(user.currency || 'IDR');
     setPaydayCycle(String(user.payday_cycle || 25));
     setNumberFormat(prefs.number_format === 'comma' ? 'en-US' : 'id-ID');
     setRatioNeeds(prefs.ratio_needs ?? 50);
@@ -34,7 +32,6 @@ export default function PreferencesTab({ user, setUser, data }) {
     setNotifyLowBalance(prefs.notify_low_balance ?? true);
   }, [
     user?.id,
-    user?.currency,
     user?.payday_cycle,
     user?.preferences?.number_format,
     user?.preferences?.ratio_needs,
@@ -62,7 +59,7 @@ export default function PreferencesTab({ user, setUser, data }) {
     setPrefsMsg('');
     try {
       const updated = await authService.updatePreferences({
-        currency,
+        currency: 'IDR',
         payday_cycle: Number(paydayCycle),
         preferences: {
           number_format: numberFormat === 'en-US' ? 'comma' : 'dot',
@@ -128,32 +125,6 @@ export default function PreferencesTab({ user, setUser, data }) {
         </div>
 
         <div className="space-y-4 text-xs">
-          <div>
-            <span id="settings-currency-label" className="text-slate-400 block mb-2 font-semibold">{appT.settings.preferences.mainCurrencyLabel}</span>
-            <div role="group" aria-labelledby="settings-currency-label" className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {[
-                { code: 'IDR', sym: 'Rp', name: appT.settings.preferences.currencies.IDR },
-                { code: 'USD', sym: '$', name: appT.settings.preferences.currencies.USD },
-                { code: 'EUR', sym: '€', name: appT.settings.preferences.currencies.EUR },
-                { code: 'SGD', sym: 'S$', name: appT.settings.preferences.currencies.SGD },
-              ].map((curr) => (
-                <button
-                  key={curr.code}
-                  type="button"
-                  onClick={() => setCurrency(curr.code)}
-                  className={`p-2.5 rounded-xl border text-center transition-all ${
-                    currency === curr.code
-                      ? 'border-cyan-400/60 bg-cyan-400/15 text-white font-bold ring-2 ring-cyan-400/25'
-                      : 'border-white/10 bg-white/[0.06] text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <span className="block text-sm font-bold">{curr.code}</span>
-                  <span className="text-[10px] text-slate-400">{curr.sym} - {curr.name}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
           <div>
             <label htmlFor="settings-payday-select" className="text-slate-400 block mb-1.5 font-semibold">{appT.settings.preferences.paydayLabel}</label>
             <select
@@ -325,7 +296,7 @@ export default function PreferencesTab({ user, setUser, data }) {
             <label htmlFor="setting-notify-low-balance" className="cursor-pointer pr-3">
               <span className="font-semibold text-white block">{appT.settings.notifications.lowBalanceTitle}</span>
               <span className="text-[10px] text-slate-400">
-                {tr(appT.settings.notifications.lowBalanceDesc, { amount: money(getLowBalanceThreshold(currency), { ignorePrivacy: true }) })}
+                {tr(appT.settings.notifications.lowBalanceDesc, { amount: money(getLowBalanceThreshold('IDR'), { ignorePrivacy: true }) })}
               </span>
             </label>
             <input

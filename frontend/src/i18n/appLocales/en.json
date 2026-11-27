@@ -205,7 +205,20 @@
     "walletNameLabel": "Wallet / Bank / Account Name",
     "walletNamePlaceholder": "E.g., Main Checking / Mandiri / GoPay",
     "saveEdit": "Update Wallet",
-    "saveCreate": "Save Wallet"
+    "saveCreate": "Save Wallet",
+    "transfer": {
+      "btn": "Transfer",
+      "modalTitle": "Wallet Transfer",
+      "modalSubtitle": "Move balance without affecting income or expenses",
+      "fromLabel": "Source Wallet",
+      "toLabel": "Destination Wallet",
+      "amountLabel": "Transfer Amount",
+      "submitBtn": "Transfer Now",
+      "errSameWallet": "Select different source and destination wallets.",
+      "errInvalidAmount": "Enter a valid transfer amount.",
+      "errInsufficientBalance": "Insufficient balance in source wallet for this transfer.",
+      "errFailed": "Failed to complete wallet transfer."
+    }
   },
   "transactions": {
     "heroBadge": "Real-Time Cash Flow History",
@@ -448,15 +461,8 @@
       "languageTitle": "Display Language & Region",
       "languageSubtitle": "Adjust language and date formatting across FinTrack",
       "languageLabel": "Active Language & Region",
-      "currencyTitle": "Currency & Number Format",
-      "currencySubtitle": "Portfolio amount presentation",
-      "mainCurrencyLabel": "Main Currency",
-      "currencies": {
-        "IDR": "Rupiah",
-        "USD": "US Dollar",
-        "EUR": "Euro",
-        "SGD": "SG Dollar"
-      },
+      "currencyTitle": "Number Format & Payday Cycle",
+      "currencySubtitle": "Portfolio amount presentation (IDR)",
       "paydayLabel": "Monthly Payday Cycle",
       "payday1": "Day 1 (Start of Calendar Month)",
       "payday15": "15th (Mid-Month)",
@@ -467,7 +473,7 @@
       "dotTitle": "Dot (ID)",
       "dotExample": "E.g., Rp 15.500.000",
       "commaTitle": "Comma (US)",
-      "commaExample": "E.g., $ 15,500,000",
+      "commaExample": "E.g., Rp 15,500,000",
       "allocatorTitle": "Allocation Calculator (50/30/20 Rule)",
       "allocatorSubtitle": "Monthly income split formula",
       "needsShort": "Needs ({pct}%)",
@@ -479,7 +485,7 @@
       "ratioError": "Needs + Wants + Savings must total exactly 100%.",
       "savedSuccess": "Preferences saved to your account.",
       "saveFailed": "Failed to save preferences.",
-      "hintText": "Save currency, format, payday cycle, and budget ratio changes to your account.",
+      "hintText": "Save number format, payday cycle, budget ratio, and alert changes to your account.",
       "saveBtn": "Save Preferences",
       "ratioTotalLabel": "Total: {total}%"
     },

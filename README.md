@@ -9,51 +9,43 @@
 Dari fondasi awal hingga kondisi siap hosting saat ini, pengembangan FinTrack mencakup modul dan peningkatan berikut:
 
 ### 1. Autentikasi, Onboarding, & Keamanan Akun
-- **Login & Registrasi Multi-Langkah**: Login via email atau username, serta wizard pendaftaran 3 langkah dengan pengecekan ketersediaan email/username secara real-time (`/api/check-availability`).
-- **Pemulihan & Verifikasi Akun**: Alur Lupa Password (`/api/forgot-password`), Reset Password (`/api/reset-password`), verifikasi email bertanda tangan (`/api/email/verify/{id}/{hash}`), kirim ulang tautan verifikasi (`/api/email/verification-notification`), serta banner pengingat di dalam aplikasi.
+- **Login & Registrasi Multi-Langkah**: Login via email atau username, serta wizard pendaftaran 3 langkah. Keunikan username/email divalidasi server saat submit (`POST /api/register`).
+- **Pemulihan Akun**: Alur Lupa Password (`/api/forgot-password`) dan Reset Password (`/api/reset-password`).
 - **Keamanan & Infrastruktur API**:
   - Autentikasi **Laravel Sanctum** berbasis *Bearer token* dengan masa berlaku token 7 hari (`config/sanctum.php`).
   - Rate limiting per endpoint sensitif pada `routes/api.php`.
-  - Middleware `SecurityHeaders` (`backend/app/Http/Middleware/SecurityHeaders.php`) untuk `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, Content Security Policy (CSP), dan HSTS pada koneksi HTTPS.
+  - Middleware `SecurityHeaders` (`backend/app/Http/Middleware/SecurityHeaders.php`) untuk `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, Content Security Policy ketat (`script-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`), dan HSTS pada koneksi HTTPS.
   - Konfigurasi `trustHosts()` dan `trustProxies()` di `backend/bootstrap/app.php` serta CORS berbasis `FRONTEND_URL` di `backend/config/cors.php`.
+  - PIN 6-digit ter-hash hanya untuk Mode Privasi dan aksi destruktif (hapus akun, reset data, pulihkan cadangan).
 
 ### 2. Fitur Inti Pasca-Login
-- **Dashboard Analitik (`Dashboard.jsx`)**: Ringkasan saldo total, arus kas pemasukan dan pengeluaran, siklus gajian (*payday cycle*), visualisasi grafik interaktif menggunakan **Recharts**, serta ringkasan status anggaran dan target tabungan.
-- **Manajemen Transaksi (`TransactionForm.jsx`, `TransactionTable.jsx`)**: Pencatatan pemasukan, pengeluaran, dan transfer antar-dompet (`POST /api/wallets/transfer`) beserta pencarian, filter tipe, pengurutan tanggal terbaru, paginasi, dan validasi saldo.
-- **Multi-Dompet (`Wallets.jsx`)**: Pengelolaan banyak akun (rekening bank, e-wallet, dan uang tunai) lengkap dengan dukungan ikon/logo di `backend/public/logos/` serta pembaruan saldo otomatis.
+- **Dashboard Analitik (`Dashboard.jsx`)**: Ringkasan saldo total, arus kas pemasukan dan pengeluaran, siklus gajian (*payday cycle*), visualisasi grafik interaktif menggunakan **Recharts**, serta peringatan anggaran dan saldo rendah.
+- **Manajemen Transaksi (`TransactionForm.jsx`, `TransactionTable.jsx`)**: Pencatatan pemasukan, pengeluaran, dan transfer antar-dompet (`POST /api/wallets/transfer`, dicatat sebagai 2 transaksi bertaut `transfer_group_id`) beserta pencarian, filter tipe, dan paginasi.
+- **Multi-Dompet (`Wallets.jsx`)**: Pengelolaan banyak akun (rekening bank, e-wallet, dan uang tunai) dengan saldo berjalan dihitung dari saldo awal + transaksi.
 - **Anggaran & Target Tabungan**: Batas anggaran per kategori dengan pelacakan persentase realisasi, serta pengelolaan target tabungan (*goals*) dan progres pencapaiannya.
 - **Laporan Keuangan & Mode Cetak PDF**: Ringkasan laporan periodik dengan tampilan cetak bersih melalui `window.print()` / ekspor PDF peramban.
-- **Pengaturan Lengkap (5 Tab)**:
+- **Pengaturan (4 Tab)**:
   1. Profil & Akun
-  2. Preferensi Finansial (bahasa, negara/wilayah, mata uang, zona waktu, tanggal siklus gajian, alokasi aturan 50/30/20)
-  3. Keamanan & Privasi (ubah password, PIN 6-digit ter-hash, Mode Privasi Saldo untuk menyamarkan nominal)
-  4. Notifikasi & Peringatan (peringatan kuota anggaran ≥80% dan peringatan saldo kritis di bawah batas aman)
-  5. Cadangkan & Pulihkan (ekspor/impor JSON, impor transaksi CSV, Reset Data, serta Hapus Akun permanen)
-- **Pusat Bantuan (3 Tab)**: FAQ interaktif, panduan alur kerja sistem, dan Pusat Unduhan dokumen panduan (`.txt` / `.csv`) yang mengikuti bahasa aktif.
+  2. Preferensi Finansial (bahasa & wilayah, siklus gajian, format pemisah ribuan, alokasi 50/30/20, peringatan kuota anggaran ≥80% dan saldo rendah). Mata uang dikunci ke **IDR**.
+  3. Keamanan & Privasi (ubah password, PIN 6-digit, Mode Privasi Saldo)
+  4. Cadangkan & Pulihkan (ekspor/impor JSON, impor transaksi CSV, Reset Data, serta Hapus Akun permanen)
+- **Pusat Bantuan (2 Tab)**: FAQ interaktif dan panduan alur kerja sistem.
 
 ### 3. Sinkronisasi Atomik & Resolusi Konflik
 - Endpoint `GET /api/state` dan `PUT /api/state` menggunakan mekanisme *optimistic locking* melalui kolom `state_version` pada tabel `users`.
+- Batas payload sinkronisasi: maksimal **5.000 transaksi** dan 500 dompet/anggaran/target (diselaraskan dengan validasi impor JSON/CSV di frontend).
+- Aturan validasi transaksi (termasuk nominal minimum `0.01`) dipusatkan di `backend/app/Support/TransactionValidation.php` dan dipakai bersama oleh `StateController` serta `TransactionController`.
 - Apabila terjadi pembaruan paralel dari dua sesi berbeda (`409 Conflict`), aplikasi menampilkan dialog resolusi konflik sehingga pengguna dapat memilih versi data yang dipertahankan.
 
-### 4. Sistem Multi-Bahasa Penuh (11 Bahasa / 16 Wilayah)
-- Seluruh antarmuka **Pra-Login** (`frontend/src/i18n/locales/*.json`), **Pasca-Login** (`frontend/src/i18n/appLocales/*.json`), serta dokumen unduhan di Pusat Bantuan mendukung **11 bahasa** lintas **16 kombinasi negara/wilayah** (`frontend/src/i18n/locationOptions.json`):
+### 4. Multi-Bahasa (2 Bahasa / 3 Wilayah)
+- Antarmuka **Pra-Login** (`frontend/src/i18n/locales/*.json`) dan **Pasca-Login** (`frontend/src/i18n/appLocales/*.json`) tersedia dalam:
   - Bahasa Indonesia (`id`) — bawaan
   - English (`en` — US & UK)
-  - Bahasa Melayu (`ms` — SG)
-  - Deutsch (`de`)
-  - Español (`es` — MX, CO, AR, CL, ES)
-  - Français (`fr`)
-  - Nederlands (`nl`)
-  - Português (`pt` — BR)
-  - 日本語 (`ja`)
-  - 中文 (`zh`)
-  - हिन्दी (`hi`)
 - Dikelola melalui `I18nContext.jsx` dengan pemuatan chunk bahasa secara *lazy-loading*, sinkronisasi atribut `<html lang>`, pemformatan tanggal sesuai zona waktu/lokal pengguna, serta pemisahan label UI dari *canonical key* database.
 
-### 5. Optimasi Build, Font Lokal, & Audit Kualitas
+### 5. Optimasi Build & Font Lokal
 - Bundling font **Inter** secara lokal menggunakan `@fontsource/inter` sehingga tidak bergantung pada CDN eksternal saat produksi maupun kondisi CSP ketat.
-- Konfigurasi Vite di `frontend/vite.config.js` mem-build seluruh aset produksi langsung ke `backend/public/` tanpa peringatan ukuran chunk berlebih.
-- Terverifikasi melalui audit Lighthouse (Desktop & Mobile) pada halaman login dengan skor **100** untuk kategori *Accessibility*, *Best Practices*, *SEO*, dan *Agentic Browsing*, serta 0 *console error*.
+- Konfigurasi Vite di `frontend/vite.config.js` mem-build seluruh aset produksi langsung ke `backend/public/`.
 
 ---
 
@@ -65,7 +57,7 @@ Dari fondasi awal hingga kondisi siap hosting saat ini, pengembangan FinTrack me
 | **Frontend** | React `^18.3.1`, Vite `^6.0.5`, Tailwind CSS `^4.0.0` |
 | **Visualisasi & UI** | Recharts `^2.15.0`, Lucide React `^0.468.0`, `@fontsource/inter` `^5.3.0` |
 | **HTTP Client** | Axios `^1.21.0` |
-| **Pengujian** | PHPUnit `^12.5.12` (via `php artisan test`) |
+| **Pengujian** | PHPUnit `^12.5.12` (via `php artisan test`), `node --test` (frontend utils) |
 | **Database** | SQLite (bawaan pengembangan lokal) atau MySQL / MariaDB (siap produksi) |
 
 ---
@@ -85,28 +77,29 @@ fintrack/
 │   │   │   │   ├── StateController.php
 │   │   │   │   ├── TransactionController.php
 │   │   │   │   └── WalletController.php
-│   │   │   ├── Middleware/SecurityHeaders.php
-│   │   │   └── Resources/
-│   │   │       ├── BudgetResource.php
-│   │   │       └── TransactionResource.php
-│   │   └── Models/ (User, Wallet, Transaction, Budget, Goal)
+│   │   │   ├── Middleware/ (SecurityHeaders, SetApiLocale)
+│   │   │   └── Resources/ (BudgetResource, TransactionResource)
+│   │   ├── Models/ (User, Wallet, Transaction, Budget, Goal)
+│   │   └── Support/ (ApiMessages, MoneyAmount, PinRateLimiter, TransactionValidation)
 │   ├── database/
-│   │   ├── migrations/ (11 file migrasi: users, wallets, transactions,
+│   │   ├── migrations/ (14 file migrasi: users, cache, jobs, wallets, transactions,
 │   │   │                budgets, goals, state_version, personal_access_tokens,
-│   │   │                ekspansi pin, preferences, cache, jobs)
+│   │   │                ekspansi pin, preferences, kolom moneter desimal,
+│   │   │                transfer_group_id, drop two_factor)
 │   │   └── seeders/DatabaseSeeder.php
 │   ├── public/ (hasil build produksi frontend + logo dompet + robots.txt + llms.txt)
 │   ├── routes/
-│   │   ├── api.php (36 route REST API)
+│   │   ├── api.php (REST API)
 │   │   └── web.php (SPA catch-all ke public/index.html)
 │   └── tests/Feature/FinTrackIntegrationTest.php
 ├── frontend/
+│   ├── scripts/ (check.mjs, test.mjs)
 │   └── src/
-│       ├── components/ (Sidebar, TransactionForm, TransactionTable)
+│       ├── components/ (Sidebar, TransactionForm, TransactionTable, auth/, ui/PageTitle)
 │       ├── i18n/ (I18nContext.jsx, locationOptions.json, locales/, appLocales/)
-│       ├── pages/ (Login, AppPage, Dashboard, Wallets, Transactions, Budgets, Goals, Reports, Help)
+│       ├── pages/ (Login, AppPage, Dashboard, Wallets, Transactions, Budgets, Goals, Reports, Settings, Help)
 │       ├── services/ (api.js, authService.js, stateService.js)
-│       └── utils/ (constants.js, helpers.js)
+│       └── utils/ (constants.js, helpers.js, backupValidation.js, csvImport.js)
 ├── dev.js
 ├── package.json
 └── DEPLOY.md
@@ -132,7 +125,7 @@ cp .env.example .env
 php artisan key:generate
 php artisan migrate
 ```
-> **Catatan:** `DatabaseSeeder.php` sengaja tidak menyertakan akun demo bawaan. Pengguna baru didaftarkan langsung melalui alur registrasi di aplikasi, dan pada mode pengembangan (`npm run dev`) tersedia tombol **Isi Data Contoh Sekarang** di halaman **Pengaturan**.
+> **Catatan:** `.env.example` berisi nilai aman produksi (`APP_ENV=production`, `APP_DEBUG=false`, `LOG_LEVEL=warning`). Untuk pengembangan lokal, ubah ke `APP_ENV=local` dan `APP_DEBUG=true` di `.env`. `DatabaseSeeder.php` sengaja tidak menyertakan akun demo; pengguna didaftarkan melalui alur registrasi aplikasi.
 
 ### 2. Setup Frontend (`frontend/`)
 ```bash
@@ -158,15 +151,15 @@ Pada mode `npm run dev`, Vite melakukan proxy request `/api` ke `http://127.0.0.
 
 ## Ringkasan Endpoint REST API (`backend/routes/api.php`)
 
-Seluruh endpoint berada di bawah prefix `/api` (total 36 route aktif):
+Seluruh endpoint berada di bawah prefix `/api`:
 
 - **Publik (dengan rate limiting)**:
-  - `POST /api/register`, `POST /api/login`, `GET /api/check-availability`
+  - `POST /api/register`, `POST /api/login`
   - `POST /api/forgot-password`, `POST /api/reset-password`
-  - `GET /api/email/verify/{id}/{hash}`
 - **Terproteksi (`auth:sanctum`)**:
-  - Sesi & Akun: `POST /api/logout`, `GET /api/me`, `PUT /api/profile`, `PUT /api/password`, `PUT /api/pin`, `DELETE /api/pin`, `POST /api/verify-pin`, `PUT /api/preferences`, `DELETE /api/account`, `POST /api/email/verification-notification`
+  - Sesi & Akun: `POST /api/logout`, `GET /api/me`, `PUT /api/profile`, `PUT /api/password`, `PUT /api/pin`, `DELETE /api/pin`, `POST /api/verify-pin`, `PUT /api/preferences`, `DELETE /api/account`
   - Sinkronisasi State & Reset: `GET /api/state`, `PUT /api/state`, `POST /api/reset-data`
+  - Transfer: `POST /api/wallets/transfer`
   - Resource CRUD (`apiResource`): `/api/wallets`, `/api/transactions`, `/api/budgets`, `/api/goals`
 
 ---
@@ -179,10 +172,16 @@ npm test
 # atau langsung di dalam backend/:
 php artisan test
 ```
-Hasil verifikasi terakhir sebelum pembaruan dokumentasi:
-- **PHPUnit**: `67 passed` (`411 assertions`).
-- **Build Produksi (`npm run build`)**: Sukses (`2103 modules transformed`, output di `backend/public/`, 0 warning).
-- **Audit Peramban & Lighthouse**: Skor `100` (*Accessibility*, *Best Practices*, *SEO*, *Agentic Browsing* — `51 passed, 0 failed`) pada Desktop.
+Verifikasi frontend (di folder `frontend/`):
+```bash
+node scripts/check.mjs      # paritas key locale id/en & validasi pemanggilan service
+node --test scripts/test.mjs
+npm run build
+```
+Hasil verifikasi terakhir:
+- **PHPUnit**: `84 passed` (`577 assertions`).
+- **Frontend**: `check.mjs` lulus, `test.mjs` 9/9 lulus.
+- **Build Produksi (`npm run build`)**: Sukses (`2092 modules transformed`, output di `backend/public/`).
 
 ---
 
@@ -190,5 +189,5 @@ Hasil verifikasi terakhir sebelum pembaruan dokumentasi:
 
 Aplikasi siap di-deploy ke shared hosting (cPanel) maupun VPS menggunakan panduan lengkap pada [DEPLOY.md](DEPLOY.md):
 1. Jalankan `npm run build` agar `backend/public/` berisi bundle frontend terbaru.
-2. Konfigurasikan variabel `.env` produksi (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `FRONTEND_URL`, serta koneksi database & SMTP).
+2. Konfigurasikan variabel `.env` produksi (`APP_ENV=production`, `APP_DEBUG=false`, `LOG_LEVEL=warning`, `APP_URL`, `FRONTEND_URL`, serta koneksi database & SMTP).
 3. Jalankan `php artisan migrate --force` dan `php artisan config:cache`.

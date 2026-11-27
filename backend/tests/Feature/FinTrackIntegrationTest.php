@@ -29,7 +29,6 @@ class FinTrackIntegrationTest extends TestCase
             'payday_cycle' => 25,
             'pin' => '123456',
             'privacy_mode' => false,
-            'email_verified_at' => now(),
             'password' => 'fintrack123',
         ]);
 

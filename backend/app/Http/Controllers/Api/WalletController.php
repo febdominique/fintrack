@@ -10,6 +10,7 @@ use App\Support\MoneyAmount;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -177,6 +178,7 @@ class WalletController extends Controller
             }
 
             $today = now()->toDateString();
+            $groupId = (string) Str::uuid();
             $outTx = $user->transactions()->create([
                 'wallet_id' => $from->id,
                 'title' => "Transfer ke {$to->name}",
@@ -184,6 +186,7 @@ class WalletController extends Controller
                 'category' => 'Transfer',
                 'amount' => $amount,
                 'date' => $today,
+                'transfer_group_id' => $groupId,
             ]);
             $inTx = $user->transactions()->create([
                 'wallet_id' => $to->id,
@@ -192,6 +195,7 @@ class WalletController extends Controller
                 'category' => 'Transfer',
                 'amount' => $amount,
                 'date' => $today,
+                'transfer_group_id' => $groupId,
             ]);
             $outTx->setRelation('wallet', $from);
             $inTx->setRelation('wallet', $to);

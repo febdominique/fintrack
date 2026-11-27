@@ -13,6 +13,7 @@
     "clearSearch": "Clear search",
     "userFallback": "FinTrack User",
     "confirmDeleteTx": "Are you sure you want to delete this transaction?",
+    "confirmDeleteTransfer": "Delete this transfer? Both sides (source & destination wallets) will be removed.",
     "months": [
       "Jan",
       "Feb",
@@ -93,7 +94,8 @@
     "Freelance": "Freelance",
     "Investasi": "Investment",
     "Hadiah": "Gifts",
-    "Pendapatan Lain": "Other Income"
+    "Pendapatan Lain": "Other Income",
+    "Transfer": "Transfer"
   },
   "txForm": {
     "createTitle": "Record New Transaction",

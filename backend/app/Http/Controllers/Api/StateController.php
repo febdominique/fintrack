@@ -56,6 +56,7 @@ class StateController extends Controller
             'transactions.*.wallet' => ['nullable', 'string', 'max:100'],
             'transactions.*.wallet_id' => ['nullable', 'integer'],
             'transactions.*.date' => ['nullable', 'date_format:Y-m-d'],
+            'transactions.*.transfer_group_id' => ['nullable', 'string', 'max:36'],
             'budgets' => ['nullable', 'array', 'max:500'],
             'budgets.*.id' => ['nullable'],
             'budgets.*.category' => ['required_with:budgets.*', 'string', 'max:80'],
@@ -366,6 +367,9 @@ class StateController extends Controller
             $type = in_array($t['type'] ?? '', ['income', 'expense'], true) ? $t['type'] : 'expense';
             $category = mb_substr(trim($t['category'] ?? 'Lainnya'), 0, 80, 'UTF-8');
             $date = ! empty($t['date']) ? $t['date'] : now()->toDateString();
+            $transferGroupId = ! empty($t['transfer_group_id'])
+                ? mb_substr(trim((string) $t['transfer_group_id']), 0, 36, 'UTF-8')
+                : null;
 
             $txId = (! empty($t['id']) && is_numeric($t['id'])) ? (int) $t['id'] : null;
 
@@ -379,6 +383,7 @@ class StateController extends Controller
                     'category' => $category,
                     'amount' => $amount,
                     'date' => $date,
+                    'transfer_group_id' => $transferGroupId,
                     'updated_at' => now(),
                 ];
                 $retainedTxIds[] = $txId;
@@ -391,6 +396,7 @@ class StateController extends Controller
                     'category' => $category,
                     'amount' => $amount,
                     'date' => $date,
+                    'transfer_group_id' => $transferGroupId,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ];
@@ -413,7 +419,7 @@ class StateController extends Controller
 
         if (! empty($toUpdateTx)) {
             foreach (array_chunk($toUpdateTx, 500) as $chunk) {
-                Transaction::upsert($chunk, ['id'], ['wallet_id', 'title', 'type', 'category', 'amount', 'date', 'updated_at']);
+                Transaction::upsert($chunk, ['id'], ['wallet_id', 'title', 'type', 'category', 'amount', 'date', 'transfer_group_id', 'updated_at']);
             }
         }
         if (! empty($toInsertTx)) {
@@ -562,6 +568,7 @@ class StateController extends Controller
             'wallet_id' => $t->wallet_id,
             'wallet' => $walletsMap[$t->wallet_id] ?? ApiMessages::get('default_wallet_name'),
             'date' => $t->date instanceof \DateTimeInterface ? $t->date->format('Y-m-d') : (string) $t->date,
+            'transfer_group_id' => $t->transfer_group_id,
         ]);
 
         $budgets = $user->budgets()->orderBy('id')->get()->map(fn ($b) => [

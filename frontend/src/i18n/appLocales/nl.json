@@ -13,6 +13,7 @@
     "clearSearch": "Zoekopdracht wissen",
     "userFallback": "FinTrack-gebruiker",
     "confirmDeleteTx": "Weet u zeker dat u deze transactie wilt verwijderen?",
+    "confirmDeleteTransfer": "Deze overboeking verwijderen? Beide boekingen (bron- en doelrekening) worden verwijderd.",
     "months": [
       "jan",
       "feb",
@@ -93,7 +94,8 @@
     "Freelance": "Freelance",
     "Investasi": "Investeringen",
     "Hadiah": "Cadeau",
-    "Pendapatan Lain": "Overige inkomsten"
+    "Pendapatan Lain": "Overige inkomsten",
+    "Transfer": "Overboeking"
   },
   "txForm": {
     "createTitle": "Nieuwe transactie vastleggen",

@@ -20,6 +20,7 @@ class TransactionResource extends JsonResource
             'wallet_id' => $this->wallet_id,
             'wallet' => $this->wallet?->name,
             'date' => $this->date->format('Y-m-d'),
+            'transfer_group_id' => $this->transfer_group_id,
         ];
     }
 }

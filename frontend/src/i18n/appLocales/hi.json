@@ -13,6 +13,7 @@
     "clearSearch": "खोज साफ़ करें",
     "userFallback": "FinTrack उपयोगकर्ता",
     "confirmDeleteTx": "क्या आप वाकई इस लेनदेन को हटाना चाहते हैं?",
+    "confirmDeleteTransfer": "क्या आप इस ट्रांसफ़र को हटाना चाहते हैं? स्रोत और गंतव्य दोनों प्रविष्टियाँ हट जाएँगी।",
     "months": [
       "जन",
       "फ़र",
@@ -93,7 +94,8 @@
     "Freelance": "फ़्रीलांस",
     "Investasi": "निवेश",
     "Hadiah": "उपहार",
-    "Pendapatan Lain": "अन्य आय"
+    "Pendapatan Lain": "अन्य आय",
+    "Transfer": "ट्रांसफ़र"
   },
   "txForm": {
     "createTitle": "नया लेनदेन दर्ज करें",

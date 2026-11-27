@@ -13,6 +13,7 @@
     "clearSearch": "Hapus pencarian",
     "userFallback": "Pengguna FinTrack",
     "confirmDeleteTx": "Apakah Anda yakin ingin menghapus transaksi ini?",
+    "confirmDeleteTransfer": "Hapus transfer ini? Kedua catatan (dompet asal & tujuan) akan dihapus sekaligus.",
     "months": [
       "Jan",
       "Feb",
@@ -93,7 +94,8 @@
     "Freelance": "Freelance",
     "Investasi": "Investasi",
     "Hadiah": "Hadiah",
-    "Pendapatan Lain": "Pendapatan Lain"
+    "Pendapatan Lain": "Pendapatan Lain",
+    "Transfer": "Transfer"
   },
   "txForm": {
     "createTitle": "Catat Transaksi Baru",

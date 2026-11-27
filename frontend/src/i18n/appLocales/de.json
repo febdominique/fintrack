@@ -13,6 +13,7 @@
     "clearSearch": "Suche löschen",
     "userFallback": "FinTrack-Benutzer",
     "confirmDeleteTx": "Möchten Sie diese Transaktion wirklich löschen?",
+    "confirmDeleteTransfer": "Diese Überweisung löschen? Beide Einträge (Quell- und Zielkonto) werden entfernt.",
     "months": [
       "Jan",
       "Feb",
@@ -93,7 +94,8 @@
     "Freelance": "Freiberuflich",
     "Investasi": "Investitionen",
     "Hadiah": "Geschenke",
-    "Pendapatan Lain": "Sonstige Einnahmen"
+    "Pendapatan Lain": "Sonstige Einnahmen",
+    "Transfer": "Überweisung"
   },
   "txForm": {
     "createTitle": "Neue Transaktion erfassen",

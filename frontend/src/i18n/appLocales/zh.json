@@ -13,6 +13,7 @@
     "clearSearch": "清除搜索",
     "userFallback": "FinTrack 用户",
     "confirmDeleteTx": "确定要删除这笔交易吗？",
+    "confirmDeleteTransfer": "确定要删除这笔转账吗？转出和转入两条记录将同时被删除。",
     "months": [
       "1月",
       "2月",
@@ -93,7 +94,8 @@
     "Freelance": "自由职业",
     "Investasi": "投资收益",
     "Hadiah": "礼金奖励",
-    "Pendapatan Lain": "其他收入"
+    "Pendapatan Lain": "其他收入",
+    "Transfer": "转账"
   },
   "txForm": {
     "createTitle": "记录新交易",

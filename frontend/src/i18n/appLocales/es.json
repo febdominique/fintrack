@@ -13,6 +13,7 @@
     "clearSearch": "Borrar búsqueda",
     "userFallback": "Usuario de FinTrack",
     "confirmDeleteTx": "¿Estás seguro de que deseas eliminar esta transacción?",
+    "confirmDeleteTransfer": "¿Eliminar esta transferencia? Se eliminarán ambos registros (origen y destino).",
     "months": [
       "Ene",
       "Feb",
@@ -93,7 +94,8 @@
     "Freelance": "Freelance",
     "Investasi": "Inversión",
     "Hadiah": "Regalos",
-    "Pendapatan Lain": "Otros ingresos"
+    "Pendapatan Lain": "Otros ingresos",
+    "Transfer": "Transferencia"
   },
   "txForm": {
     "createTitle": "Registrar Nueva Transacción",

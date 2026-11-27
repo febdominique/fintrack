@@ -366,7 +366,12 @@ export default function App() {
 
   // Hapus transaksi melalui endpoint CRUD granular
   const handleDeleteTransaction = async (id) => {
-    if (!window.confirm(appT.common.confirmDeleteTx)) return;
+    const target = (latestDataRef.current.transactions || []).find((t) => String(t.id) === String(id));
+    const groupId = target?.transfer_group_id || null;
+    const confirmMsg = groupId
+      ? (appT.common.confirmDeleteTransfer || appT.common.confirmDeleteTx)
+      : appT.common.confirmDeleteTx;
+    if (!window.confirm(confirmMsg)) return;
     try {
       let nextVersion = null;
       await runGranularAction(async () => {
@@ -375,7 +380,9 @@ export default function App() {
       });
       commitGranularState((prev) => ({
         ...prev,
-        transactions: (prev.transactions || []).filter((t) => String(t.id) !== String(id)),
+        transactions: (prev.transactions || []).filter((t) =>
+          groupId ? t.transfer_group_id !== groupId : String(t.id) !== String(id)
+        ),
       }), nextVersion);
     } catch {
       // error sudah ditampilkan di serverErrorNotice

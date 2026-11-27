@@ -13,6 +13,7 @@
     "clearSearch": "Kosongkan carian",
     "userFallback": "Pengguna FinTrack",
     "confirmDeleteTx": "Adakah anda pasti mahu memadamkan transaksi ini?",
+    "confirmDeleteTransfer": "Padam pindahan ini? Kedua-dua rekod (dompet asal & tujuan) akan dipadamkan sekaligus.",
     "months": [
       "Jan",
       "Feb",
@@ -93,7 +94,8 @@
     "Freelance": "Pekerja Bebas",
     "Investasi": "Pelaburan",
     "Hadiah": "Hadiah",
-    "Pendapatan Lain": "Pendapatan Lain"
+    "Pendapatan Lain": "Pendapatan Lain",
+    "Transfer": "Pindahan"
   },
   "txForm": {
     "createTitle": "Catat Transaksi Baharu",

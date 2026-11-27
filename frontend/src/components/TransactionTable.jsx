@@ -1,6 +1,6 @@
 import React from 'react';
-import { ArrowDownLeft, ArrowUpRight, Edit2, Trash2, ReceiptText } from 'lucide-react';
-import { money } from '../utils/helpers';
+import { ArrowDownLeft, ArrowUpRight, ArrowLeftRight, Edit2, Trash2, ReceiptText } from 'lucide-react';
+import { isTransferTx, money } from '../utils/helpers';
 import { useI18n } from '../i18n/I18nContext';
 
 export default function TransactionTable({ transactions, onEdit, onDelete, compact }) {
@@ -53,6 +53,7 @@ export default function TransactionTable({ transactions, onEdit, onDelete, compa
         <tbody className="divide-y divide-white/[0.05]">
           {transactions.map((t, idx) => {
             const isIncome = t.type === 'income';
+            const isTransfer = isTransferTx(t);
             const categoryLabel = translateCategory(t.category);
             return (
               <tr
@@ -63,12 +64,14 @@ export default function TransactionTable({ transactions, onEdit, onDelete, compa
                   <div className="flex items-center gap-3 min-w-0">
                     <div
                       className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 shadow-sm ${
-                        isIncome
-                          ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
-                          : 'bg-rose-500/15 text-rose-400 border border-rose-500/20'
+                        isTransfer
+                          ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/25'
+                          : isIncome
+                            ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
+                            : 'bg-rose-500/15 text-rose-400 border border-rose-500/20'
                       }`}
                     >
-                      {isIncome ? <ArrowDownLeft size={16} /> : <ArrowUpRight size={16} />}
+                      {isTransfer ? <ArrowLeftRight size={16} /> : isIncome ? <ArrowDownLeft size={16} /> : <ArrowUpRight size={16} />}
                     </div>
                     <div className="min-w-0">
                       <strong className="font-semibold text-white block truncate group-hover:text-cyan-300 transition-colors">
@@ -100,7 +103,7 @@ export default function TransactionTable({ transactions, onEdit, onDelete, compa
                 {!compact && (
                   <td className="py-3.5 px-3.5 sm:px-5 text-right">
                     <div className="flex items-center justify-end gap-1.5 opacity-80 group-hover:opacity-100 transition-opacity">
-                      {onEdit && (
+                      {onEdit && !t.transfer_group_id && (
                         <button
                           onClick={() => onEdit(t)}
                           className="rounded-lg p-2 text-slate-400 hover:bg-cyan-400/15 hover:text-cyan-300 hover:scale-110 active:scale-95 transition-all cursor-pointer"

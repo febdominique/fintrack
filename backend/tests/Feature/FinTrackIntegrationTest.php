@@ -2287,10 +2287,57 @@ class FinTrackIntegrationTest extends TestCase
             ->assertJsonPath('transactions.1.category', 'Transfer')
             ->assertJsonPath('transactions.1.amount', 500000);
 
+        $groupId = $res->json('transactions.0.transfer_group_id');
+        $this->assertNotEmpty($groupId);
+        $this->assertSame($groupId, $res->json('transactions.1.transfer_group_id'));
+
         $this->assertSame($initialFromBalance, (float) $from->fresh()->balance);
         $this->assertSame($initialToBalance, (float) $to->fresh()->balance);
         $this->assertSame($initialTxCount + 2, $user->transactions()->count());
         $this->assertSame($v0 + 1, (int) $res->headers->get('X-State-Version'));
+    }
+
+    public function test_linked_transfer_rejects_single_leg_edit_and_deletes_both_legs_atomically(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $wallets = $user->wallets()->orderBy('id')->get();
+        $from = $wallets[0];
+        $to = $wallets[1];
+
+        $initialTxCount = $user->transactions()->count();
+
+        $transferRes = $this->actingAs($user, 'sanctum')
+            ->postJson('/api/wallets/transfer', [
+                'from_wallet_id' => $from->id,
+                'to_wallet_id' => $to->id,
+                'amount' => 300000,
+            ])
+            ->assertOk();
+
+        $outId = $transferRes->json('transactions.0.id');
+        $inId = $transferRes->json('transactions.1.id');
+
+        // Edit satu sisi transfer harus ditolak agar saldo tidak timpang
+        $this->actingAs($user, 'sanctum')
+            ->putJson("/api/transactions/{$outId}", [
+                'title' => 'Edit sepihak',
+                'type' => 'expense',
+                'category' => 'Transfer',
+                'amount' => 100000,
+                'wallet_id' => $from->id,
+                'date' => now()->toDateString(),
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['transfer']);
+
+        // Hapus satu sisi transfer menghapus kedua sisinya sekaligus
+        $this->actingAs($user, 'sanctum')
+            ->deleteJson("/api/transactions/{$outId}")
+            ->assertNoContent();
+
+        $this->assertDatabaseMissing('transactions', ['id' => $outId]);
+        $this->assertDatabaseMissing('transactions', ['id' => $inId]);
+        $this->assertSame($initialTxCount, $user->transactions()->count());
     }
 
     public function test_wallet_transfer_updates_final_balances_without_changing_report_totals(): void

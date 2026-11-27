@@ -13,6 +13,7 @@
     "clearSearch": "Effacer la recherche",
     "userFallback": "Utilisateur FinTrack",
     "confirmDeleteTx": "Voulez-vous vraiment supprimer cette transaction ?",
+    "confirmDeleteTransfer": "Supprimer ce virement ? Les deux écritures (source et destination) seront supprimées.",
     "months": [
       "Jan",
       "Fév",
@@ -93,7 +94,8 @@
     "Freelance": "Freelance",
     "Investasi": "Investissement",
     "Hadiah": "Cadeaux",
-    "Pendapatan Lain": "Autres revenus"
+    "Pendapatan Lain": "Autres revenus",
+    "Transfer": "Virement"
   },
   "txForm": {
     "createTitle": "Nouvelle transaction",

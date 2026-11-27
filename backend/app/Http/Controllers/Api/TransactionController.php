@@ -77,6 +77,11 @@ class TransactionController extends Controller
     public function update(Request $request, Transaction $transaction): TransactionResource
     {
         $this->authorizeOwner($request, $transaction);
+        if (! empty($transaction->transfer_group_id)) {
+            throw ValidationException::withMessages([
+                'transfer' => [ApiMessages::get('transfer_edit_not_allowed')],
+            ]);
+        }
         $data = $this->validated($request);
 
         DB::transaction(function () use ($request, $transaction, $data) {
@@ -93,7 +98,13 @@ class TransactionController extends Controller
         $this->authorizeOwner($request, $transaction);
 
         DB::transaction(function () use ($request, $transaction) {
-            $transaction->delete();
+            if (! empty($transaction->transfer_group_id)) {
+                $request->user()->transactions()
+                    ->where('transfer_group_id', $transaction->transfer_group_id)
+                    ->delete();
+            } else {
+                $transaction->delete();
+            }
             $request->user()->increment('state_version');
         });
         $request->user()->refresh();

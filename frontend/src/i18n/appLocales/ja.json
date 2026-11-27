@@ -13,6 +13,7 @@
     "clearSearch": "検索をクリア",
     "userFallback": "FinTrack ユーザー",
     "confirmDeleteTx": "この取引を削除してもよろしいですか？",
+    "confirmDeleteTransfer": "この振替を削除しますか？振替元と振替先の両方の記録が削除されます。",
     "months": [
       "1月",
       "2月",
@@ -93,7 +94,8 @@
     "Freelance": "フリーランス",
     "Investasi": "投資",
     "Hadiah": "ギフト・賞与",
-    "Pendapatan Lain": "その他の収入"
+    "Pendapatan Lain": "その他の収入",
+    "Transfer": "振替"
   },
   "txForm": {
     "createTitle": "新しい取引を記録",

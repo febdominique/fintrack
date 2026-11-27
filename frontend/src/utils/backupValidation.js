@@ -66,6 +66,9 @@ export function validateBackupPayload(parsed, v = {}) {
       ...(typeof t.wallet === 'string' && t.wallet.trim() ? { wallet: t.wallet.trim().slice(0, 100) } : {}),
       ...(Number.isInteger(t.wallet_id) ? { wallet_id: t.wallet_id } : {}),
       ...(t.date ? { date: t.date } : {}),
+      ...(typeof t.transfer_group_id === 'string' && t.transfer_group_id.trim()
+        ? { transfer_group_id: t.transfer_group_id.trim().slice(0, 36) }
+        : {}),
     };
   });
 

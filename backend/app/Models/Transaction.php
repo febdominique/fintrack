@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Transaction extends Model
 {
-    protected $fillable = ['user_id', 'wallet_id', 'title', 'type', 'category', 'amount', 'date'];
+    protected $fillable = ['user_id', 'wallet_id', 'title', 'type', 'category', 'amount', 'date', 'transfer_group_id'];
 
     protected function casts(): array
     {

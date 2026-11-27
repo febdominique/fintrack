@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseTransactionsCsv } from '../src/utils/csvImport.js';
-import { getActiveCycleRange, normalizeAmountInput, isValidIsoDate } from '../src/utils/helpers.js';
+import { getActiveCycleRange, normalizeAmountInput, isValidIsoDate, isTransferTx } from '../src/utils/helpers.js';
 import { validateBackupPayload } from '../src/utils/backupValidation.js';
 
 const EN_CATEGORIES = {
@@ -155,4 +155,20 @@ test('parseTransactionsCsv rejects unknown or typo transaction types with row nu
     deRes.normalizedData.transactions.map((t) => t.type),
     ['income', 'expense']
   );
+});
+
+test('isTransferTx detects Transfer category case-insensitively and backup preserves transfer_group_id', () => {
+  assert.equal(isTransferTx({ category: 'Transfer' }), true);
+  assert.equal(isTransferTx({ category: ' transfer ' }), true);
+  assert.equal(isTransferTx({ category: 'Makanan' }), false);
+  assert.equal(isTransferTx(null), false);
+
+  const gid = '550e8400-e29b-41d4-a716-446655440000';
+  const validated = validateBackupPayload({
+    wallets: [{ name: 'BCA', balance: 100000 }],
+    transactions: [
+      { title: 'Transfer ke GoPay', type: 'expense', category: 'Transfer', amount: 50000, date: '2026-11-27', transfer_group_id: gid },
+    ],
+  });
+  assert.equal(validated.transactions[0].transfer_group_id, gid);
 });

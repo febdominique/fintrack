@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\TransactionResource;
 use App\Models\Wallet;
 use App\Support\ApiMessages;
 use App\Support\MoneyAmount;
@@ -149,7 +150,7 @@ class WalletController extends Controller
 
         $amount = MoneyAmount::round($data['amount'], $user->currency);
 
-        [$fromWallet, $toWallet] = DB::transaction(function () use ($user, $data, $amount) {
+        [$fromWallet, $toWallet, $outTx, $inTx] = DB::transaction(function () use ($user, $data, $amount) {
             $fromId = (int) $data['from_wallet_id'];
             $toId = (int) $data['to_wallet_id'];
             $locked = $user->wallets()
@@ -175,11 +176,28 @@ class WalletController extends Controller
                 ]);
             }
 
-            $from->update(['balance' => MoneyAmount::round((float) $from->balance - (float) $amount, $user->currency)]);
-            $to->update(['balance' => MoneyAmount::round((float) $to->balance + (float) $amount, $user->currency)]);
+            $today = now()->toDateString();
+            $outTx = $user->transactions()->create([
+                'wallet_id' => $from->id,
+                'title' => "Transfer ke {$to->name}",
+                'type' => 'expense',
+                'category' => 'Transfer',
+                'amount' => $amount,
+                'date' => $today,
+            ]);
+            $inTx = $user->transactions()->create([
+                'wallet_id' => $to->id,
+                'title' => "Transfer dari {$from->name}",
+                'type' => 'income',
+                'category' => 'Transfer',
+                'amount' => $amount,
+                'date' => $today,
+            ]);
+            $outTx->setRelation('wallet', $from);
+            $inTx->setRelation('wallet', $to);
             $user->increment('state_version');
 
-            return [$from->fresh(), $to->fresh()];
+            return [$from, $to, $outTx, $inTx];
         });
 
         $request->user()->refresh();
@@ -194,6 +212,10 @@ class WalletController extends Controller
                 'id' => $toWallet->id,
                 'name' => $toWallet->name,
                 'balance' => MoneyAmount::toApi($toWallet->balance),
+            ],
+            'transactions' => [
+                (new TransactionResource($outTx))->resolve($request),
+                (new TransactionResource($inTx))->resolve($request),
             ],
         ]);
     }

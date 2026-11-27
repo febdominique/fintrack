@@ -134,8 +134,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
     setTransferSaving(true);
     setTransferError('');
     try {
-      let updatedFrom = null;
-      let updatedTo = null;
+      let newTransactions = [];
       let nextVersion = null;
       await runGranularAction(async () => {
         const res = await stateService.transferWallet({
@@ -143,17 +142,12 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
           to_wallet_id: Number(transferForm.toId),
           amount: amountNum,
         });
-        updatedFrom = res.fromWallet;
-        updatedTo = res.toWallet;
+        newTransactions = (res.transactions || []).map((t) => ({ ...t, id: String(t.id) }));
         nextVersion = res.stateVersion;
       });
       commitGranularState((d) => ({
         ...d,
-        wallets: (d.wallets || []).map((w) => {
-          if (updatedFrom && String(w.id) === String(updatedFrom.id)) return updatedFrom;
-          if (updatedTo && String(w.id) === String(updatedTo.id)) return updatedTo;
-          return w;
-        }),
+        transactions: [...newTransactions, ...(d.transactions || [])],
       }), nextVersion);
       setShowTransferModal(false);
       setTransferForm({ fromId: '', toId: '', amount: '' });

@@ -9,7 +9,7 @@ import {
   ArrowUpRight,
   ShieldCheck,
 } from 'lucide-react';
-import { getActiveCycleRange, isDateInCycleRange, money, normalizeAmountInput } from '../utils/helpers';
+import { getActiveCycleRange, isDateInCycleRange, isTransferTx, money, normalizeAmountInput } from '../utils/helpers';
 import { useI18n } from '../i18n/I18nContext';
 import CinemaHeroBanner, { CINEMA_PRIMARY_BTN } from '../components/CinemaHeroBanner';
 
@@ -25,7 +25,7 @@ export default function Budgets({ data, paydayCycle = 25, notifyBudget80 = true,
     const byCat = new Map();
     let income = 0;
     for (const t of data.transactions || []) {
-      if (!t || !isDateInCycleRange(t.date, activeCycleRange)) continue;
+      if (!t || isTransferTx(t) || !isDateInCycleRange(t.date, activeCycleRange)) continue;
       const amount = Number(t.amount || 0);
       if (t.type === 'expense') {
         byCat.set(t.category, (byCat.get(t.category) || 0) + amount);

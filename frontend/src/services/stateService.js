@@ -72,6 +72,7 @@ export const stateService = {
     return {
       fromWallet: res.data?.from_wallet,
       toWallet: res.data?.to_wallet,
+      transactions: res.data?.transactions || [],
       stateVersion: extractVersion(res),
     };
   },

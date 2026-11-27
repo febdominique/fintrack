@@ -2276,12 +2276,69 @@ class FinTrackIntegrationTest extends TestCase
 
         $res->assertOk()
             ->assertJsonPath('from_wallet.id', $from->id)
-            ->assertJsonPath('to_wallet.id', $to->id);
+            ->assertJsonPath('to_wallet.id', $to->id)
+            ->assertJsonCount(2, 'transactions')
+            ->assertJsonPath('transactions.0.wallet_id', $from->id)
+            ->assertJsonPath('transactions.0.type', 'expense')
+            ->assertJsonPath('transactions.0.category', 'Transfer')
+            ->assertJsonPath('transactions.0.amount', 500000)
+            ->assertJsonPath('transactions.1.wallet_id', $to->id)
+            ->assertJsonPath('transactions.1.type', 'income')
+            ->assertJsonPath('transactions.1.category', 'Transfer')
+            ->assertJsonPath('transactions.1.amount', 500000);
 
-        $this->assertSame($initialFromBalance - 500000, (float) $from->fresh()->balance);
-        $this->assertSame($initialToBalance + 500000, (float) $to->fresh()->balance);
-        $this->assertSame($initialTxCount, $user->transactions()->count());
+        $this->assertSame($initialFromBalance, (float) $from->fresh()->balance);
+        $this->assertSame($initialToBalance, (float) $to->fresh()->balance);
+        $this->assertSame($initialTxCount + 2, $user->transactions()->count());
         $this->assertSame($v0 + 1, (int) $res->headers->get('X-State-Version'));
+    }
+
+    public function test_wallet_transfer_updates_final_balances_without_changing_report_totals(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $wallets = $user->wallets()->orderBy('id')->get();
+        $from = $wallets[0];
+        $to = $wallets[1];
+
+        $computeStats = function (array $state): array {
+            $balances = [];
+            foreach ($state['wallets'] as $w) {
+                $balances[$w['id']] = (float) $w['balance'];
+            }
+            $reportIncome = 0.0;
+            $reportExpense = 0.0;
+            foreach ($state['transactions'] as $t) {
+                $amt = (float) $t['amount'];
+                $balances[$t['wallet_id']] += $t['type'] === 'income' ? $amt : -$amt;
+                if (mb_strtolower(trim((string) $t['category'])) !== 'transfer') {
+                    if ($t['type'] === 'income') {
+                        $reportIncome += $amt;
+                    } else {
+                        $reportExpense += $amt;
+                    }
+                }
+            }
+
+            return ['balances' => $balances, 'income' => $reportIncome, 'expense' => $reportExpense];
+        };
+
+        $before = $computeStats($this->actingAs($user, 'sanctum')->getJson('/api/state')->assertOk()->json());
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/wallets/transfer', [
+                'from_wallet_id' => $from->id,
+                'to_wallet_id' => $to->id,
+                'amount' => 750000,
+            ])
+            ->assertOk();
+
+        $after = $computeStats($this->actingAs($user->fresh(), 'sanctum')->getJson('/api/state')->assertOk()->json());
+
+        $this->assertSame($before['balances'][$from->id] - 750000.0, $after['balances'][$from->id]);
+        $this->assertSame($before['balances'][$to->id] + 750000.0, $after['balances'][$to->id]);
+        $this->assertSame(array_sum($before['balances']), array_sum($after['balances']));
+        $this->assertSame($before['income'], $after['income']);
+        $this->assertSame($before['expense'], $after['expense']);
     }
 
     public function test_state_sync_preserves_multibyte_utf8_strings_over_40_chars(): void

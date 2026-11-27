@@ -6,7 +6,7 @@ import { stateService } from "./services/stateService";
 import { TOKEN_KEY, apiErrorMessage } from "./services/api";
 import { Menu, Plus, Loader2, CloudOff, Mail, CheckCircle2, AlertCircle, RefreshCw, KeyRound } from 'lucide-react';
 import { useI18n } from "./i18n/I18nContext";
-import { setMoneyConfig, normalizeAmountInput } from "./utils/helpers";
+import { setMoneyConfig, normalizeAmountInput, isTransferTx } from "./utils/helpers";
 
 const Login = lazy(() => import("./pages/Login"));
 const AppPage = lazy(() => import("./pages/AppPage"));
@@ -388,9 +388,11 @@ export default function App() {
   };
 
   const totals = React.useMemo(() => {
-    const income = (data.transactions || []).filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
-    const expense = (data.transactions || []).filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
-    const balance = (data.wallets || []).reduce((s, w) => s + Number(w.balance || 0), 0) + income - expense;
+    const txs = data.transactions || [];
+    const income = txs.filter(t => t.type === 'income' && !isTransferTx(t)).reduce((s, t) => s + Number(t.amount || 0), 0);
+    const expense = txs.filter(t => t.type === 'expense' && !isTransferTx(t)).reduce((s, t) => s + Number(t.amount || 0), 0);
+    const allNet = txs.reduce((s, t) => s + (t.type === 'income' ? Number(t.amount || 0) : -Number(t.amount || 0)), 0);
+    const balance = (data.wallets || []).reduce((s, w) => s + Number(w.balance || 0), 0) + allNet;
     return { income, expense, balance };
   }, [data.transactions, data.wallets]);
 

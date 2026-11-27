@@ -10,7 +10,7 @@ import {
   X,
   Calendar,
 } from 'lucide-react';
-import { getActiveCycleRange, isDateInCycleRange, isPrivacyMode, localTodayStr, money } from '../utils/helpers';
+import { getActiveCycleRange, isDateInCycleRange, isPrivacyMode, isTransferTx, localTodayStr, money } from '../utils/helpers';
 import { authService } from '../services/authService';
 import { apiErrorMessage } from '../services/api';
 import { useI18n } from '../i18n/I18nContext';
@@ -63,16 +63,16 @@ export default function Reports({ data, user, paydayCycle = 25 }) {
       : 'Semua Periode';
 
   const periodIncome = useMemo(
-    () => filteredTransactions.filter((t) => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0),
+    () => filteredTransactions.filter((t) => t.type === 'income' && !isTransferTx(t)).reduce((s, t) => s + Number(t.amount || 0), 0),
     [filteredTransactions]
   );
   const periodExpense = useMemo(
-    () => filteredTransactions.filter((t) => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0),
+    () => filteredTransactions.filter((t) => t.type === 'expense' && !isTransferTx(t)).reduce((s, t) => s + Number(t.amount || 0), 0),
     [filteredTransactions]
   );
   const sortedExpenseCategories = useMemo(() => {
     const grouped = filteredTransactions.reduce((acc, t) => {
-      if (t.type === 'expense') {
+      if (t.type === 'expense' && !isTransferTx(t)) {
         acc[t.category] = (acc[t.category] || 0) + Number(t.amount || 0);
       }
       return acc;
@@ -164,7 +164,7 @@ export default function Reports({ data, user, paydayCycle = 25 }) {
     return initialWalletsBalance + allTimeNet;
   }, [data.transactions, initialWalletsBalance]);
   const periodNetFlow = periodIncome - periodExpense;
-  const totalBalanceWithInitial = initialWalletsBalance + periodNetFlow;
+  const totalBalanceWithInitial = currentTotalBalance;
 
   const reportMetricCards = [
     {

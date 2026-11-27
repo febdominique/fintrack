@@ -61,6 +61,10 @@ export function normalizeAmountInput(val, currency = moneyConfig.currency) {
   return Math.round(num * 100) / 100;
 }
 
+export function isTransferTx(t) {
+  return String(t?.category || '').trim().toLowerCase() === 'transfer';
+}
+
 export function isValidIsoDate(iso) {
   if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
   const [y, m, d] = iso.split('-').map(Number);

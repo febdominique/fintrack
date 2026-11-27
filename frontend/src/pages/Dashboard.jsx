@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { ArrowDownLeft, ArrowUpRight, ChartNoAxesCombined, PieChart as PieChartIcon, Wallet, Plus, AlertCircle } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, Pie, PieChart as RechartsPieChart, Cell } from 'recharts';
-import { getActiveCycleRange, isDateInCycleRange, money, getLowBalanceThreshold, isPrivacyMode } from '../utils/helpers';
+import { getActiveCycleRange, isDateInCycleRange, isTransferTx, money, getLowBalanceThreshold, isPrivacyMode } from '../utils/helpers';
 import TransactionTable from '../components/TransactionTable';
 import CinemaHeroBanner, { CINEMA_PRIMARY_BTN } from '../components/CinemaHeroBanner';
 import { useI18n } from '../i18n/I18nContext';
@@ -24,7 +24,7 @@ export default function Dashboard({ data, onAdd, setActive, paydayCycle = 25, no
     const buckets = labels.map((label) => ({ month: label, income: 0, expense: 0 }));
 
     for (const t of data.transactions || []) {
-      if (!t?.date || typeof t.date !== 'string') continue;
+      if (!t?.date || typeof t.date !== 'string' || isTransferTx(t)) continue;
       const parts = t.date.split('-');
       if (parts.length < 2 || parts[0] !== activeYear) continue;
       const monthIdx = parseInt(parts[1], 10) - 1;
@@ -54,13 +54,14 @@ export default function Dashboard({ data, onAdd, setActive, paydayCycle = 25, no
 
     for (const t of data.transactions || []) {
       const amount = Number(t.amount || 0);
+      const isTransfer = isTransferTx(t);
       const inPeriod = isDateInCycleRange(t.date, activeCycleRange);
       if (t.type === 'income') {
         incAll += amount;
-        if (inPeriod) incPeriod += amount;
+        if (inPeriod && !isTransfer) incPeriod += amount;
       } else if (t.type === 'expense') {
         expAll += amount;
-        if (inPeriod) {
+        if (inPeriod && !isTransfer) {
           expPeriod += amount;
           catMap.set(t.category, (catMap.get(t.category) || 0) + amount);
         }

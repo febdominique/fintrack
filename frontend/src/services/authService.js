@@ -37,11 +37,6 @@ export const authService = {
     return res.data;
   },
 
-  async checkAvailability(params) {
-    const res = await api.get('/check-availability', { params });
-    return res.data; // { username_taken, email_taken }
-  },
-
   async forgotPassword(email) {
     const res = await api.post('/forgot-password', { email });
     return res.data;

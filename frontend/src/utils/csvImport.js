@@ -1,6 +1,7 @@
 import { normalizeAmountInput, getCurrencyFractionDigits, isValidIsoDate } from './helpers.js';
 
 const MAX_AMOUNT = 999999999999;
+const MAX_TRANSACTIONS = 5000;
 
 const INCOME_KEYWORDS = new Set([
   'income', 'pemasukan', 'masuk', 'pendapatan',
@@ -201,8 +202,8 @@ export function parseTransactionsCsv(csvText, existingData = {}, currency = 'IDR
     ...(Array.isArray(existingData.transactions) ? existingData.transactions : []),
   ];
 
-  if (mergedTransactions.length > 50000) {
-    throw new Error('Total transaksi melebihi batas maksimal (50.000).');
+  if (mergedTransactions.length > MAX_TRANSACTIONS) {
+    throw new Error('Total transaksi melebihi batas maksimal (5.000).');
   }
 
   return {

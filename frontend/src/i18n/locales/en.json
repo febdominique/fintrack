@@ -60,9 +60,6 @@
   "phonePlaceholder": "+1 (555) 000-0000",
   "fullNameLabel": "Full Name",
   "fullNamePlaceholder": "E.g., John Doe",
-  "usernameTaken": "Already taken",
-  "usernameAvailable": "Available",
-  "emailTaken": "Email already registered",
   "passwordStrengthLabel": "Strength:",
   "strengthLevels": {
     "empty": "Empty",

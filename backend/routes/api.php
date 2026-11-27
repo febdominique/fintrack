@@ -12,7 +12,6 @@ use Illuminate\Support\Facades\Route;
 // Public Routes
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1,register');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:20,1,login');
-Route::get('/check-availability', [AuthController::class, 'checkAvailability'])->middleware('throttle:10,1,check-availability');
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1,forgot-password');
 Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:5,1,reset-password');
 

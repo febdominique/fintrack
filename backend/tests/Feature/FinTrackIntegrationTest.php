@@ -28,7 +28,6 @@ class FinTrackIntegrationTest extends TestCase
             'currency' => 'IDR',
             'payday_cycle' => 25,
             'pin' => '123456',
-            'two_factor' => true,
             'privacy_mode' => false,
             'email_verified_at' => now(),
             'password' => 'fintrack123',
@@ -393,17 +392,6 @@ class FinTrackIntegrationTest extends TestCase
         $this->assertEquals(1, $user->tokens()->count());
         $this->assertFalse($user->tokens()->where('name', 'device-a')->exists());
         $this->assertTrue($user->tokens()->where('name', 'device-b')->exists());
-    }
-
-    public function test_throttle_returns_429_when_limit_exceeded(): void
-    {
-        for ($i = 0; $i < 10; $i++) {
-            $this->getJson('/api/check-availability?username=test' . $i)->assertOk();
-        }
-
-        // Request ke-11 harus menerima 429 Too Many Requests
-        $res = $this->getJson('/api/check-availability?username=test11');
-        $res->assertStatus(429);
     }
 
     public function test_throttle_login_returns_429_when_limit_exceeded(): void
@@ -811,8 +799,10 @@ class FinTrackIntegrationTest extends TestCase
         $this->assertStringNotContainsString('evil.example', $logContent);
     }
 
-    public function test_register_defaults_two_factor_to_false(): void
+    public function test_users_table_does_not_have_two_factor_column(): void
     {
+        $this->assertFalse(\Illuminate\Support\Facades\Schema::hasColumn('users', 'two_factor'));
+
         $res = $this->postJson('/api/register', [
             'name' => 'Siti Aminah',
             'username' => 'sitiaminah',
@@ -824,7 +814,7 @@ class FinTrackIntegrationTest extends TestCase
 
         $res->assertCreated();
         $user = User::where('email', 'siti@example.com')->firstOrFail();
-        $this->assertFalse($user->two_factor);
+        $this->assertArrayNotHasKey('two_factor', $user->getAttributes());
     }
 
     public function test_register_requires_exact_six_digit_pin(): void
@@ -1008,6 +998,10 @@ class FinTrackIntegrationTest extends TestCase
 
         $csp = (string) $res->headers->get('Content-Security-Policy');
         $this->assertStringContainsString("default-src 'self'", $csp);
+        $this->assertStringContainsString("script-src 'self'", $csp);
+        $this->assertStringContainsString("object-src 'none'", $csp);
+        $this->assertStringContainsString("frame-src 'none'", $csp);
+        $this->assertStringContainsString("frame-ancestors 'none'", $csp);
         $this->assertStringNotContainsString('fonts.googleapis.com', $csp);
         $this->assertStringNotContainsString('fonts.gstatic.com', $csp);
     }
@@ -1913,22 +1907,18 @@ class FinTrackIntegrationTest extends TestCase
         $this->assertSame($v0 + 1, (int) $conflictRes->headers->get('X-State-Version'));
     }
 
-    public function test_check_availability_only_checks_username_and_does_not_enumerate_registered_emails(): void
+    public function test_check_availability_endpoint_is_removed_and_register_enforces_unique(): void
     {
-        $res = $this->getJson('/api/check-availability?username=YOGAMAYS&email=demo@fintrack.local');
+        $this->getJson('/api/check-availability?username=yogamays')->assertNotFound();
 
-        $res->assertOk()
-            ->assertExactJson([
-                'username_taken' => true,
-                'email_taken' => false,
-            ]);
-
-        $resEmailOnly = $this->getJson('/api/check-availability?email=demo@fintrack.local');
-        $resEmailOnly->assertOk()
-            ->assertExactJson([
-                'username_taken' => false,
-                'email_taken' => false,
-            ]);
+        $this->postJson('/api/register', [
+            'name' => 'Duplicate User',
+            'username' => 'YOGAMAYS',
+            'email' => 'DEMO@fintrack.local',
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+        ])->assertStatus(422)
+            ->assertJsonValidationErrors(['username', 'email']);
     }
 
     public function test_register_and_preferences_reject_unsupported_currency_codes(): void
@@ -2528,5 +2518,76 @@ class FinTrackIntegrationTest extends TestCase
         $this->assertEquals(0.5, $res->json('transactions.0.amount'));
         $this->assertEquals(0.5, $res->json('budgets.0.limit'));
         $this->assertEquals(0.5, $res->json('goals.0.target'));
+    }
+
+    public function test_state_sync_rejects_more_than_5000_transactions(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $item = [
+            'title' => 'Tx',
+            'type' => 'expense',
+            'category' => 'Makanan',
+            'amount' => 1000,
+            'date' => '2026-11-27',
+        ];
+        $oversized = array_fill(0, 5001, $item);
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/state', [
+                'base_version' => (int) $user->state_version,
+                'pin' => '123456',
+                'wallets' => [['name' => 'BCA Utama', 'balance' => 0]],
+                'transactions' => $oversized,
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['transactions']);
+    }
+
+    public function test_transaction_and_state_share_the_same_minimum_amount_validation(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $wallet = $user->wallets()->firstOrFail();
+
+        // Nominal 0.001 ditolak (422) di kedua endpoint
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/transactions', [
+                'title' => 'Terlalu Kecil',
+                'type' => 'expense',
+                'category' => 'Makanan',
+                'amount' => 0.001,
+                'wallet_id' => $wallet->id,
+                'date' => '2026-11-27',
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['amount']);
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/state', [
+                'base_version' => (int) $user->state_version,
+                'pin' => '123456',
+                'wallets' => [['id' => $wallet->id, 'name' => $wallet->name, 'balance' => $wallet->balance]],
+                'transactions' => [[
+                    'title' => 'Terlalu Kecil',
+                    'type' => 'expense',
+                    'category' => 'Makanan',
+                    'amount' => 0.001,
+                    'wallet_id' => $wallet->id,
+                    'date' => '2026-11-27',
+                ]],
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['transactions.0.amount']);
+
+        // Nominal 0.01 diterima di TransactionController dengan presisi utuh (tidak terpotong jadi 0)
+        $created = $this->actingAs($user, 'sanctum')
+            ->postJson('/api/transactions', [
+                'title' => 'Minimum Bersama',
+                'type' => 'expense',
+                'category' => 'Makanan',
+                'amount' => 0.01,
+                'wallet_id' => $wallet->id,
+                'date' => '2026-11-27',
+            ]);
+        $created->assertCreated()->assertJsonPath('data.amount', 0.01);
     }
 }

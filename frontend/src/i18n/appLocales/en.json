@@ -528,7 +528,7 @@
         "finiteRange": "{label} must be a number between {min} and {max}.",
         "walletName": "Wallet #{idx} must have a valid text name.",
         "walletBalanceLabel": "Wallet #{idx} balance",
-        "txArray": "Transactions list must be an array of up to 50,000 items.",
+        "txArray": "Transactions list must be an array of up to 5,000 items.",
         "txObject": "Transaction #{idx} is not a valid object.",
         "txTitle": "Transaction #{idx} title is invalid.",
         "txType": "Transaction #{idx} type must be income or expense.",

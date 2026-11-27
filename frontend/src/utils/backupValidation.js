@@ -1,6 +1,7 @@
 import { isValidIsoDate } from './helpers.js';
 
 const MAX_AMOUNT = 999999999999;
+const MAX_TRANSACTIONS = 5000;
 
 function fmt(template, vars = {}) {
   if (typeof template !== 'string') return '';
@@ -44,7 +45,7 @@ export function validateBackupPayload(parsed, v = {}) {
   });
 
   const txSource = raw.transactions ?? [];
-  if (!Array.isArray(txSource) || txSource.length > 50000) {
+  if (!Array.isArray(txSource) || txSource.length > MAX_TRANSACTIONS) {
     throw new Error(v.txArray || 'Daftar transaksi tidak valid.');
   }
   const transactions = txSource.map((t, idx) => {

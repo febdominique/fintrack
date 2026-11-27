@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -10,7 +9,7 @@ use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, Notifiable;
 
     protected $fillable = [
         'name',
@@ -29,7 +28,6 @@ class User extends Authenticatable
     protected $attributes = [
         'currency' => 'IDR',
         'payday_cycle' => 25,
-        'two_factor' => false,
         'privacy_mode' => false,
         'state_version' => 1,
     ];
@@ -46,7 +44,6 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'pin' => 'hashed',
-            'two_factor' => 'boolean',
             'privacy_mode' => 'boolean',
             'preferences' => 'array',
             'state_version' => 'integer',

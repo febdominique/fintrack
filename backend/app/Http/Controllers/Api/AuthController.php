@@ -152,22 +152,6 @@ class AuthController extends Controller
         return response()->json($this->userPayload($request->user()));
     }
 
-    public function checkAvailability(Request $request): JsonResponse
-    {
-        $username = strtolower(trim((string) $request->query('username', '')));
-
-        $usernameTaken = false;
-
-        if ($username !== '') {
-            $usernameTaken = User::where('username', $username)->exists();
-        }
-
-        return response()->json([
-            'username_taken' => $usernameTaken,
-            'email_taken' => false,
-        ]);
-    }
-
     public function forgotPassword(Request $request): JsonResponse
     {
         $data = $request->validate([

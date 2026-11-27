@@ -172,3 +172,18 @@ test('isTransferTx detects Transfer category case-insensitively and backup prese
   });
   assert.equal(validated.transactions[0].transfer_group_id, gid);
 });
+
+test('backupValidation and csvImport enforce 5000 max transactions limit', () => {
+  const tx = { title: 'Item', type: 'expense', category: 'Makanan', amount: 1000, date: '2026-11-27' };
+  const overLimit = Array.from({ length: 5001 }, () => tx);
+  assert.throws(
+    () => validateBackupPayload({ wallets: [{ name: 'Utama', balance: 0 }], transactions: overLimit }),
+    /Daftar transaksi tidak valid/
+  );
+
+  const csv = ['Tanggal,Judul,Kategori,Tipe,Nominal,Dompet', '2026-11-27,Item,Makanan,Pengeluaran,1000,Utama'].join('\n');
+  assert.throws(
+    () => parseTransactionsCsv(csv, { wallets: [{ name: 'Utama', balance: 0 }], transactions: Array.from({ length: 5000 }, () => tx) }, 'IDR'),
+    /5\.000/
+  );
+});

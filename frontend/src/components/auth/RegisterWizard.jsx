@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   Eye, EyeOff, Check, AlertCircle, CheckCircle2, ArrowRight, ArrowLeft,
-  Wallet, KeyRound, RefreshCw, X
+  Wallet, KeyRound, RefreshCw
 } from 'lucide-react';
 import { authService } from '../../services/authService';
 import { apiErrorMessage } from '../../services/api';
@@ -49,8 +49,6 @@ export default function RegisterWizard({
   onSwitchToLogin,
   onOpenLegal,
 }) {
-  const [regAvailability, setRegAvailability] = useState({ username_taken: false });
-
   // Sign Up Multi-Step Wizard States
   const [regStep, setRegStep] = useState(1);
   const [regPhoneCountry, setRegPhoneCountry] = useState(() => resolvePhoneCountry(currentLocation?.code).code);
@@ -103,24 +101,6 @@ export default function RegisterWizard({
   const [regError, setRegError] = useState('');
   const [regSubmitting, setRegSubmitting] = useState(false);
 
-  // Cek ketersediaan username registrasi ke server (debounce 400ms)
-  useEffect(() => {
-    const username = regUsername.trim();
-    if (!USERNAME_PATTERN.test(username)) {
-      setRegAvailability({ username_taken: false });
-      return;
-    }
-    const timer = setTimeout(async () => {
-      try {
-        const res = await authService.checkAvailability({ username });
-        setRegAvailability({ username_taken: Boolean(res?.username_taken) });
-      } catch {
-        // abaikan, server tetap memvalidasi saat submit
-      }
-    }, 400);
-    return () => clearTimeout(timer);
-  }, [regUsername]);
-
   const getPasswordStrength = (pwd) => {
     if (!pwd) return { score: 0, label: t.strengthLevels.empty, color: 'bg-slate-200' };
     let score = 0;
@@ -136,8 +116,6 @@ export default function RegisterWizard({
   };
 
   const pwdStrength = getPasswordStrength(regPassword);
-  const trimmedUsername = regUsername.trim();
-  const isUsernameTaken = USERNAME_PATTERN.test(trimmedUsername) && regAvailability.username_taken;
 
   const handleNextRegStep = () => {
     setRegError('');
@@ -157,10 +135,6 @@ export default function RegisterWizard({
             ? t.errUserMin
             : (t.errUserFormat || 'Username hanya boleh berisi huruf, angka, tanda hubung (-), atau garis bawah (_) (3–50 karakter).')
         );
-        return;
-      }
-      if (isUsernameTaken) {
-        setRegError(t.errUserTaken);
         return;
       }
       if (!EMAIL_PATTERN.test(cleanEmail)) {
@@ -351,40 +325,20 @@ export default function RegisterWizard({
               />
             </div>
             <div>
-              <label htmlFor="reg-username" className={`${LABEL_CLS} flex items-center justify-between`}>
-                <span>{t.usernameLabel}</span>
-                {regUsername.length >= 3 && (
-                  <span className={`text-[10px] font-bold ${isUsernameTaken ? 'text-rose-400' : 'text-emerald-400'}`}>
-                    {isUsernameTaken ? t.usernameTaken : t.usernameAvailable}
-                  </span>
-                )}
+              <label htmlFor="reg-username" className={LABEL_CLS}>
+                {t.usernameLabel}
               </label>
-              <div className="relative flex items-center">
-                <input
-                  id="reg-username"
-                  name="username"
-                  type="text"
-                  autoComplete="username"
-                  value={regUsername}
-                  onChange={(e) => setRegUsername(e.target.value)}
-                  required
-                  className={`w-full rounded-xl pl-3.5 pr-8 py-2.5 text-xs font-medium placeholder-slate-400 focus:outline-none transition-all ${
-                    regUsername.length >= 3
-                      ? isUsernameTaken
-                        ? 'bg-rose-500/15 border border-rose-400/60 text-white focus:ring-2 focus:ring-rose-500/25'
-                        : 'bg-white/[0.06] border border-emerald-400/70 text-white focus:ring-2 focus:ring-emerald-400/20'
-                      : 'bg-white/[0.06] border border-white/12 text-white focus:bg-white/[0.1] focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20'
-                  }`}
-                  placeholder="username"
-                />
-                {regUsername.length >= 3 && (
-                  isUsernameTaken ? (
-                    <X size={14} className="absolute right-3 text-rose-400" aria-hidden="true" />
-                  ) : (
-                    <Check size={14} className="absolute right-3 text-emerald-400" aria-hidden="true" />
-                  )
-                )}
-              </div>
+              <input
+                id="reg-username"
+                name="username"
+                type="text"
+                autoComplete="username"
+                value={regUsername}
+                onChange={(e) => setRegUsername(e.target.value)}
+                required
+                className={INPUT_CLS}
+                placeholder="username"
+              />
             </div>
           </div>
 

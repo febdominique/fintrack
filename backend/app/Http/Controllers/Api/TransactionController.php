@@ -7,6 +7,7 @@ use App\Http\Resources\TransactionResource;
 use App\Models\Transaction;
 use App\Support\ApiMessages;
 use App\Support\MoneyAmount;
+use App\Support\TransactionValidation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -127,22 +128,11 @@ class TransactionController extends Controller
             $request->merge(['wallet_id' => $matched->id]);
         }
 
-        $currency = $request->user()->currency;
-        $minAmount = MoneyAmount::minPositive($currency);
+        $validated = $request->validate(
+            TransactionValidation::singleRules((int) $request->user()->id)
+        );
 
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:150'],
-            'type' => ['required', Rule::in(['income', 'expense'])],
-            'category' => ['required', 'string', 'max:80'],
-            'amount' => ['required', 'numeric', 'min:' . $minAmount, 'max:999999999999'],
-            'wallet_id' => [
-                'required', 'integer',
-                Rule::exists('wallets', 'id')->where('user_id', $request->user()->id),
-            ],
-            'date' => ['required', 'date_format:Y-m-d'],
-        ]);
-
-        $validated['amount'] = MoneyAmount::round($validated['amount'], $currency);
+        $validated['amount'] = MoneyAmount::round($validated['amount']);
 
         return $validated;
     }

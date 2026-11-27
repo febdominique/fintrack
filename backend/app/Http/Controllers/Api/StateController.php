@@ -11,6 +11,7 @@ use App\Models\Wallet;
 use App\Support\ApiMessages;
 use App\Support\MoneyAmount;
 use App\Support\PinRateLimiter;
+use App\Support\TransactionValidation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -35,39 +36,29 @@ class StateController extends Controller
 
     public function update(Request $request): JsonResponse
     {
-        // Gunakan batas seragam 0.01 (selaras dengan backupValidation.js) agar data < 1 dari USD/EUR/SGD tetap bisa disinkronkan setelah pindah ke IDR
-        $minPositive = 0.01;
+        $minPositive = TransactionValidation::MIN_AMOUNT;
+        $maxAmount = TransactionValidation::MAX_AMOUNT;
 
-        // 1. Validasi Batas Longgar Payload (mencegah DoS memory sambil mengizinkan data puluhan ribu)
-        $data = $request->validate([
+        // 1. Validasi Batas Payload (mencegah DoS memory)
+        $data = $request->validate(array_merge([
             'base_version' => ['required', 'integer'],
             'allow_empty' => ['nullable', 'boolean'],
             'pin' => ['nullable', 'string'],
             'wallets' => ['required', 'array', 'max:500'],
             'wallets.*.id' => ['nullable'],
             'wallets.*.name' => ['required', 'string', 'max:100'],
-            'wallets.*.balance' => ['nullable', 'numeric', 'min:-999999999999', 'max:999999999999'],
-            'transactions' => ['present', 'array', 'max:50000'],
-            'transactions.*.id' => ['nullable'],
-            'transactions.*.title' => ['required_with:transactions.*', 'string', 'max:150'],
-            'transactions.*.type' => ['required_with:transactions.*', 'in:income,expense'],
-            'transactions.*.category' => ['required_with:transactions.*', 'string', 'max:80'],
-            'transactions.*.amount' => ['required_with:transactions.*', 'numeric', 'min:' . $minPositive, 'max:999999999999'],
-            'transactions.*.wallet' => ['nullable', 'string', 'max:100'],
-            'transactions.*.wallet_id' => ['nullable', 'integer'],
-            'transactions.*.date' => ['nullable', 'date_format:Y-m-d'],
-            'transactions.*.transfer_group_id' => ['nullable', 'string', 'max:36'],
+            'wallets.*.balance' => ['nullable', 'numeric', 'min:-' . $maxAmount, 'max:' . $maxAmount],
             'budgets' => ['nullable', 'array', 'max:500'],
             'budgets.*.id' => ['nullable'],
             'budgets.*.category' => ['required_with:budgets.*', 'string', 'max:80'],
-            'budgets.*.limit' => ['nullable', 'numeric', 'min:' . $minPositive, 'max:999999999999'],
-            'budgets.*.limit_amount' => ['nullable', 'numeric', 'min:' . $minPositive, 'max:999999999999'],
+            'budgets.*.limit' => ['nullable', 'numeric', 'min:' . $minPositive, 'max:' . $maxAmount],
+            'budgets.*.limit_amount' => ['nullable', 'numeric', 'min:' . $minPositive, 'max:' . $maxAmount],
             'goals' => ['nullable', 'array', 'max:500'],
             'goals.*.id' => ['nullable'],
             'goals.*.title' => ['required_with:goals.*', 'string', 'max:150'],
-            'goals.*.target' => ['required_with:goals.*', 'numeric', 'min:' . $minPositive, 'max:999999999999'],
-            'goals.*.current' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
-        ]);
+            'goals.*.target' => ['required_with:goals.*', 'numeric', 'min:' . $minPositive, 'max:' . $maxAmount],
+            'goals.*.current' => ['nullable', 'numeric', 'min:0', 'max:' . $maxAmount],
+        ], TransactionValidation::stateSyncRules()));
 
         foreach ($data['budgets'] ?? [] as $index => $budget) {
             $resolvedLimit = $budget['limit'] ?? $budget['limit_amount'] ?? null;

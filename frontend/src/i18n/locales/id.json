@@ -60,9 +60,6 @@
   "phonePlaceholder": "+62 812 0000 0000",
   "fullNameLabel": "Nama Lengkap",
   "fullNamePlaceholder": "Nama lengkap Anda",
-  "usernameTaken": "Sudah dipakai",
-  "usernameAvailable": "Tersedia",
-  "emailTaken": "Email sudah terdaftar",
   "passwordStrengthLabel": "Kekuatan:",
   "strengthLevels": {
     "empty": "Kosong",

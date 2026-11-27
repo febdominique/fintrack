@@ -528,7 +528,7 @@
         "finiteRange": "{label} harus berupa angka antara {min} dan {max}.",
         "walletName": "Dompet #{idx} harus memiliki nama teks yang valid.",
         "walletBalanceLabel": "Saldo dompet #{idx}",
-        "txArray": "Daftar transaksi harus berupa array maksimal 50.000 item.",
+        "txArray": "Daftar transaksi harus berupa array maksimal 5.000 item.",
         "txObject": "Transaksi #{idx} bukan objek yang valid.",
         "txTitle": "Judul transaksi #{idx} tidak valid.",
         "txType": "Tipe transaksi #{idx} harus berupa pemasukan (income) atau pengeluaran (expense).",

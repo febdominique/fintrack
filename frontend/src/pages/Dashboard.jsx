@@ -3,13 +3,13 @@ import { ArrowDownLeft, ArrowUpRight, ChartNoAxesCombined, PieChart as PieChartI
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, Pie, PieChart as RechartsPieChart, Cell } from 'recharts';
 import { getActiveCycleRange, isDateInCycleRange, isTransferTx, money, getLowBalanceThreshold, isPrivacyMode } from '../utils/helpers';
 import TransactionTable from '../components/TransactionTable';
-import PageTitle, { PRIMARY_BTN } from '../components/ui/PageTitle';
+import CinemaHeroBanner, { CINEMA_PRIMARY_BTN } from '../components/CinemaHeroBanner';
 import { useI18n } from '../i18n/I18nContext';
 
 const chartColors = ['#38bdf8', '#3b82f6', '#818cf8', '#a855f7', '#06b6d4', '#f59e0b', '#ec4899'];
 
 export default function Dashboard({ data, onAdd, setActive, paydayCycle = 25, notifyBudget80 = true, notifyLowBalance = true }) {
-  const { appT, tr, translateCategory, locationId, timezone } = useI18n();
+  const { appT, tr, translateNav, translateCategory, locationId, timezone } = useI18n();
 
   // 1. Rentang siklus gajian aktif (seragam dengan halaman Anggaran & Pengaturan)
   const activeCycleRange = useMemo(() => getActiveCycleRange(paydayCycle), [paydayCycle]);
@@ -129,7 +129,9 @@ export default function Dashboard({ data, onAdd, setActive, paydayCycle = 25, no
       detail: appT.dashboard.cards.balance.detail,
       value: money(currentBalance),
       icon: Wallet,
-      onClick: () => setActive('Dompet'),
+      tone: 'blue',
+      insight: appT.dashboard.cards.balance.insight,
+      targetPage: 'Dompet',
     },
     {
       id: 'income',
@@ -137,7 +139,9 @@ export default function Dashboard({ data, onAdd, setActive, paydayCycle = 25, no
       detail: tr(appT.dashboard.cards.income.detail, { month: activePeriodLabel }),
       value: money(incomeThisMonth),
       icon: ArrowDownLeft,
-      onClick: () => setActive('Transaksi'),
+      tone: 'emerald',
+      insight: tr(appT.dashboard.cards.income.insight, { month: activePeriodLabel }),
+      targetPage: 'Transaksi',
     },
     {
       id: 'expense',
@@ -145,26 +149,35 @@ export default function Dashboard({ data, onAdd, setActive, paydayCycle = 25, no
       detail: tr(appT.dashboard.cards.expense.detail, { net: money(netCashFlowThisMonth) }),
       value: money(expenseThisMonth),
       icon: ArrowUpRight,
-      onClick: () => setActive('Laporan'),
+      tone: 'amber',
+      insight: tr(appT.dashboard.cards.expense.insight, { net: money(netCashFlowThisMonth) }),
+      targetPage: 'Laporan',
     },
   ];
 
   return (
     <div className="space-y-6 transition-all duration-500 ease-out">
-      <PageTitle
-        title={appT.dashboard.heroTitle}
-        subtitle={dateFormatted}
+      {/* 🌟 Hero Banner: Dark Cinema HUD ala Login Page */}
+      <CinemaHeroBanner
+        badge={dateFormatted}
         actions={
           <button
             type="button"
             onClick={onAdd}
-            className={PRIMARY_BTN}
+            className={CINEMA_PRIMARY_BTN}
           >
             <Plus size={15} />
             <span>{appT.dashboard.addTx}</span>
           </button>
         }
-        stats={metricCards}
+        title={appT.dashboard.heroTitle}
+        cards={metricCards.map((card) => ({
+          ...card,
+          linkText: tr(appT.dashboard.goTo, { target: translateNav(card.targetPage) }),
+        }))}
+        onSelectCard={(_idx, card, wasActive) => {
+          if (wasActive) setActive(card.targetPage);
+        }}
       />
 
       {(isLowBalance || budgetAlerts.length > 0) && (

@@ -95,7 +95,7 @@ fintrack/
 ├── frontend/
 │   ├── scripts/ (check.mjs, test.mjs)
 │   └── src/
-│       ├── components/ (Sidebar, TransactionForm, TransactionTable, auth/, ui/PageTitle)
+│       ├── components/ (CinemaHeroBanner, Sidebar, TransactionForm, TransactionTable, auth/)
 │       ├── i18n/ (I18nContext.jsx, locationOptions.json, locales/, appLocales/)
 │       ├── pages/ (Login, AppPage, Dashboard, Wallets, Transactions, Budgets, Goals, Reports, Settings, Help)
 │       ├── services/ (api.js, authService.js, stateService.js)

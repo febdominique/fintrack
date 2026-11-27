@@ -3,6 +3,26 @@
   "flag": "🇺🇸",
   "name": "English (US)",
   "brand": "FinTrack Financial Management",
+  "heroBadge": "Manage Your Finances",
+  "heroTitle": "Start Your Journey",
+  "stepProgressLabel": "Feature highlights",
+  "steps": [
+    {
+      "num": 1,
+      "title": "Sign in or register your account",
+      "desc": "Follow these simple steps to start managing your cash flow and budget."
+    },
+    {
+      "num": 2,
+      "title": "Set up wallets & budget limits",
+      "desc": "Organize your bank accounts, e-wallets, and monthly spending categories."
+    },
+    {
+      "num": 3,
+      "title": "Track daily transaction reports",
+      "desc": "Get automated real-time charts and smart financial insights."
+    }
+  ],
   "welcomeBack": "Welcome",
   "loginSubtitle": "Sign in to your FinTrack account to continue.",
   "loginFailed": "Sign In Failed",
@@ -126,5 +146,44 @@
   "errWalletReq": "First wallet name cannot be empty.",
   "errTermsReq": "You must agree to the Terms of Service & Privacy Policy.",
   "errPinReq": "Transaction PIN must be 6 digits.",
-  "errRegisterFailed": "Registration failed. Please check your details."
+  "errRegisterFailed": "Registration failed. Please check your details.",
+  "stepAriaLabel": "Step {num}: {title}",
+  "showreel": {
+    "subtitle": "SHOWREEL · 20S LOOP",
+    "realtimeBadge": "60 FPS · REALTIME",
+    "sceneLabel": "SCENE",
+    "scene1Tag": "KINETIC INTRO",
+    "scene2Tag": "LIVE TELEMETRY",
+    "scene3Tag": "3D PORTFOLIO",
+    "scene4Tag": "GOAL VELOCITY",
+    "kinetic1": "CLARITY.",
+    "kinetic2": "VELOCITY.",
+    "kinetic3": "CONTROL.",
+    "marquee1": "MULTI-WALLET SYNC",
+    "marquee2": "SMART BUDGET ENGINE",
+    "marquee3": "REALTIME CASHFLOW",
+    "marquee4": "ENCRYPTED LEDGER",
+    "watermark1": "FINTRACK MOTION",
+    "watermark2": "CLARITY · VELOCITY",
+    "liquidityLabel": "NET LIQUIDITY STREAM",
+    "autoSyncBadge": "AUTO-SYNC",
+    "allocationBadge": "3D ALLOCATION",
+    "cardEwalletTag": "E-WALLET",
+    "cardEwalletName": "Digital Wallet",
+    "cardSavingsTag": "SAVINGS",
+    "cardSavingsName": "Emergency Vault",
+    "cardPrimaryTag": "PRIMARY",
+    "cardActiveBadge": "ACTIVE",
+    "cardPrimaryName": "Main Account",
+    "ringNeeds": "Needs",
+    "ringSavings": "Savings",
+    "ringLifestyle": "Lifestyle",
+    "onTrackLabel": "{pct}% ON TRACK",
+    "badgePin": "6-Digit PIN Guard",
+    "badgeSync": "Instant Sync",
+    "badgeGoals": "Smart Goals",
+    "switcherAria": "Choose login page design",
+    "designShowreel": "Showreel",
+    "designClassic": "Classic"
+  }
 }

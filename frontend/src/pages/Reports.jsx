@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { getActiveCycleRange, isDateInCycleRange, isTransferTx, localTodayStr, money } from '../utils/helpers';
 import { useI18n } from '../i18n/I18nContext';
-import PageTitle, { PRIMARY_BTN } from '../components/ui/PageTitle';
+import CinemaHeroBanner, { CINEMA_PRIMARY_BTN } from '../components/CinemaHeroBanner';
 
 /**
  * Halaman Laporan Keuangan & Dokumen Cetak Resmi FinTrack.
@@ -124,6 +124,7 @@ export default function Reports({ data, user, paydayCycle = 25 }) {
       detail: `${periodLabel} · ${appT.reports.cards.net.detail}`,
       value: money(periodMode === 'all' ? totalBalanceWithInitial : periodNetFlow),
       icon: Wallet,
+      insight: appT.reports.cards.net.insight,
     },
     {
       id: 'income_wallets',
@@ -131,6 +132,7 @@ export default function Reports({ data, user, paydayCycle = 25 }) {
       detail: tr(appT.reports.cards.incomeWallets.detail, { amount: money(initialWalletsBalance) }),
       value: money(periodIncome),
       icon: ArrowDownLeft,
+      insight: tr(appT.reports.cards.incomeWallets.insight, { amount: money(periodIncome) }),
     },
     {
       id: 'expense_total',
@@ -138,26 +140,27 @@ export default function Reports({ data, user, paydayCycle = 25 }) {
       detail: `${periodLabel} · ${appT.reports.cards.expenseTotal.detail}`,
       value: money(periodExpense),
       icon: ArrowUpRight,
+      insight: tr(appT.reports.cards.expenseTotal.insight, { amount: money(periodExpense) }),
     },
   ];
 
   return (
     <>
       <div className="space-y-6 print:hidden">
-        <PageTitle
-          title={appT.reports.heroTitle}
-          subtitle={appT.reports.heroBadge}
+        <CinemaHeroBanner
+          badge={appT.reports.heroBadge}
           actions={
             <button
               type="button"
               onClick={handlePrintClick}
-              className={PRIMARY_BTN}
+              className={CINEMA_PRIMARY_BTN}
             >
               <Printer size={15} />
               <span>{appT.reports.printBtn}</span>
             </button>
           }
-          stats={reportMetricCards}
+          title={appT.reports.heroTitle}
+          cards={reportMetricCards}
         />
 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.11] bg-[#081026]/78 p-3.5 backdrop-blur-2xl shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.1)]">

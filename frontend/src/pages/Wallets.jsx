@@ -5,7 +5,7 @@ import { money, getCurrencySymbol, getCurrencyStep, normalizeAmountInput } from 
 import { stateService } from '../services/stateService';
 import { apiErrorMessage } from '../services/api';
 import { useI18n } from '../i18n/I18nContext';
-import PageTitle, { PRIMARY_BTN, SECONDARY_BTN } from '../components/ui/PageTitle';
+import CinemaHeroBanner, { CINEMA_PRIMARY_BTN, CINEMA_SECONDARY_BTN } from '../components/CinemaHeroBanner';
 
 export default function Wallets({ data, commitGranularState, runGranularAction }) {
   const { appT, tr } = useI18n();
@@ -260,6 +260,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
       detail: appT.wallets.cards.totalBalance.detail,
       value: money(totalBalanceAllWallets),
       icon: WalletIcon,
+      insight: tr(appT.wallets.cards.totalBalance.insight, { amount: money(totalBalanceAllWallets) }),
     },
     {
       id: 'connected_accounts',
@@ -267,6 +268,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
       detail: appT.wallets.cards.connected.detail,
       value: tr(appT.wallets.cards.connected.value, { count: data.wallets.length }),
       icon: Building,
+      insight: tr(appT.wallets.cards.connected.insight, { count: data.wallets.length }),
     },
     {
       id: 'top_wallet',
@@ -274,6 +276,9 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
       detail: topWallet ? topWallet.name : '-',
       value: topWallet ? money(topWallet.currentBalance) : money(0),
       icon: Coins,
+      insight: topWallet
+        ? tr(appT.wallets.cards.topWallet.insight, { name: topWallet.name, amount: money(topWallet.currentBalance) })
+        : appT.wallets.cards.topWallet.emptyInsight,
     },
   ];
 
@@ -297,16 +302,16 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
 
   return (
     <div className="space-y-6 transition-all duration-500 ease-out">
-      <PageTitle
-        title={appT.wallets.heroTitle}
-        subtitle={appT.wallets.heroBadge}
+      {/* 🌟 Hero Banner: Dark Cinema HUD ala Login Page */}
+      <CinemaHeroBanner
+        badge={appT.wallets.heroBadge}
         actions={
           <>
             {(data.wallets || []).length >= 2 && (
               <button
                 type="button"
                 onClick={handleOpenTransfer}
-                className={SECONDARY_BTN}
+                className={CINEMA_SECONDARY_BTN}
               >
                 <ArrowLeftRight size={15} className="text-cyan-300" />
                 <span>{appT.wallets.transfer.btn}</span>
@@ -315,14 +320,15 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
             <button
               type="button"
               onClick={() => { setEditingWalletId(null); setForm({ name: '', balance: '' }); setWalletError(''); setShowModal(true); }}
-              className={PRIMARY_BTN}
+              className={CINEMA_PRIMARY_BTN}
             >
               <Plus size={15} />
               <span>{appT.wallets.addWallet}</span>
             </button>
           </>
         }
-        stats={metricCards}
+        title={appT.wallets.heroTitle}
+        cards={metricCards}
       />
 
       {walletNotice && (

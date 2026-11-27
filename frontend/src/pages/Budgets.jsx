@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { getActiveCycleRange, isDateInCycleRange, isTransferTx, money, normalizeAmountInput } from '../utils/helpers';
 import { useI18n } from '../i18n/I18nContext';
-import PageTitle, { PRIMARY_BTN } from '../components/ui/PageTitle';
+import CinemaHeroBanner, { CINEMA_PRIMARY_BTN } from '../components/CinemaHeroBanner';
 
 /**
  * Halaman Anggaran Belanja per kategori dengan pemantauan siklus gajian aktif.
@@ -64,6 +64,7 @@ export default function Budgets({ data, paydayCycle = 25, notifyBudget80 = true,
       detail: tr(appT.budgets.cards.limit.detail, { count: data.budgets?.length || 0 }),
       value: money(totalBudgetLimit),
       icon: SlidersHorizontal,
+      insight: tr(appT.budgets.cards.limit.insight, { amount: money(totalBudgetLimit) }),
     },
     {
       id: 'spent',
@@ -71,6 +72,7 @@ export default function Budgets({ data, paydayCycle = 25, notifyBudget80 = true,
       detail: tr(appT.budgets.cards.spent.detail, { percent: totalBudgetLimit ? Math.round((totalBudgetSpent / totalBudgetLimit) * 100) : 0 }),
       value: money(totalBudgetSpent),
       icon: ArrowUpRight,
+      insight: tr(appT.budgets.cards.spent.insight, { amount: money(totalBudgetSpent) }),
     },
     {
       id: 'safe',
@@ -78,25 +80,26 @@ export default function Budgets({ data, paydayCycle = 25, notifyBudget80 = true,
       detail: appT.budgets.cards.safe.detail,
       value: money(Math.max(0, totalBudgetLimit - totalBudgetSpent)),
       icon: ShieldCheck,
+      insight: tr(appT.budgets.cards.safe.insight, { amount: money(Math.max(0, totalBudgetLimit - totalBudgetSpent)) }),
     },
   ];
 
   return (
     <div className="space-y-6">
-      <PageTitle
-        title={appT.budgets.heroTitle}
-        subtitle={appT.budgets.heroBadge}
+      <CinemaHeroBanner
+        badge={appT.budgets.heroBadge}
         actions={
           <button
             type="button"
             onClick={onOpenBudgetModal}
-            className={PRIMARY_BTN}
+            className={CINEMA_PRIMARY_BTN}
           >
             <Plus size={15} />
             <span>{appT.budgets.createBtn}</span>
           </button>
         }
-        stats={budgetMetricCards}
+        title={appT.budgets.heroTitle}
+        cards={budgetMetricCards}
       />
 
       {cycleIncome > 0 && categorySuggestions.length > 0 && (
@@ -150,7 +153,7 @@ export default function Budgets({ data, paydayCycle = 25, notifyBudget80 = true,
           <button
             type="button"
             onClick={onOpenBudgetModal}
-            className={`mt-4 ${PRIMARY_BTN}`}
+            className={`mt-4 ${CINEMA_PRIMARY_BTN}`}
           >
             <Plus size={14} />
             <span>{appT.budgets.createBtn}</span>

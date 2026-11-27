@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { money } from '../utils/helpers';
 import { useI18n } from '../i18n/I18nContext';
-import PageTitle, { PRIMARY_BTN } from '../components/ui/PageTitle';
+import CinemaHeroBanner, { CINEMA_PRIMARY_BTN } from '../components/CinemaHeroBanner';
 
 /**
  * Halaman Target Tabungan (Impian finansial & progres akumulasi dana).
@@ -28,6 +28,7 @@ export default function Goals({ data, onOpenCreateGoal, onOpenEditGoal, onDelete
       detail: appT.goals.cards.current.detail,
       value: money(totalGoalsCurrent),
       icon: Coins,
+      insight: tr(appT.goals.cards.current.insight, { amount: money(totalGoalsCurrent) }),
     },
     {
       id: 'target',
@@ -35,6 +36,7 @@ export default function Goals({ data, onOpenCreateGoal, onOpenEditGoal, onDelete
       detail: tr(appT.goals.cards.target.detail, { count: data.goals?.length || 0 }),
       value: money(totalGoalsTarget),
       icon: Target,
+      insight: tr(appT.goals.cards.target.insight, { amount: money(totalGoalsTarget) }),
     },
     {
       id: 'percent',
@@ -42,25 +44,26 @@ export default function Goals({ data, onOpenCreateGoal, onOpenEditGoal, onDelete
       detail: appT.goals.cards.percent.detail,
       value: `${avgGoalPercent}%`,
       icon: ShieldCheck,
+      insight: tr(appT.goals.cards.percent.insight, { percent: avgGoalPercent }),
     },
   ];
 
   return (
     <div className="space-y-6">
-      <PageTitle
-        title={appT.goals.heroTitle}
-        subtitle={appT.goals.heroBadge}
+      <CinemaHeroBanner
+        badge={appT.goals.heroBadge}
         actions={
           <button
             type="button"
             onClick={onOpenCreateGoal}
-            className={PRIMARY_BTN}
+            className={CINEMA_PRIMARY_BTN}
           >
             <Plus size={15} />
             <span>{appT.goals.addBtn}</span>
           </button>
         }
-        stats={goalMetricCards}
+        title={appT.goals.heroTitle}
+        cards={goalMetricCards}
       />
 
       {(data.goals || []).length === 0 ? (
@@ -73,7 +76,7 @@ export default function Goals({ data, onOpenCreateGoal, onOpenEditGoal, onDelete
           <button
             type="button"
             onClick={onOpenCreateGoal}
-            className={`mt-4 ${PRIMARY_BTN}`}
+            className={`mt-4 ${CINEMA_PRIMARY_BTN}`}
           >
             <Plus size={14} />
             <span>{appT.goals.addBtn}</span>

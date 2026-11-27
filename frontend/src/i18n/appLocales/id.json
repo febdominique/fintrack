@@ -121,18 +121,22 @@
   "dashboard": {
     "heroTitle": "Mulai Perjalanan Anda",
     "addTx": "Tambah Transaksi",
+    "goTo": "Ke {target} →",
     "cards": {
       "balance": {
         "label": "Total Saldo Kas",
-        "detail": "Akumulasi seluruh dompet & kas bersih"
+        "detail": "Akumulasi seluruh dompet & kas bersih",
+        "insight": "Saldo kas gabungan dari semua rekening & dompet Anda siap digunakan."
       },
       "income": {
         "label": "Pemasukan Bulan Ini",
-        "detail": "Periode aktif: {month}"
+        "detail": "Periode aktif: {month}",
+        "insight": "Total pemasukan yang berhasil dicatat pada periode {month}."
       },
       "expense": {
         "label": "Pengeluaran Bulan Ini",
-        "detail": "Sisa arus kas: {net}"
+        "detail": "Sisa arus kas: {net}",
+        "insight": "Sisa arus kas bersih (pemasukan - pengeluaran): {net}."
       }
     },
     "chartCashflowTitle": "Arus kas tahun ini",
@@ -166,15 +170,19 @@
     "cards": {
       "totalBalance": {
         "label": "Total Saldo Semua Dompet",
-        "detail": "Saldo kas aktif siap digunakan"
+        "detail": "Saldo kas aktif siap digunakan",
+        "insight": "Saldo gabungan dari seluruh rekening & dompet Anda saat ini berjumlah {amount}."
       },
       "connected": {
         "label": "Dompet Terhubung",
         "detail": "Bank, Dompet Digital & Kas Tunai",
-        "value": "{count} Akun"
+        "value": "{count} Akun",
+        "insight": "Tersambung dengan {count} pos rekening finansial yang tersinkronisasi otomatis."
       },
       "topWallet": {
-        "label": "Dompet Saldo Tertinggi"
+        "label": "Dompet Saldo Tertinggi",
+        "insight": "Dompet dengan saldo aktif terbesar saat ini adalah {name} sebesar {amount}.",
+        "emptyInsight": "Tambahkan dompet pertama Anda untuk mulai melacak saldo."
       }
     },
     "editTitle": "Edit Dompet",
@@ -220,15 +228,18 @@
       "all": {
         "label": "Total Transaksi",
         "detail": "Tersinkronisasi otomatis",
-        "value": "{count} Aktivitas"
+        "value": "{count} Aktivitas",
+        "insight": "Menampilkan seluruh riwayat transaksi pemasukan dan pengeluaran yang tercatat."
       },
       "income": {
         "label": "Total Pemasukan",
-        "detail": "Akumulasi arus masuk"
+        "detail": "Akumulasi arus masuk",
+        "insight": "Total akumulasi dana masuk sebesar {amount} dari seluruh rekening dompet."
       },
       "expense": {
         "label": "Total Pengeluaran",
-        "detail": "Akumulasi arus keluar"
+        "detail": "Akumulasi arus keluar",
+        "insight": "Total pengeluaran tercatat sebesar {amount} untuk berbagai pos kebutuhan."
       }
     },
     "searchLabel": "Cari transaksi, kategori, atau dompet",
@@ -244,15 +255,18 @@
     "cards": {
       "limit": {
         "label": "Total Limit Anggaran",
-        "detail": "{count} Kategori aktif"
+        "detail": "{count} Kategori aktif",
+        "insight": "Total batas plafon belanja bulanan Anda dari seluruh pos kategori adalah {amount}."
       },
       "spent": {
         "label": "Anggaran Terpakai",
-        "detail": "{percent}% terpakai"
+        "detail": "{percent}% terpakai",
+        "insight": "Pengeluaran aktual yang sudah terpakai saat ini mencapai {amount}."
       },
       "safe": {
         "label": "Sisa Kuota Aman",
-        "detail": "Cadangan kuota belanja"
+        "detail": "Cadangan kuota belanja",
+        "insight": "Sisa anggaran belanja yang masih aman digunakan bulan ini adalah {amount}."
       }
     },
     "editTitle": "Edit Anggaran",
@@ -282,15 +296,18 @@
     "cards": {
       "current": {
         "label": "Dana Terkumpul",
-        "detail": "Dari total semua impian"
+        "detail": "Dari total semua impian",
+        "insight": "Total tabungan yang sudah terkumpul sejauh ini mencapai {amount}."
       },
       "target": {
         "label": "Target Keseluruhan",
-        "detail": "{count} Sasaran impian"
+        "detail": "{count} Sasaran impian",
+        "insight": "Akumulasi total target dana untuk seluruh impian finansial Anda adalah {amount}."
       },
       "percent": {
         "label": "Rata-rata Capaian",
-        "detail": "Tingkat progres tabungan"
+        "detail": "Tingkat progres tabungan",
+        "insight": "Secara rata-rata, progres tabungan Anda saat ini berada di angka {percent}% menuju terwujud."
       }
     },
     "itemType": "Target Finansial",
@@ -326,15 +343,18 @@
         "label": "Sisa Arus Kas Bersih",
         "currentBalanceLabel": "Total Saldo Saat Ini",
         "periodLabel": "Arus Kas Bersih Periode",
-        "detail": "Dana kas aktif saat ini"
+        "detail": "Dana kas aktif saat ini",
+        "insight": "Sisa akumulasi arus kas riil yang tersedia saat ini setelah memperhitungkan seluruh transaksi."
       },
       "incomeWallets": {
         "label": "Total Pemasukan (+ Saldo)",
-        "detail": "Saldo awal {amount}"
+        "detail": "Saldo awal {amount}",
+        "insight": "Akumulasi total dana masuk ditambah saldo awal dompet sebesar {amount}."
       },
       "expenseTotal": {
         "label": "Total Pengeluaran",
-        "detail": "Akumulasi transaksi keluar"
+        "detail": "Akumulasi transaksi keluar",
+        "insight": "Total realisasi pengeluaran yang telah dicatat mencapai {amount}."
       }
     },
     "breakdownTitle": "Rincian Pengeluaran Berdasarkan Kategori",
@@ -380,6 +400,25 @@
   "settings": {
     "heroBadge": "Akun, Keamanan & Preferensi",
     "heroTitle": "Pengaturan Akun & Preferensi",
+    "cards": {
+      "userProfile": {
+        "label": "Profil Pengguna",
+        "insight": "Portofolio finansial atas nama {name} tersinkronisasi otomatis."
+      },
+      "security": {
+        "label": "Keamanan Akun",
+        "pinActiveValue": "PIN Aktif",
+        "pinUnsetValue": "PIN Belum Diatur",
+        "privacyOnDetail": "Mode Privasi Aktif",
+        "privacyOffDetail": "Mode Privasi Nonaktif",
+        "insight": "Kelola PIN keamanan 6-digit dan Mode Privasi Saldo di tab Keamanan & Privasi."
+      },
+      "preferences": {
+        "label": "Preferensi Aktif",
+        "detail": "Siklus gajian: Tgl {day}",
+        "insight": "Mata uang utama {currency} dengan siklus gajian setiap tanggal {day}."
+      }
+    },
     "tabs": {
       "profil": "Profil & Akun",
       "preferensi": "Preferensi Finansial",
@@ -554,6 +593,20 @@
   "help": {
     "heroBadge": "Pusat Panduan & FAQ Sistem",
     "heroTitle": "Pusat Bantuan",
+    "cards": {
+      "faq": {
+        "label": "Tanya Jawab (FAQ)",
+        "detail": "Panduan cepat penggunaan fitur",
+        "value": "FAQ Sistem",
+        "insight": "Temukan jawaban atas pertanyaan umum mengenai transaksi, dompet, anggaran, dan cadangan data."
+      },
+      "guides": {
+        "label": "Panduan Alur Sistem",
+        "detail": "Langkah operasional utama",
+        "value": "Alur Kerja",
+        "insight": "Pelajari alur pencatatan arus kas, pengelolaan anggaran, dan keamanan cadangan data."
+      }
+    },
     "tabs": {
       "faq": "Tanya Jawab (FAQ)",
       "panduan": "Panduan Alur Sistem"

@@ -6,6 +6,7 @@ import {
 import { authService } from '../services/authService';
 import { apiErrorMessage } from '../services/api';
 import { useI18n } from '../i18n/I18nContext';
+import LoginShowreelStage from '../components/auth/LoginShowreelStage';
 import RegisterWizard from '../components/auth/RegisterWizard';
 import { LanguageModal, LegalModal } from '../components/auth/AuthModals';
 
@@ -22,7 +23,13 @@ export default function Login({ onLogin }) {
     tr
   } = useI18n();
 
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
   const [showLangModal, setShowLangModal] = useState(false);
+  const [langPulseKey, setLangPulseKey] = useState(0);
   const [langSearch, setLangSearch] = useState('');
   const [legalModal, setLegalModal] = useState(null);
   const [loginSubmitting, setLoginSubmitting] = useState(false);
@@ -97,6 +104,18 @@ export default function Login({ onLogin }) {
   const [forgotError, setForgotError] = useState('');
   const [forgotSuccess, setForgotSuccess] = useState('');
   const [isSendingForgot, setIsSendingForgot] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updateMotionPref = () => setPrefersReducedMotion(mediaQuery.matches);
+    updateMotionPref();
+    if (typeof mediaQuery.addEventListener === 'function') {
+      mediaQuery.addEventListener('change', updateMotionPref);
+      return () => mediaQuery.removeEventListener('change', updateMotionPref);
+    }
+    return undefined;
+  }, []);
 
   useEffect(() => {
     if (!showLangModal && !legalModal) return undefined;
@@ -232,45 +251,71 @@ export default function Login({ onLogin }) {
     }
   };
 
+  // Interactive circular language button styled for the full-bleed dark cinema HUD
   const languageButton = (
     <button
       type="button"
-      onClick={() => setShowLangModal(true)}
+      onClick={() => {
+        setLangPulseKey((k) => k + 1);
+        setShowLangModal(true);
+      }}
       aria-haspopup="dialog"
       aria-expanded={showLangModal}
       aria-label={tr(t.locationSelectorAria, { country: currentLocation.country, language: currentLocation.name })}
+      className="group relative inline-flex h-11 w-11 items-center justify-center rounded-full cursor-pointer focus-visible:outline-none"
       title={tr(t.locationSelectorAria, { country: currentLocation.country, language: currentLocation.name })}
-      className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] px-3 text-xs font-bold uppercase tracking-wider text-white hover:border-cyan-400/50 hover:bg-white/[0.1] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
     >
-      <span>{currentLocation.flag}</span>
-      <span>{(currentLocation.lang || currentLocation.code || 'ID').toUpperCase()}</span>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-full bg-cyan-400/30 blur-md opacity-0 scale-75 transition-all duration-300 group-hover:opacity-100 group-hover:scale-115"
+      />
+      {langPulseKey > 0 && (
+        <span
+          key={`ripple-${langPulseKey}`}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0.5 rounded-full border-2 border-cyan-400/80 animate-lang-ripple"
+        />
+      )}
+      <span
+        key={`pill-${langPulseKey}`}
+        className={`relative inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border text-xs font-extrabold uppercase tracking-wider transition-all duration-200 ease-out group-focus-visible:ring-2 group-focus-visible:ring-cyan-400 group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-[#040714] ${
+          langPulseKey > 0 ? 'animate-lang-pop' : ''
+        } ${
+          showLangModal
+            ? 'border-cyan-300 bg-gradient-to-br from-cyan-400 to-blue-600 text-slate-950 shadow-[0_8px_24px_-4px_rgba(56,189,248,0.65)] scale-95'
+            : 'border-white/20 bg-gradient-to-b from-white/15 to-white/[0.05] text-white backdrop-blur-md shadow-[0_6px_18px_-4px_rgba(2,6,23,0.7),inset_0_1px_0_rgba(255,255,255,0.28)] group-hover:-translate-y-0.5 group-hover:scale-105 group-hover:border-cyan-400/70 group-hover:from-cyan-400 group-hover:to-blue-600 group-hover:text-slate-950 group-hover:shadow-[0_10px_24px_-4px_rgba(56,189,248,0.55)] group-active:translate-y-0 group-active:scale-90'
+        }`}
+      >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-x-4 top-0 h-full -translate-x-full skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/45 to-transparent transition-transform duration-500 ease-out group-hover:translate-x-full"
+        />
+        <span key={currentLocation.lang || currentLocation.code} className="relative animate-lang-code">
+          {(currentLocation.lang || currentLocation.code || 'ID').toUpperCase()}
+        </span>
+      </span>
     </button>
   );
 
   return (
     <>
-      <main
-        aria-label={t?.brand || 'FinTrack'}
-        className="min-h-dvh w-full bg-[#040714] text-white flex flex-col selection:bg-cyan-400 selection:text-slate-950"
+      <LoginShowreelStage
+        t={t}
+        tr={tr}
+        prefersReducedMotion={prefersReducedMotion}
+        headerRight={languageButton}
       >
-        <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-5 py-4 sm:px-8">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/[0.05]">
-              <img src="/logo-ft.png?v=6" alt="FinTrack Logo" className="h-6 w-6 object-contain" />
-            </div>
-            <p className="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">
-              {t?.brand || 'FinTrack'}
-            </p>
-          </div>
-          {languageButton}
-        </header>
-
-        <div className="flex flex-1 items-center justify-center px-4 py-6 sm:px-6">
+        {/* Unified Floating Dark-Glass Auth Card (no white right panel!) */}
+        <div
+          className={`relative w-full max-h-[calc(100dvh-92px)] overflow-y-auto rounded-[28px] border border-white/[0.13] bg-[#081026]/72 p-5 sm:p-7 text-white backdrop-blur-2xl shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.14)] transition-all duration-300 sr-kinetic-up ${
+            isRegister ? 'max-w-[465px]' : 'max-w-[415px]'
+          }`}
+        >
+          {/* Subtle Top Luminescent Edge */}
           <div
-            className={`relative w-full rounded-3xl border border-white/[0.12] bg-[#081026] p-6 sm:p-7 text-white shadow-2xl ${
-              isRegister ? 'max-w-[465px]' : 'max-w-[415px]'
-            }`}
-          >
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/75 to-transparent"
+          />
 
           {/* Title Header */}
           <div className="text-center">
@@ -732,9 +777,8 @@ export default function Login({ onLogin }) {
               onOpenLegal={setLegalModal}
             />
           )}
-          </div>
         </div>
-      </main>
+      </LoginShowreelStage>
 
       <LanguageModal
         open={showLangModal}

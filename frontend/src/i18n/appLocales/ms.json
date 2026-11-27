@@ -29,9 +29,7 @@
       "Dis"
     ],
     "chartK": "rb",
-    "chartM": "jt",
-    "yes": "Ya",
-    "no": "Tidak"
+    "chartM": "jt"
   },
   "api": {
     "genericError": "Ralat telah berlaku. Sila cuba lagi.",
@@ -388,24 +386,6 @@
   },
   "settings": {
     "heroBadge": "Akaun, Keselamatan & Keutamaan",
-    "loadDemoBtn": "Muatkan Data Contoh",
-    "demoConfirmAlert": "Memuatkan data contoh akan menggantikan semua dompet, transaksi, belanjawan dan sasaran simpanan semasa anda. Teruskan?",
-    "demoLoadedAlert": "Data contoh berjaya dimuatkan! Semua carta dan jadual telah diisi.",
-    "demoData": {
-      "walletBank1": "Akaun Bank Utama",
-      "walletBank2": "Akaun Bank Simpanan",
-      "walletEwallet": "E-Dompet",
-      "walletCash": "Tunai",
-      "txSalary": "Gaji Bulanan Jurutera Perisian",
-      "txFreelance": "Bonus Projek Bebas UI/UX",
-      "txGroceries": "Belanja Pasar Raya & Keperluan Rumah",
-      "txLunch": "Makan Tengah Hari & Kopi Mingguan",
-      "txBills": "Bil Elektrik & Internet Gentian",
-      "txTransport": "Petrol & Tol Pengangkutan",
-      "goalLaptop": "MacBook Pro M3 Max",
-      "goalEmergency": "Dana Kecemasan 6 Bulan",
-      "goalVacation": "Percutian Akhir Tahun ke Jepun"
-    },
     "heroTitle": "Tetapan Akaun & Keutamaan",
     "cards": {
       "userProfile": {
@@ -430,7 +410,6 @@
       "profil": "Profil & Akaun",
       "preferensi": "Keutamaan Kewangan",
       "keamanan": "Keselamatan & Privasi",
-      "notifikasi": "Pemberitahuan & Amaran",
       "data": "Sandaran & Pemulihan"
     },
     "profile": {
@@ -535,9 +514,7 @@
       "quota80Title": "Amaran Kuota >80%",
       "quota80Desc": "Beri amaran apabila perbelanjaan menghampiri had kategori",
       "lowBalanceTitle": "Amaran Baki Rendah",
-      "lowBalanceDesc": "Beri amaran apabila jumlah tunai di bawah {amount}",
-      "hintText": "Simpan tetapan pemberitahuan ke akaun anda.",
-      "saveBtn": "Simpan Pemberitahuan"
+      "lowBalanceDesc": "Beri amaran apabila jumlah tunai di bawah {amount}"
     },
     "backup": {
       "exportTitle": "Eksport Sandaran Data (JSON)",
@@ -622,18 +599,11 @@
         "detail": "Langkah operasi utama",
         "value": "Aliran Kerja",
         "insight": "Pelajari aliran catatan tunai, pengurusan belanjawan dan keselamatan sandaran data."
-      },
-      "downloads": {
-        "label": "Pusat Muat Turun",
-        "detail": "Manual, Ringkasan & Templat CSV",
-        "value": "3 Dokumen",
-        "insight": "Muat turun panduan pengguna, ringkasan 50/30/20 dan contoh templat CSV."
       }
     },
     "tabs": {
       "faq": "Soalan Lazim (FAQ)",
-      "panduan": "Panduan Aliran Sistem",
-      "unduhan": "Pusat Muat Turun"
+      "panduan": "Panduan Aliran Sistem"
     },
     "searchLabel": "Cari penyelesaian masalah",
     "searchPlaceholder": "Cari penyelesaian untuk transaksi, dompet, cetakan...",
@@ -721,10 +691,6 @@
         "a": "Buka menu \"Sasaran Simpanan\" dan klik \"Tambah Sasaran Simpanan\". Tetapkan nama sasaran, jumlah sasaran dan jumlah terkumpul semasa."
       }
     ],
-    "helpfulQuestion": "Adakah jawapan ini membantu?",
-    "helpfulThanks": "Terima kasih atas maklum balas anda!",
-    "copySuccessAlert": "Teks penyelesaian berjaya disalin ke papan keratan!",
-    "copyBtn": "Salin Penyelesaian",
     "tryReady": "Bersedia untuk mencuba?",
     "guides": [
       {
@@ -829,38 +795,6 @@
       }
     ],
     "guideFallbackTitle": "Panduan Aliran Sistem FinTrack",
-    "guideFallbackDesc": "Pilih topik di sebelah kiri untuk membaca panduan langkah demi langkah.",
-    "downloads": {
-      "title": "Pusat Muat Turun Rasmi",
-      "subtitle": "Muat turun manual pengguna, panduan ringkas 50/30/20 dan contoh templat CSV transaksi.",
-      "downloadBtn": "Muat Turun",
-      "errorAlert": "Gagal memuat turun dokumen: {msg}",
-      "items": [
-        {
-          "title": "Buku Manual Lengkap Pengguna (.txt)",
-          "desc": "Dokumentasi aliran kerja dan ciri utama FinTrack.",
-          "type": "manual"
-        },
-        {
-          "title": "Panduan Ringkas Belanjawan 50/30/20 (.txt)",
-          "desc": "Panduan pembahagian keperluan asas, gaya hidup dan simpanan.",
-          "type": "cheatsheet"
-        },
-        {
-          "title": "Contoh Templat CSV Transaksi (.csv)",
-          "desc": "Format hamparan contoh untuk rujukan catatan transaksi.",
-          "type": "template"
-        }
-      ],
-      "files": {
-        "manualName": "FinTrack_Manual_Pengguna_MS.txt",
-        "manualContent": "=====================================================\nPANDUAN PENGGUNA FINTRACK (PENGURUSAN KEWANGAN)\n=====================================================\n\n1. PENGENALAN\nFinTrack ialah aplikasi kewangan peribadi untuk merekodkan\naliran tunai, mengurus pelbagai dompet, mengawal belanjawan, dan\nmenjana laporan kewangan terperinci.\n\n2. CIRI UTAMA\n- Papan Pemuka Ringkasan Aliran Tunai\n- Pengurusan Pelbagai Dompet (Bank, E-Dompet, Tunai)\n- Rekod Transaksi Pendapatan & Perbelanjaan\n- Had Belanjawan Kategori & Penjejakan Sasaran Simpanan\n- Cetak Laporan & Eksport/Import Sandaran JSON\n\n3. PANDUAN OPERASI PANTAS\n- Tambah Transaksi: Buka 'Transaksi' -> Klik '+ Tambah Transaksi'.\n- Tambah Dompet: Buka 'Dompet' -> Klik '+ Tambah Dompet Baharu'.\n- Tetapkan Belanjawan: Buka 'Belanjawan' untuk had bulanan mengikut kategori.\n- Sandaran/Pulih: Buka 'Tetapan' -> Tab 'Sandaran & Pemulihan'.\n",
-        "cheatsheetName": "FinTrack_Panduan_Bajet_50_30_20_MS.txt",
-        "cheatsheetContent": "=====================================================\nPANDUAN RINGKAS KAEDAH BELANJAWAN 50/30/20 FINTRACK\n=====================================================\n\n1. 50% KEPERLUAN ASAS (NEEDS)\nPerbelanjaan wajib sara hidup:\n- Makanan asas & barangan dapur bulanan\n- Bil elektrik, air, internet, & sewa rumah\n- Pengangkutan kerja (minyak, tol, pengangkutan awam)\n- Kesihatan, insurans, & ubat berkala\n\n2. 30% KEHENDAK & GAYA HIDUP (WANTS)\nPerbelanjaan rekreasi fleksibel:\n- Langganan penstriman & hiburan\n- Makan di restoran / kafe\n- Hobi & pembelian peribadi\n- Percutian hujung minggu & riadah\n\n3. 20% SIMPANAN & PELABURAN (SAVINGS)\nPerancangan masa depan kewangan:\n- Dana kecemasan (sekurang-kurangnya 3-6 bulan belanja wajib)\n- Pelaburan terancang (saham, dana unit amanah, emas)\n- Simpanan sasaran pembelian aset jangka panjang\n",
-        "templateName": "FinTrack_Templat_Transaksi_MS.csv",
-        "templateContent": "Tarikh,Tajuk_Transaksi,Kategori,Jenis,Jumlah,Dompet\n2026-11-11,Gaji Bulanan Jurutera Perisian,Gaji,Pendapatan,10500000,Bank Utama\n2026-11-11,Bonus Projek Bebas UI/UX,Kerja Bebas,Pendapatan,4500000,Bank Simpanan\n2026-11-11,Belanja Pasar Raya Bulanan,Membeli-belah,Perbelanjaan,1250000,Bank Utama\n2026-11-11,Makan Tengah Hari & Kopi,Makanan,Perbelanjaan,420000,E-Dompet\n2026-11-11,Bil Elektrik & Internet,Bil,Perbelanjaan,850000,Bank Simpanan\n2026-11-11,Petrol & Tol Harian,Pengangkutan,Perbelanjaan,350000,E-Dompet\n"
-      }
-    },
-    "copiedBtn": "Disalin"
+    "guideFallbackDesc": "Pilih topik di sebelah kiri untuk membaca panduan langkah demi langkah."
   }
 }

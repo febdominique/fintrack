@@ -29,9 +29,7 @@
       "Des"
     ],
     "chartK": "rb",
-    "chartM": "jt",
-    "yes": "Ya",
-    "no": "Tidak"
+    "chartM": "jt"
   },
   "api": {
     "genericError": "Terjadi kesalahan. Silakan coba lagi.",
@@ -388,24 +386,6 @@
   },
   "settings": {
     "heroBadge": "Akun, Keamanan & Preferensi",
-    "loadDemoBtn": "Isi Data Contoh Sekarang",
-    "demoConfirmAlert": "Memuat data contoh akan menimpa seluruh dompet, transaksi, anggaran, dan target tabungan Anda saat ini. Lanjutkan?",
-    "demoLoadedAlert": "Data contoh berhasil dimuat! Semua grafik dan tabel terisi lengkap.",
-    "demoData": {
-      "walletBank1": "BCA Utama",
-      "walletBank2": "Mandiri Prioritas",
-      "walletEwallet": "GoPay / OVO",
-      "walletCash": "Uang Tunai",
-      "txSalary": "Gaji Bulanan Software Engineer",
-      "txFreelance": "Bonus Proyek Freelance UI/UX",
-      "txGroceries": "Belanja Supermarket & Kebutuhan Rumah",
-      "txLunch": "Makan Siang & Kopi Mingguan",
-      "txBills": "Tagihan Listrik & WiFi Fiber Optic",
-      "txTransport": "Bensin & Tol Transportasi",
-      "goalLaptop": "MacBook Pro M3 Max",
-      "goalEmergency": "Dana Darurat 6 Bulan",
-      "goalVacation": "Liburan Akhir Tahun ke Jepang"
-    },
     "heroTitle": "Pengaturan Akun & Preferensi",
     "cards": {
       "userProfile": {
@@ -430,7 +410,6 @@
       "profil": "Profil & Akun",
       "preferensi": "Preferensi Finansial",
       "keamanan": "Keamanan & Privasi",
-      "notifikasi": "Notifikasi & Peringatan",
       "data": "Cadangan & Pemulihan"
     },
     "profile": {
@@ -535,9 +514,7 @@
       "quota80Title": "Peringatan Kuota >80%",
       "quota80Desc": "Beri peringatan saat belanja mendekati batas plafon",
       "lowBalanceTitle": "Peringatan Saldo Kritis",
-      "lowBalanceDesc": "Beri peringatan saat total kas < {amount}",
-      "hintText": "Simpan pengaturan notifikasi ke akun Anda.",
-      "saveBtn": "Simpan Notifikasi"
+      "lowBalanceDesc": "Beri peringatan saat total kas < {amount}"
     },
     "backup": {
       "exportTitle": "Ekspor Cadangan Data (JSON)",
@@ -622,18 +599,11 @@
         "detail": "Langkah operasional utama",
         "value": "Alur Kerja",
         "insight": "Pelajari alur pencatatan arus kas, pengelolaan anggaran, dan keamanan cadangan data."
-      },
-      "downloads": {
-        "label": "Pusat Unduhan",
-        "detail": "Manual, Panduan Ringkas & Template CSV",
-        "value": "3 Dokumen",
-        "insight": "Unduh panduan pengguna, ringkasan 50/30/20, dan contoh template CSV."
       }
     },
     "tabs": {
       "faq": "Tanya Jawab (FAQ)",
-      "panduan": "Panduan Alur Sistem",
-      "unduhan": "Pusat Unduhan"
+      "panduan": "Panduan Alur Sistem"
     },
     "searchLabel": "Cari solusi kendala",
     "searchPlaceholder": "Cari solusi kendala transaksi, dompet, cetak...",
@@ -721,10 +691,6 @@
         "a": "Masuk ke menu \"Target Tabungan\", klik tombol \"+ Tambah Target Impian\". Tentukan nama tujuan (misal: \"Dana Darurat 6 Bulan\"), target nominal, dan jumlah yang sudah terkumpul. FinTrack akan menampilkan persentase progres secara otomatis."
       }
     ],
-    "helpfulQuestion": "Apakah jawaban ini membantu?",
-    "helpfulThanks": "Terima kasih atas tanggapan Anda!",
-    "copySuccessAlert": "Teks tanya jawab berhasil disalin ke papan klip!",
-    "copyBtn": "Salin Solusi",
     "tryReady": "Siap mencoba di sistem Anda?",
     "guides": [
       {
@@ -829,38 +795,6 @@
       }
     ],
     "guideFallbackTitle": "Panduan Alur Sistem FinTrack",
-    "guideFallbackDesc": "Pilih topik di samping kiri untuk membaca alur langkah demi langkah.",
-    "downloads": {
-      "title": "Pusat Unduhan Resmi",
-      "subtitle": "Unduh file panduan manual, ringkasan anggaran 50/30/20, dan contoh format CSV transaksi.",
-      "downloadBtn": "Unduh",
-      "errorAlert": "Gagal mengunduh dokumen: {msg}",
-      "items": [
-        {
-          "title": "Buku Manual Lengkap Pengguna (.txt)",
-          "desc": "Dokumentasi alur kerja dan fitur utama FinTrack.",
-          "type": "manual"
-        },
-        {
-          "title": "Panduan Ringkas Pola Anggaran 50/30/20 (.txt)",
-          "desc": "Panduan pembagian pos primer, gaya hidup, dan tabungan.",
-          "type": "cheatsheet"
-        },
-        {
-          "title": "Contoh Template CSV Mutasi Transaksi (.csv)",
-          "desc": "Format contoh spreadsheet untuk referensi pencatatan transaksi.",
-          "type": "template"
-        }
-      ],
-      "files": {
-        "manualName": "FinTrack_Manual_Panduan_Pengguna.txt",
-        "manualContent": "=====================================================\nPANDUAN PENGGUNA FINTRACK (FINANCIAL MANAGEMENT)\n=====================================================\n\n1. PENDAHULUAN\nFinTrack adalah aplikasi keuangan pribadi untuk mencatat mutasi\narus kas, mengelola multi-rekening, mengontrol anggaran, dan\nmenghasilkan laporan keuangan.\n\n2. FITUR UTAMA\n- Dashboard Ringkasan Arus Kas\n- Manajemen Multi-Dompet (Bank, Dompet Digital, Kas Tunai)\n- Pencatatan Mutasi Arus Kas (Pemasukan & Pengeluaran)\n- Batas Anggaran Kategori & Pelacakan Target Tabungan\n- Cetak Laporan & Ekspor/Impor Cadangan JSON\n\n3. PANDUAN PENGOPERASIAN\n- Menambah Transaksi: Buka menu 'Transaksi' -> Klik '+ Tambah Transaksi'.\n- Menambah Rekening: Buka menu 'Dompet' -> Klik '+ Tambah Dompet Baru'.\n- Mengatur Anggaran: Buka menu 'Anggaran' untuk menambah batas per kategori.\n- Ekspor/Pulihkan Cadangan: Buka 'Pengaturan' -> Tab 'Cadangan & Pemulihan'.\n",
-        "cheatsheetName": "Panduan_Ringkas_Rasio_Finansial_50_30_20.txt",
-        "cheatsheetContent": "=====================================================\nPANDUAN RINGKAS METODE ANGGARAN 50/30/20 FINTRACK\n=====================================================\n\n1. 50% KEBUTUHAN POKOK (NEEDS)\nPengeluaran wajib untuk kelangsungan hidup:\n- Makanan pokok & belanja kebutuhan bulanan\n- Tagihan listrik, air, internet, & sewa tempat tinggal\n- Transportasi kerja (bensin, tol, transportasi umum)\n- Biaya kesehatan, asuransi, & obat rutin\n\n2. 30% KEINGINAN & GAYA HIDUP (WANTS)\nPengeluaran rekreasional yang fleksibel:\n- Langganan streaming & hiburan\n- Makan di restoran / kafe\n- Belanja hobi & gaya hidup\n- Liburan akhir pekan & rekreasi\n\n3. 20% TABUNGAN & INVESTASI (SAVINGS)\nPengalokasian masa depan finansial:\n- Dana darurat (minimal 3-6 bulan pengeluaran wajib)\n- Investasi terukur (saham, reksadana, emas)\n- Tabungan target pembelian aset jangka panjang\n",
-        "templateName": "Template_Impor_Mutasi_FinTrack.csv",
-        "templateContent": "Tanggal,Judul_Transaksi,Kategori,Tipe,Nominal,Dompet\n2026-11-11,Gaji Bulanan Software Engineer,Gaji,Pemasukan,10500000,BCA Utama\n2026-11-11,Bonus Proyek Freelance UI/UX,Freelance,Pemasukan,4500000,Mandiri Prioritas\n2026-11-11,Belanja Supermarket Kebutuhan Rumah,Belanja,Pengeluaran,1250000,BCA Utama\n2026-11-11,Makan Siang & Kopi Mingguan,Makanan,Pengeluaran,420000,GoPay\n2026-11-11,Tagihan Listrik & Internet,Tagihan,Pengeluaran,850000,Mandiri Prioritas\n2026-11-11,Bensin & Tol Transportasi,Transportasi,Pengeluaran,350000,GoPay\n"
-      }
-    },
-    "copiedBtn": "Solusi Tersalin"
+    "guideFallbackDesc": "Pilih topik di samping kiri untuk membaca alur langkah demi langkah."
   }
 }

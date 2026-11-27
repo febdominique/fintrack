@@ -2,76 +2,25 @@ import React, { useState } from 'react';
 import {
   BookOpen,
   Compass,
-  Download,
   Search,
   X,
   ChevronUp,
   ChevronDown,
-  CheckCircle2,
-  ThumbsUp,
-  ThumbsDown,
-  Copy,
   ExternalLink,
-  FileText,
 } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
 import CinemaHeroBanner from '../components/CinemaHeroBanner';
 
 /**
- * Halaman Bantuan (FAQ, Panduan Alur Sistem, dan Pusat Unduhan).
+ * Halaman Bantuan (FAQ dan Panduan Alur Sistem).
  */
 export default function Help({ setActive }) {
-  const { appT, tr } = useI18n();
+  const { appT } = useI18n();
   const [helpTab, setHelpTab] = useState('faq');
   const [helpSearch, setHelpSearch] = useState('');
   const [helpFaqCategory, setHelpFaqCategory] = useState('all');
   const [openFaq, setOpenFaq] = useState(null);
-  const [faqFeedback, setFaqFeedback] = useState({});
-  const [copiedFaqId, setCopiedFaqId] = useState(null);
   const [activeGuideId, setActiveGuideId] = useState('cashflow');
-
-  const handleFeedbackFaq = (id, type) => {
-    setFaqFeedback((prev) => ({ ...prev, [id]: type }));
-  };
-
-  const handleCopyFaq = async (faq) => {
-    const text = `${faq.q}\n\n${faq.a}`;
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-        setCopiedFaqId(faq.id);
-        setTimeout(() => setCopiedFaqId((prev) => (prev === faq.id ? null : prev)), 2500);
-        return;
-      }
-    } catch {
-      // Lanjut ke pesan gagal di bawah
-    }
-    alert(appT.help.copyErrorAlert || 'Gagal menyalin teks ke clipboard. Silakan salin secara manual.');
-  };
-
-  const handleDownloadManual = (type) => {
-    const files = appT.help.downloads.files || {};
-    const fileMap = {
-      manual: { name: files.manualName, content: files.manualContent, mime: 'text/plain;charset=utf-8' },
-      cheatsheet: { name: files.cheatsheetName, content: files.cheatsheetContent, mime: 'text/plain;charset=utf-8' },
-      template: { name: files.templateName, content: `\uFEFF${files.templateContent || ''}`, mime: 'text/csv;charset=utf-8' },
-    };
-    const chosen = fileMap[type] || fileMap.manual;
-
-    try {
-      const blob = new Blob([chosen.content || ''], { type: chosen.mime });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = chosen.name || 'FinTrack_Document.txt';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-    } catch (err) {
-      alert(tr(appT.help.downloads.errorAlert, { msg: err.message }));
-    }
-  };
 
   const helpMetricCards = [
     {
@@ -92,15 +41,6 @@ export default function Help({ setActive }) {
       icon: Compass,
       insight: appT.help.cards.guides.insight,
     },
-    {
-      id: 'downloads',
-      tab: 'unduhan',
-      label: appT.help.cards.downloads.label,
-      detail: appT.help.cards.downloads.detail,
-      value: appT.help.cards.downloads.value,
-      icon: Download,
-      insight: appT.help.cards.downloads.insight,
-    },
   ];
 
   return (
@@ -118,7 +58,6 @@ export default function Help({ setActive }) {
         {[
           { id: 'faq', label: appT.help.tabs.faq, icon: BookOpen },
           { id: 'panduan', label: appT.help.tabs.panduan, icon: Compass },
-          { id: 'unduhan', label: appT.help.tabs.unduhan, icon: Download },
         ].map((tab) => {
           const TabIcon = tab.icon;
           const isCurrent = helpTab === tab.id;
@@ -199,7 +138,6 @@ export default function Help({ setActive }) {
               })
               .map((faq) => {
                 const isOpen = openFaq === faq.id;
-                const feedback = faqFeedback[faq.id];
                 return (
                   <div
                     key={faq.id}
@@ -222,54 +160,8 @@ export default function Help({ setActive }) {
                     </button>
 
                     {isOpen && (
-                      <div className="px-5 pb-5 pt-1 text-xs text-slate-300 leading-relaxed border-t border-white/[0.08] bg-[#040714]/55 space-y-3">
+                      <div className="px-5 pb-5 pt-1 text-xs text-slate-300 leading-relaxed border-t border-white/[0.08] bg-[#040714]/55">
                         <p className="pt-2">{faq.a}</p>
-
-                        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/[0.08]">
-                          <div className="flex items-center gap-2">
-                            <span className="text-[11px] text-slate-400">{appT.help.helpfulQuestion}</span>
-                            {feedback ? (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400">
-                                <CheckCircle2 size={13} /> {appT.help.helpfulThanks}
-                              </span>
-                            ) : (
-                              <div className="flex items-center gap-1.5">
-                                <button
-                                  type="button"
-                                  onClick={() => handleFeedbackFaq(faq.id, 'yes')}
-                                  className="flex items-center gap-1 rounded-lg bg-white/5 px-2.5 py-1 text-[11px] text-slate-300 hover:bg-emerald-500/20 hover:text-emerald-300 transition-all cursor-pointer"
-                                >
-                                  <ThumbsUp size={12} /> {appT.common.yes}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleFeedbackFaq(faq.id, 'no')}
-                                  className="flex items-center gap-1 rounded-lg bg-white/5 px-2.5 py-1 text-[11px] text-slate-300 hover:bg-rose-500/20 hover:text-rose-300 transition-all cursor-pointer"
-                                >
-                                  <ThumbsDown size={12} /> {appT.common.no}
-                                </button>
-                              </div>
-                            )}
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => handleCopyFaq(faq)}
-                            className={`inline-flex items-center gap-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                              copiedFaqId === faq.id ? 'text-emerald-400' : 'text-cyan-300 hover:text-cyan-200'
-                            }`}
-                          >
-                            {copiedFaqId === faq.id ? (
-                              <>
-                                <CheckCircle2 size={12} /> {appT.help.copiedBtn}
-                              </>
-                            ) : (
-                              <>
-                                <Copy size={12} /> {appT.help.copyBtn}
-                              </>
-                            )}
-                          </button>
-                        </div>
                       </div>
                     )}
                   </div>
@@ -364,49 +256,6 @@ export default function Help({ setActive }) {
                 </div>
               );
             })()}
-          </div>
-        </div>
-      )}
-
-      {helpTab === 'unduhan' && (
-        <div className="max-w-2xl">
-          <div className="rounded-3xl border border-white/[0.11] bg-[#081026]/78 p-6 sm:p-8 backdrop-blur-2xl shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.1)] space-y-6">
-            <div>
-              <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                <Download size={18} className="text-cyan-300" /> {appT.help.downloads.title}
-              </h3>
-              <p className="mt-1 text-xs text-slate-400">
-                {appT.help.downloads.subtitle}
-              </p>
-            </div>
-
-            <div className="space-y-3">
-              {appT.help.downloads.items.map((dl, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 flex items-center justify-between gap-4"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-400/30">
-                      <FileText size={18} />
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold text-white">{dl.title}</p>
-                      <p className="text-[11px] text-slate-400">{dl.desc}</p>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleDownloadManual(dl.type)}
-                    className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 px-3.5 py-2 text-xs font-extrabold text-slate-950 shadow-lg shadow-cyan-500/25 hover:brightness-110 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
-                  >
-                    <Download size={13} />
-                    <span>{appT.help.downloads.downloadBtn}</span>
-                  </button>
-                </div>
-              ))}
-            </div>
           </div>
         </div>
       )}

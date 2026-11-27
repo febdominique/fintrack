@@ -23,8 +23,6 @@ npm run serve
 # Akses di peramban: http://localhost:8000
 ```
 
-> Untuk mencoba data contoh setelah mendaftar & masuk ke aplikasi pada mode development (**Opsi 1: `npm run dev`**), gunakan tombol **Isi Data Contoh Sekarang** pada halaman **Pengaturan** (tombol ini sengaja disembunyikan pada build produksi / Opsi 2, dan `DatabaseSeeder.php` dikosongkan agar aman di produksi).
-
 ---
 
 ## 2. Deployment ke Shared Hosting (cPanel)
@@ -59,7 +57,7 @@ APP_DEBUG=false
 APP_URL=https://domainanda.com
 
 # WAJIB disetel jika server berada di balik Reverse Proxy / Cloudflare / Load Balancer SSL
-# agar tautan verifikasi email bertanda tangan (signed URL) tidak gagal 403 Invalid Signature.
+# agar deteksi skema HTTPS dan IP klien akurat.
 # Isi IP proxy (dipisah koma) atau '*' jika seluruh akses origin hanya lewat proxy tepercaya:
 TRUSTED_PROXIES=*
 
@@ -79,7 +77,7 @@ DB_PASSWORD=password_db_anda
 # DB_BUSY_TIMEOUT=5000
 # DB_JOURNAL_MODE=WAL
 
-# Konfigurasi SMTP untuk pengiriman email verifikasi & reset password produksi:
+# Konfigurasi SMTP untuk pengiriman email reset password produksi:
 MAIL_MAILER=smtp
 MAIL_HOST=smtp.domainanda.com
 MAIL_PORT=587

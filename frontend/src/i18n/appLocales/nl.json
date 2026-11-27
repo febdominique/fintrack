@@ -29,9 +29,7 @@
       "dec"
     ],
     "chartK": "k",
-    "chartM": "M",
-    "yes": "Ja",
-    "no": "Nee"
+    "chartM": "M"
   },
   "api": {
     "genericError": "Er is een fout opgetreden. Probeer het opnieuw.",
@@ -388,24 +386,6 @@
   },
   "settings": {
     "heroBadge": "Account, Beveiliging & Voorkeuren",
-    "loadDemoBtn": "Voorbeeldgegevens laden",
-    "demoConfirmAlert": "Het laden van voorbeeldgegevens overschrijft al uw huidige portemonnees, transacties, budgetten en spaardoelen. Doorgaan?",
-    "demoLoadedAlert": "Voorbeeldgegevens geladen! Alle grafieken en tabellen zijn volledig gevuld.",
-    "demoData": {
-      "walletBank1": "Hoofdbankrekening",
-      "walletBank2": "Spaarrekening",
-      "walletEwallet": "E-wallet",
-      "walletCash": "Contant geld",
-      "txSalary": "Maandsalaris Software Engineer",
-      "txFreelance": "Freelance UI/UX-projectbonus",
-      "txGroceries": "Supermarkt & Huishoudboodschappen",
-      "txLunch": "Wekelijkse Lunch & Koffie",
-      "txBills": "Elektriciteit- & Glasvezelrekening",
-      "txTransport": "Brandstof & Tolkosten",
-      "goalLaptop": "MacBook Pro M3 Max",
-      "goalEmergency": "Noodfonds voor 6 Maanden",
-      "goalVacation": "Eindejaarsvakantie naar Japan"
-    },
     "heroTitle": "Account- & voorkeursinstellingen",
     "cards": {
       "userProfile": {
@@ -430,7 +410,6 @@
       "profil": "Profiel & account",
       "preferensi": "Financiële voorkeuren",
       "keamanan": "Beveiliging & privacy",
-      "notifikasi": "Meldingen & waarschuwingen",
       "data": "Back-up & herstel"
     },
     "profile": {
@@ -535,9 +514,7 @@
       "quota80Title": "Waarschuwing bij >80% quotum",
       "quota80Desc": "Waarschuw wanneer uitgaven het budgetplafond naderen",
       "lowBalanceTitle": "Waarschuwing laag saldo",
-      "lowBalanceDesc": "Waarschuw wanneer totaal kasgeld < {amount} is",
-      "hintText": "Sla meldingsinstellingen op in uw account.",
-      "saveBtn": "Meldingen opslaan"
+      "lowBalanceDesc": "Waarschuw wanneer totaal kasgeld < {amount} is"
     },
     "backup": {
       "exportTitle": "Gegevensback-up exporteren (JSON)",
@@ -622,18 +599,11 @@
         "detail": "Belangrijkste operationele stappen",
         "value": "Werkstromen",
         "insight": "Leer hoe u kasstromen vastlegt, budgetten beheert en gegevensback-ups beveiligt."
-      },
-      "downloads": {
-        "label": "Downloadcentrum",
-        "detail": "Handleiding, spiekbriefje & CSV-sjabloon",
-        "value": "3 documenten",
-        "insight": "Download de gebruikershandleiding, 50/30/20-gids en een CSV-voorbeeldsjabloon."
       }
     },
     "tabs": {
       "faq": "Veelgestelde vragen (FAQ)",
-      "panduan": "Systeemwerkstroomgidsen",
-      "unduhan": "Downloadcentrum"
+      "panduan": "Systeemwerkstroomgidsen"
     },
     "searchLabel": "Zoek oplossingen",
     "searchPlaceholder": "Zoek hulp bij transacties, portemonnees, afdrukken...",
@@ -721,10 +691,6 @@
         "a": "Open Spaardoelen, klik op '+ Spaardoel toevoegen', geef het doel een naam en stel het doelbedrag en het huidige spaarbedrag in. FinTrack volgt automatisch uw voortgangspercentage."
       }
     ],
-    "helpfulQuestion": "Was dit antwoord nuttig?",
-    "helpfulThanks": "Bedankt voor uw feedback!",
-    "copySuccessAlert": "Antwoordtekst gekopieerd naar klembord!",
-    "copyBtn": "Oplossing kopiëren",
     "tryReady": "Klaar om dit in uw systeem te proberen?",
     "guides": [
       {
@@ -829,38 +795,6 @@
       }
     ],
     "guideFallbackTitle": "FinTrack-systeemwerkstroomgids",
-    "guideFallbackDesc": "Selecteer een onderwerp aan de linkerkant om de stapsgewijze handleiding te lezen.",
-    "downloads": {
-      "title": "Officieel downloadcentrum",
-      "subtitle": "Download de gebruikershandleiding, 50/30/20-budgetsamenvatting en het voorbeeld CSV-transactiesjabloon.",
-      "downloadBtn": "Downloaden",
-      "errorAlert": "Downloaden van document mislukt: {msg}",
-      "items": [
-        {
-          "title": "Volledige gebruikershandleiding (.txt)",
-          "desc": "Volledige documentatie van FinTrack-werkstromen en kernfuncties.",
-          "type": "manual"
-        },
-        {
-          "title": "50/30/20-budgetspiekbriefje (.txt)",
-          "desc": "Snelle gids voor verdeling over basisbehoeften, levensstijl en sparen.",
-          "type": "cheatsheet"
-        },
-        {
-          "title": "Voorbeeld CSV-transactiesjabloon (.csv)",
-          "desc": "Voorbeeldspreadsheetindeling als referentie voor transactieregistratie.",
-          "type": "template"
-        }
-      ],
-      "files": {
-        "manualName": "FinTrack_Gebruikershandleiding_NL.txt",
-        "manualContent": "=====================================================\nFINTRACK GEBRUIKERSHANDLEIDING (FINANCIEEL BEHEER)\n=====================================================\n\n1. INLEIDING\nFinTrack is een persoonlijke financiële app om transacties vast\nte leggen, meerdere portemonnees te beheren, budgetten te bewaken en\nfinanciële rapporten te maken.\n\n2. BELANGRIJKSTE FUNCTIES\n- Dashboard met cashflow-overzicht\n- Beheer van meerdere portemonnees (Bank, E-wallet, Contant)\n- Inkomsten- en uitgavenregistratie\n- Budgetlimieten per categorie & spaardoelen\n- Afdrukbare rapporten & JSON back-up/herstel\n\n3. SNELLE BEDIENING\n- Transactie toevoegen: Open 'Transacties' -> '+ Transactie toevoegen'.\n- Portemonnee toevoegen: Open 'Portemonnees' -> '+ Nieuwe portemonnee toevoegen'.\n- Budget instellen: Open 'Budgetten' om maandlimieten in te stellen.\n- Back-up/Herstel: Open 'Instellingen' -> Tab 'Back-up & Herstel'.\n",
-        "cheatsheetName": "FinTrack_50_30_20_Budgetgids_NL.txt",
-        "cheatsheetContent": "=====================================================\nFINTRACK KORTE GIDS 50/30/20 BUDGETMETHODE\n=====================================================\n\n1. 50% BASISBEHOEFTEN (NEEDS)\nNoodzakelijke vaste lasten:\n- Boodschappen & huishoudelijke benodigdheden\n- Elektriciteit, water, internet & huur\n- Woon-werkverkeer (brandstof, OV, tol)\n- Zorgkosten & verzekeringen\n\n2. 30% WENSEN & LIFESTYLE (WANTS)\nFlexibele uitgaven:\n- Streamingdiensten & entertainment\n- Uit eten & koffietentjes\n- Hobby's & persoonlijke aankopen\n- Weekendjes weg & vrije tijd\n\n3. 20% SPAREN & BELEGGEN (SAVINGS)\nOpbouw van financiële reserve:\n- Noodfonds (minimaal 3-6 maanden aan vaste lasten)\n- Beleggingen (aandelen, indexfondsen, edelmetalen)\n- Sparen voor langetermijndoelen\n",
-        "templateName": "FinTrack_Transactie_Sjabloon_NL.csv",
-        "templateContent": "Datum,Titel,Categorie,Type,Bedrag,Portemonnee\n2026-11-11,Maandsalaris Software Engineer,Salaris,Inkomsten,10500000,Hoofdbank\n2026-11-11,Freelance UI/UX Projectbonus,Freelance,Inkomsten,4500000,Spaarrekening\n2026-11-11,Wekelijkse Supermarktboodschappen,Winkelen,Uitgaven,1250000,Hoofdbank\n2026-11-11,Lunch & Koffie van de Week,Eten,Uitgaven,420000,E-Wallet\n2026-11-11,Energie- & Internetrekening,Rekeningen,Uitgaven,850000,Spaarrekening\n2026-11-11,Brandstof & Parkeerkosten,Vervoer,Uitgaven,350000,E-Wallet\n"
-      }
-    },
-    "copiedBtn": "Gekopieerd"
+    "guideFallbackDesc": "Selecteer een onderwerp aan de linkerkant om de stapsgewijze handleiding te lezen."
   }
 }

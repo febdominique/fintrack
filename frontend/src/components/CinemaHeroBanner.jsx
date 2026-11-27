@@ -113,7 +113,7 @@ export default function CinemaHeroBanner({
 
       {/* 3 Metric Cards in Dark-Glass HUD Style */}
       <div
-        className="relative z-10 mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3.5"
+        className={`relative z-10 mt-8 grid grid-cols-1 ${cards.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'} gap-3.5`}
         onMouseEnter={(e) => { setPaused(true); onMouseEnter?.(e); }}
         onMouseLeave={(e) => { setPaused(false); onMouseLeave?.(e); }}
         onFocus={(e) => { setPaused(true); onFocus?.(e); }}

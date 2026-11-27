@@ -29,9 +29,7 @@
       "dez"
     ],
     "chartK": "mil",
-    "chartM": "M",
-    "yes": "Sim",
-    "no": "Não"
+    "chartM": "M"
   },
   "api": {
     "genericError": "Ocorreu um erro. Tente novamente.",
@@ -388,24 +386,6 @@
   },
   "settings": {
     "heroBadge": "Conta, Segurança e Preferências",
-    "loadDemoBtn": "Carregar dados de exemplo agora",
-    "demoConfirmAlert": "Carregar os dados de exemplo substituirá todas as suas carteiras, transações, orçamentos e metas de economia atuais. Continuar?",
-    "demoLoadedAlert": "Dados de exemplo carregados! Todos os gráficos e tabelas foram preenchidos.",
-    "demoData": {
-      "walletBank1": "Conta Bancária Principal",
-      "walletBank2": "Conta Bancária Secundária",
-      "walletEwallet": "Carteira Digital",
-      "walletCash": "Dinheiro em Espécie",
-      "txSalary": "Salário Mensal de Engenharia",
-      "txFreelance": "Bônus de Projeto Freelance UI/UX",
-      "txGroceries": "Supermercado e Itens da Casa",
-      "txLunch": "Almoço e Café Semanal",
-      "txBills": "Conta de Energia e Internet Fibra",
-      "txTransport": "Combustível e Pedágio",
-      "goalLaptop": "MacBook Pro M3 Max",
-      "goalEmergency": "Reserva de Emergência (6 Meses)",
-      "goalVacation": "Viagem de Fim de Ano ao Japão"
-    },
     "heroTitle": "Configurações da Conta e Preferências",
     "cards": {
       "userProfile": {
@@ -430,7 +410,6 @@
       "profil": "Perfil e conta",
       "preferensi": "Preferências financeiras",
       "keamanan": "Segurança e privacidade",
-      "notifikasi": "Notificações e alertas",
       "data": "Backup e restauração"
     },
     "profile": {
@@ -535,9 +514,7 @@
       "quota80Title": "Alerta de cota >80%",
       "quota80Desc": "Alertar quando os gastos se aproximarem do limite",
       "lowBalanceTitle": "Alerta de saldo baixo",
-      "lowBalanceDesc": "Alertar quando o caixa total estiver < {amount}",
-      "hintText": "Salve as configurações de notificação em sua conta.",
-      "saveBtn": "Salvar notificações"
+      "lowBalanceDesc": "Alertar quando o caixa total estiver < {amount}"
     },
     "backup": {
       "exportTitle": "Exportar backup de dados (JSON)",
@@ -622,18 +599,11 @@
         "detail": "Principais etapas operacionais",
         "value": "Fluxos",
         "insight": "Aprenda fluxos de registro de caixa, gestão de orçamentos e segurança de backups."
-      },
-      "downloads": {
-        "label": "Central de downloads",
-        "detail": "Manual, guia rápido e modelo CSV",
-        "value": "3 documentos",
-        "insight": "Baixe o manual do usuário, guia 50/30/20 e modelo de exemplo CSV."
       }
     },
     "tabs": {
       "faq": "Perguntas frequentes (FAQ)",
-      "panduan": "Guias de fluxo do sistema",
-      "unduhan": "Central de downloads"
+      "panduan": "Guias de fluxo do sistema"
     },
     "searchLabel": "Buscar soluções",
     "searchPlaceholder": "Buscar ajuda com transações, carteiras, impressão...",
@@ -721,10 +691,6 @@
         "a": "Acesse Metas de economia, clique em '+ Adicionar meta', informe o nome da meta, o valor-alvo e o valor já acumulado. O FinTrack calcula automaticamente o percentual de progresso."
       }
     ],
-    "helpfulQuestion": "Esta resposta foi útil?",
-    "helpfulThanks": "Obrigado pelo seu feedback!",
-    "copySuccessAlert": "Resposta copiada para a área de transferência!",
-    "copyBtn": "Copiar solução",
     "tryReady": "Pronto para testar no seu sistema?",
     "guides": [
       {
@@ -829,38 +795,6 @@
       }
     ],
     "guideFallbackTitle": "Guia de fluxo do sistema FinTrack",
-    "guideFallbackDesc": "Selecione um tópico à esquerda para ler o guia passo a passo.",
-    "downloads": {
-      "title": "Central oficial de downloads",
-      "subtitle": "Baixe o manual do usuário, resumo do orçamento 50/30/20 e modelo de exemplo CSV de transações.",
-      "downloadBtn": "Baixar",
-      "errorAlert": "Falha ao baixar documento: {msg}",
-      "items": [
-        {
-          "title": "Manual completo do usuário (.txt)",
-          "desc": "Documentação completa dos fluxos e recursos principais do FinTrack.",
-          "type": "manual"
-        },
-        {
-          "title": "Guia rápido de orçamento 50/30/20 (.txt)",
-          "desc": "Guia rápido para dividir necessidades básicas, estilo de vida e poupança.",
-          "type": "cheatsheet"
-        },
-        {
-          "title": "Modelo de exemplo CSV de transações (.csv)",
-          "desc": "Formato de planilha de exemplo como referência para registro de transações.",
-          "type": "template"
-        }
-      ],
-      "files": {
-        "manualName": "FinTrack_Manual_Usuario_PT.txt",
-        "manualContent": "=====================================================\nMANUAL DO USUÁRIO FINTRACK (GESTÃO FINANCEIRA)\n=====================================================\n\n1. INTRODUÇÃO\nFinTrack é um aplicativo de finanças pessoais para registrar\nmovimentações de caixa, gerenciar múltiplas carteiras, controlar\norçamentos e gerar relatórios financeiros.\n\n2. RECURSOS PRINCIPAIS\n- Painel com resumo do fluxo de caixa\n- Gestão multicarteira (Banco, Carteira digital, Dinheiro)\n- Registro de receitas e despesas\n- Limites por categoria e metas de economia\n- Impressão de relatórios e backup/restauração JSON\n\n3. OPERAÇÃO RÁPIDA\n- Adicionar transação: Abra 'Transações' -> '+ Adicionar transação'.\n- Adicionar carteira: Abra 'Carteiras' -> '+ Nova carteira'.\n- Definir orçamento: Abra 'Orçamentos' para limites mensais.\n- Backup/Restauração: Abra 'Configurações' -> Aba 'Backup e Restauração'.\n",
-        "cheatsheetName": "FinTrack_Guia_Orcamento_50_30_20_PT.txt",
-        "cheatsheetContent": "=====================================================\nGUIA RÁPIDO REGRA DE ORÇAMENTO 50/30/20 FINTRACK\n=====================================================\n\n1. 50% NECESSIDADES BÁSICAS (NEEDS)\nDespesas essenciais mensais:\n- Alimentação e itens básicos da casa\n- Energia, água, internet e moradia\n- Transporte para o trabalho (combustível, transporte público)\n- Saúde, planos e medicamentos regulares\n\n2. 30% DESEJOS E ESTILO DE VIDA (WANTS)\nGastos flexíveis e lazer:\n- Assinaturas de streaming e entretenimento\n- Restaurantes e cafeterias\n- Hobbies e compras pessoais\n- Viagens curtas e lazer\n\n3. 20% POUPANÇA E INVESTIMENTOS (SAVINGS)\nConstrução do futuro financeiro:\n- Reserva de emergência (3 a 6 meses de gastos essenciais)\n- Investimentos diversificados (renda fixa, ações, fundos)\n- Metas financeiras de longo prazo\n",
-        "templateName": "FinTrack_Modelo_Transacoes_PT.csv",
-        "templateContent": "Data,Título,Categoria,Tipo,Valor,Carteira\n2026-11-11,Salário Mensal Engenharia de Software,Salário,Receita,10500000,Banco Principal\n2026-11-11,Bônus Projeto Freelance UI/UX,Freelance,Receita,4500000,Banco Secundário\n2026-11-11,Compras Semanais de Supermercado,Compras,Despesa,1250000,Banco Principal\n2026-11-11,Almoço e Café Semanal,Alimentação,Despesa,420000,Carteira Digital\n2026-11-11,Conta de Energia e Internet,Contas,Despesa,850000,Banco Secundário\n2026-11-11,Combustível e Pedágio,Transporte,Despesa,350000,Carteira Digital\n"
-      }
-    },
-    "copiedBtn": "Copiado"
+    "guideFallbackDesc": "Selecione um tópico à esquerda para ler o guia passo a passo."
   }
 }

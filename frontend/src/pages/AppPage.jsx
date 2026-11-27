@@ -9,7 +9,7 @@ const Goals = lazy(() => import('./Goals'));
 const Reports = lazy(() => import('./Reports'));
 const Settings = lazy(() => import('./Settings'));
 const Help = lazy(() => import('./Help'));
-import { Target, SlidersHorizontal, X, Tag } from 'lucide-react';
+import { AlertCircle, Target, SlidersHorizontal, X, Tag } from 'lucide-react';
 import { getCurrencySymbol, getCurrencyStep, normalizeAmountInput } from '../utils/helpers';
 import { categoryOptions } from '../utils/constants';
 import { stateService } from '../services/stateService';
@@ -26,27 +26,35 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
   const [budgetForm, setBudgetForm] = useState({ category: 'Makanan', limit: '' });
   const [editingBudgetId, setEditingBudgetId] = useState(null);
   const [budgetSaving, setBudgetSaving] = useState(false);
+  const [budgetError, setBudgetError] = useState('');
 
   // State Form Target Tabungan
   const [goalForm, setGoalForm] = useState({ title: '', target: '', current: '' });
   const [editingGoalId, setEditingGoalId] = useState(null);
   const [goalSaving, setGoalSaving] = useState(false);
+  const [goalError, setGoalError] = useState('');
+
+  // Modal konfirmasi hapus Anggaran / Target Tabungan
+  const [pendingDelete, setPendingDelete] = useState(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   useEffect(() => {
-    if (!showBudgetModal && !showGoalModal) return undefined;
+    if (!showBudgetModal && !showGoalModal && !pendingDelete) return undefined;
     const onKeyDown = (e) => {
       if (e.key !== 'Escape') return;
-      if (showBudgetModal && !budgetSaving) setShowBudgetModal(false);
-      if (showGoalModal && !goalSaving) setShowGoalModal(false);
+      if (pendingDelete && !deleteLoading) setPendingDelete(null);
+      else if (showBudgetModal && !budgetSaving) setShowBudgetModal(false);
+      else if (showGoalModal && !goalSaving) setShowGoalModal(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showBudgetModal, showGoalModal, budgetSaving, goalSaving]);
+  }, [showBudgetModal, showGoalModal, pendingDelete, budgetSaving, goalSaving, deleteLoading]);
 
   // Handler Anggaran (CRUD Granular)
   const handleAddBudget = async (e) => {
     e.preventDefault();
     if (budgetSaving) return;
+    setBudgetError('');
     const limitNum = normalizeAmountInput(budgetForm.limit, user?.currency);
     const existingList = data.budgets || [];
     const targetLower = (budgetForm.category || '').trim().toLowerCase();
@@ -55,7 +63,7 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
       ? existingList.find((b) => String(b.id) !== String(editingBudgetId) && (b.category || '').trim().toLowerCase() === targetLower)
       : null;
     if (editingBudgetId !== null && otherSameCat) {
-      alert(appT.budgets.duplicateAlert);
+      setBudgetError(appT.budgets.duplicateAlert);
       return;
     }
     const sameCat = existingList.find((b) => (b.category || '').trim().toLowerCase() === targetLower);
@@ -90,39 +98,33 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
       }, nextVersion);
       setBudgetForm({ category: 'Makanan', limit: '' });
       setEditingBudgetId(null);
+      setBudgetError('');
       setShowBudgetModal(false);
     } catch (err) {
-      alert(apiErrorMessage(err, appT.api.saveServerFailed));
+      setBudgetError(apiErrorMessage(err, appT.api.saveServerFailed));
     } finally {
       setBudgetSaving(false);
     }
   };
 
-  const handleDeleteBudget = async (id) => {
-    if (!window.confirm(appT.budgets.confirmDelete)) return;
-    try {
-      let nextVersion = null;
-      await runGranularAction(async () => {
-        const res = await stateService.deleteBudget(id);
-        nextVersion = res.stateVersion;
-      });
-      commitGranularState((d) => ({
-        ...d,
-        budgets: (d.budgets || []).filter((b) => String(b.id) !== String(id)),
-      }), nextVersion);
-    } catch {
-      // error sudah ditampilkan di serverErrorNotice
-    }
+  const handleDeleteBudget = (id) => {
+    setPendingDelete({
+      type: 'budget',
+      id,
+      title: appT.budgets.deleteTitle,
+      message: appT.budgets.confirmDelete,
+    });
   };
 
   // Handler Target Tabungan (CRUD Granular)
   const handleSaveGoal = async (e) => {
     e.preventDefault();
     if (goalSaving) return;
+    setGoalError('');
     const targetNum = normalizeAmountInput(goalForm.target, user?.currency);
     const currentNum = normalizeAmountInput(goalForm.current, user?.currency);
     if (currentNum > targetNum) {
-      alert(appT.goals.exceedAlert);
+      setGoalError(appT.goals.exceedAlert);
       return;
     }
 
@@ -152,9 +154,10 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
       }, nextVersion);
       setGoalForm({ title: '', target: '', current: '' });
       setEditingGoalId(null);
+      setGoalError('');
       setShowGoalModal(false);
     } catch (err) {
-      alert(apiErrorMessage(err, appT.api.saveServerFailed));
+      setGoalError(apiErrorMessage(err, appT.api.saveServerFailed));
     } finally {
       setGoalSaving(false);
     }
@@ -163,23 +166,41 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
   const handleOpenEditGoal = (goal) => {
     setEditingGoalId(goal.id);
     setGoalForm({ title: goal.title, target: goal.target, current: goal.current });
+    setGoalError('');
     setShowGoalModal(true);
   };
 
-  const handleDeleteGoal = async (id) => {
-    if (!window.confirm(appT.goals.confirmDelete)) return;
+  const handleDeleteGoal = (id) => {
+    setPendingDelete({
+      type: 'goal',
+      id,
+      title: appT.goals.deleteTitle,
+      message: appT.goals.confirmDelete,
+    });
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!pendingDelete || deleteLoading) return;
+    const { type, id } = pendingDelete;
+    setDeleteLoading(true);
     try {
       let nextVersion = null;
       await runGranularAction(async () => {
-        const res = await stateService.deleteGoal(id);
+        const res = type === 'budget'
+          ? await stateService.deleteBudget(id)
+          : await stateService.deleteGoal(id);
         nextVersion = res.stateVersion;
       });
-      commitGranularState((d) => ({
-        ...d,
-        goals: (d.goals || []).filter((g) => String(g.id) !== String(id)),
-      }), nextVersion);
+      commitGranularState((d) => (
+        type === 'budget'
+          ? { ...d, budgets: (d.budgets || []).filter((b) => String(b.id) !== String(id)) }
+          : { ...d, goals: (d.goals || []).filter((g) => String(g.id) !== String(id)) }
+      ), nextVersion);
+      setPendingDelete(null);
     } catch {
-      // error sudah ditampilkan di serverErrorNotice
+      setPendingDelete(null);
+    } finally {
+      setDeleteLoading(false);
     }
   };
 
@@ -238,6 +259,7 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
             onOpenBudgetModal={() => {
               setEditingBudgetId(null);
               setBudgetForm({ category: categoryOptions.expense[0], limit: '' });
+              setBudgetError('');
               setShowBudgetModal(true);
             }}
             onApplySuggestion={(category, limit) => {
@@ -246,11 +268,13 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
               );
               setEditingBudgetId(existing?.id ?? null);
               setBudgetForm({ category, limit: String(limit) });
+              setBudgetError('');
               setShowBudgetModal(true);
             }}
             onEditBudget={(b) => {
               setEditingBudgetId(b.id ?? null);
               setBudgetForm({ category: b.category, limit: b.limit });
+              setBudgetError('');
               setShowBudgetModal(true);
             }}
             onDeleteBudget={handleDeleteBudget}
@@ -266,6 +290,7 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
             onOpenCreateGoal={() => {
               setEditingGoalId(null);
               setGoalForm({ title: '', target: '', current: '' });
+              setGoalError('');
               setShowGoalModal(true);
             }}
             onOpenEditGoal={handleOpenEditGoal}
@@ -361,6 +386,11 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
 
             {/* Form Body */}
             <div className="p-6 space-y-4 text-xs">
+              {budgetError && (
+                <div className="rounded-xl border border-rose-400/35 bg-rose-500/15 px-3.5 py-2.5 text-rose-200 font-medium">
+                  {budgetError}
+                </div>
+              )}
               {/* Batas Limit Maksimal */}
               <div>
                 <label htmlFor="budget-limit" className="mb-1.5 block font-semibold text-slate-200">
@@ -490,6 +520,11 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
 
             {/* Form Body */}
             <div className="p-6 space-y-4 text-xs">
+              {goalError && (
+                <div className="rounded-xl border border-rose-400/35 bg-rose-500/15 px-3.5 py-2.5 text-rose-200 font-medium">
+                  {goalError}
+                </div>
+              )}
               {/* Nama Target Impian */}
               <div>
                 <label htmlFor="goal-title" className="mb-1.5 block font-semibold text-slate-200">
@@ -571,6 +606,51 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
               </div>
             </div>
           </form>
+        </div>,
+        document.body
+      )}
+      {/* MODAL KONFIRMASI HAPUS ANGGARAN / TARGET */}
+      {pendingDelete && typeof document !== 'undefined' && createPortal(
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md print:hidden"
+          onMouseDown={(e) => e.target === e.currentTarget && !deleteLoading && setPendingDelete(null)}
+        >
+          <div className="modal-enter relative w-full max-w-sm overflow-hidden rounded-3xl border border-rose-500/30 bg-[#081026]/92 p-6 backdrop-blur-2xl shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85)] space-y-4 text-xs">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5 text-rose-400">
+                <AlertCircle size={18} />
+                <h2 className="text-base font-bold text-white">{pendingDelete.title}</h2>
+              </div>
+              <button
+                type="button"
+                disabled={deleteLoading}
+                onClick={() => setPendingDelete(null)}
+                aria-label={appT.common.close}
+                className="rounded-full p-1.5 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            </div>
+            <p className="text-slate-300 leading-relaxed">{pendingDelete.message}</p>
+            <div className="flex justify-end gap-3 pt-2 border-t border-white/[0.08]">
+              <button
+                type="button"
+                disabled={deleteLoading}
+                onClick={() => setPendingDelete(null)}
+                className="rounded-xl border border-white/12 bg-white/[0.04] px-4 py-2 font-semibold text-slate-300 hover:bg-white/[0.1] hover:text-white disabled:opacity-50 cursor-pointer"
+              >
+                {appT.common.cancel}
+              </button>
+              <button
+                type="button"
+                disabled={deleteLoading}
+                onClick={handleConfirmDelete}
+                className="rounded-xl bg-rose-600 px-5 py-2 font-bold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+              >
+                {deleteLoading ? appT.common.saving : pendingDelete.title}
+              </button>
+            </div>
+          </div>
         </div>,
         document.body
       )}

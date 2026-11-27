@@ -29,9 +29,7 @@
       "Dec"
     ],
     "chartK": "k",
-    "chartM": "M",
-    "yes": "Yes",
-    "no": "No"
+    "chartM": "M"
   },
   "api": {
     "genericError": "Something went wrong. Please try again.",
@@ -388,24 +386,6 @@
   },
   "settings": {
     "heroBadge": "Account, Security & Preferences",
-    "loadDemoBtn": "Load Sample Data Now",
-    "demoConfirmAlert": "Loading sample data will overwrite all your current wallets, transactions, budgets, and savings goals. Continue?",
-    "demoLoadedAlert": "Sample data loaded! All charts and tables are now populated.",
-    "demoData": {
-      "walletBank1": "Main Bank Account",
-      "walletBank2": "Savings Bank Account",
-      "walletEwallet": "Digital E-Wallet",
-      "walletCash": "Cash",
-      "txSalary": "Monthly Software Engineer Salary",
-      "txFreelance": "Freelance UI/UX Project Bonus",
-      "txGroceries": "Supermarket & Household Groceries",
-      "txLunch": "Weekly Lunch & Coffee",
-      "txBills": "Electricity & Fiber Internet Bill",
-      "txTransport": "Fuel & Commute Tolls",
-      "goalLaptop": "MacBook Pro M3 Max",
-      "goalEmergency": "6-Month Emergency Fund",
-      "goalVacation": "Year-End Trip to Japan"
-    },
     "heroTitle": "Account & Preference Settings",
     "cards": {
       "userProfile": {
@@ -430,7 +410,6 @@
       "profil": "Profile & Account",
       "preferensi": "Financial Preferences",
       "keamanan": "Security & Privacy",
-      "notifikasi": "Notifications & Alerts",
       "data": "Backup & Restore"
     },
     "profile": {
@@ -535,9 +514,7 @@
       "quota80Title": ">80% Quota Alert",
       "quota80Desc": "Notify when spending approaches your category limit",
       "lowBalanceTitle": "Low Balance Alert",
-      "lowBalanceDesc": "Notify when total cash drops below {amount}",
-      "hintText": "Save notification preferences to your account.",
-      "saveBtn": "Save Notifications"
+      "lowBalanceDesc": "Notify when total cash drops below {amount}"
     },
     "backup": {
       "exportTitle": "Export Data Backup (JSON)",
@@ -622,18 +599,11 @@
         "detail": "Core operational steps",
         "value": "Workflows",
         "insight": "Learn how to record cash flow, manage budgets, and secure your data backups."
-      },
-      "downloads": {
-        "label": "Download Center",
-        "detail": "Manual, Cheat Sheet & CSV Template",
-        "value": "3 Documents",
-        "insight": "Download the user manual, 50/30/20 budget summary, and CSV template."
       }
     },
     "tabs": {
       "faq": "FAQ",
-      "panduan": "System Guides",
-      "unduhan": "Downloads"
+      "panduan": "System Guides"
     },
     "searchLabel": "Search solutions",
     "searchPlaceholder": "Search solutions for transactions, wallets, printing...",
@@ -721,10 +691,6 @@
         "a": "Open \"Savings Goals\" and click \"Add Savings Goal\". Set the goal name, target amount, and saved amount so far to track completion progress automatically."
       }
     ],
-    "helpfulQuestion": "Was this answer helpful?",
-    "helpfulThanks": "Thank you for your feedback!",
-    "copySuccessAlert": "FAQ answer copied to clipboard!",
-    "copyBtn": "Copy Link",
     "tryReady": "Ready to try it yourself?",
     "guides": [
       {
@@ -829,38 +795,6 @@
       }
     ],
     "guideFallbackTitle": "FinTrack System Guides",
-    "guideFallbackDesc": "Select a topic on the left to read the step-by-step guide.",
-    "downloads": {
-      "title": "Official Download Center",
-      "subtitle": "Download the user manual, 50/30/20 budget summary, and sample CSV transaction template.",
-      "downloadBtn": "Download",
-      "errorAlert": "Failed to download document: {msg}",
-      "items": [
-        {
-          "title": "Complete User Manual (.txt)",
-          "desc": "Documentation of FinTrack workflows and core features.",
-          "type": "manual"
-        },
-        {
-          "title": "50/30/20 Budget Quick Guide (.txt)",
-          "desc": "Reference for splitting needs, lifestyle, and savings.",
-          "type": "cheatsheet"
-        },
-        {
-          "title": "Sample CSV Transaction Template (.csv)",
-          "desc": "Sample spreadsheet format for transaction recording reference.",
-          "type": "template"
-        }
-      ],
-      "files": {
-        "manualName": "FinTrack_User_Manual_EN.txt",
-        "manualContent": "=====================================================\nFINTRACK USER MANUAL (FINANCIAL MANAGEMENT)\n=====================================================\n\n1. INTRODUCTION\nFinTrack is a personal finance app to record cash flow\ntransactions, manage multiple wallets, control budgets, and\ngenerate comprehensive financial reports.\n\n2. KEY FEATURES\n- Cash Flow Summary Dashboard\n- Multi-Wallet Management (Bank, E-Wallet, Cash)\n- Income & Expense Transaction Ledger\n- Category Budget Caps & Savings Goal Tracking\n- Printable Reports & JSON Backup/Restore\n\n3. QUICK OPERATIONS\n- Add Transaction: Open 'Transactions' -> Click '+ Add Transaction'.\n- Add Wallet: Open 'Wallets' -> Click '+ Add New Wallet'.\n- Set Budgets: Open 'Budgets' to define monthly category limits.\n- Backup/Restore: Open 'Settings' -> 'Backup & Restore' tab.\n",
-        "cheatsheetName": "FinTrack_50_30_20_Budget_CheatSheet_EN.txt",
-        "cheatsheetContent": "=====================================================\nFINTRACK 50/30/20 BUDGET RULE CHEAT SHEET\n=====================================================\n\n1. 50% ESSENTIAL NEEDS\nRequired living expenses:\n- Groceries & household essentials\n- Electricity, water, internet utilities, & housing rent\n- Work commute (fuel, tolls, public transit)\n- Healthcare, insurance, & regular medication\n\n2. 30% LIFESTYLE & WANTS\nFlexible discretionary spending:\n- Streaming subscriptions & entertainment\n- Dining out & coffee shops\n- Hobbies & personal shopping\n- Weekend trips & leisure\n\n3. 20% SAVINGS & INVESTMENTS\nBuilding long-term financial security:\n- Emergency fund (at least 3-6 months of core expenses)\n- Diversified investments (stocks, mutual funds, gold)\n- Savings for major long-term goals\n",
-        "templateName": "FinTrack_Transactions_Template_EN.csv",
-        "templateContent": "Date,Transaction_Title,Category,Type,Amount,Wallet\n2026-11-11,Monthly Software Engineer Salary,Salary,Income,10500000,Main Bank\n2026-11-11,Freelance UI/UX Project Bonus,Freelance,Income,4500000,Secondary Bank\n2026-11-11,Weekly Household Grocery Shopping,Shopping,Expense,1250000,Main Bank\n2026-11-11,Lunch & Coffee This Week,Food,Expense,420000,E-Wallet\n2026-11-11,Electricity & Fiber Internet Bill,Bills,Expense,850000,Secondary Bank\n2026-11-11,Fuel & Highway Tolls,Transport,Expense,350000,E-Wallet\n"
-      }
-    },
-    "copiedBtn": "Copied"
+    "guideFallbackDesc": "Select a topic on the left to read the step-by-step guide."
   }
 }

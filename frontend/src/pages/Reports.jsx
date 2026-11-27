@@ -1,18 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { createPortal, flushSync } from 'react-dom';
+import { flushSync } from 'react-dom';
 import {
-  Sparkles,
   Printer,
   Wallet,
   ArrowDownLeft,
   ArrowUpRight,
-  Lock,
-  X,
   Calendar,
 } from 'lucide-react';
-import { getActiveCycleRange, isDateInCycleRange, isPrivacyMode, isTransferTx, localTodayStr, money } from '../utils/helpers';
-import { authService } from '../services/authService';
-import { apiErrorMessage } from '../services/api';
+import { getActiveCycleRange, isDateInCycleRange, isTransferTx, localTodayStr, money } from '../utils/helpers';
 import { useI18n } from '../i18n/I18nContext';
 import CinemaHeroBanner, { CINEMA_PRIMARY_BTN } from '../components/CinemaHeroBanner';
 
@@ -23,16 +18,8 @@ export default function Reports({ data, user, paydayCycle = 25 }) {
   const { appT, tr, translateCategory, locationId, timezone } = useI18n();
   const [periodMode, setPeriodMode] = useState('all'); // 'all' | 'cycle' | 'month'
   const [selectedMonth, setSelectedMonth] = useState(() => localTodayStr().slice(0, 7));
-  const [showPrintPinModal, setShowPrintPinModal] = useState(false);
-  const [printPin, setPrintPin] = useState('');
-  const [printPinError, setPrintPinError] = useState('');
-  const [printPinVerifying, setPrintPinVerifying] = useState(false);
-  const [printPinVerified, setPrintPinVerified] = useState(false);
   const [isPrinting, setIsPrinting] = useState(false);
   const [printRequested, setPrintRequested] = useState(false);
-
-  const privacyActive = Boolean(user?.privacy_mode) || isPrivacyMode();
-  const revealPrintAmounts = !privacyActive || printPinVerified;
 
   const activeCycleRange = useMemo(() => getActiveCycleRange(paydayCycle), [paydayCycle]);
 
@@ -91,7 +78,6 @@ export default function Reports({ data, user, paydayCycle = 25 }) {
     };
     const handleAfterPrint = () => {
       setIsPrinting(false);
-      setPrintPinVerified(false);
     };
     window.addEventListener('beforeprint', handleBeforePrint);
     window.addEventListener('afterprint', handleAfterPrint);
@@ -110,46 +96,9 @@ export default function Reports({ data, user, paydayCycle = 25 }) {
     return () => cancelAnimationFrame(frame);
   }, [printRequested]);
 
-  useEffect(() => {
-    if (!showPrintPinModal) return undefined;
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape' && !printPinVerifying) setShowPrintPinModal(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showPrintPinModal, printPinVerifying]);
-
   const handlePrintClick = () => {
-    if (privacyActive && user?.has_pin) {
-      setPrintPin('');
-      setPrintPinError('');
-      setShowPrintPinModal(true);
-      return;
-    }
     setIsPrinting(true);
     setPrintRequested(true);
-  };
-
-  const handleConfirmPrintWithPin = async (e) => {
-    e.preventDefault();
-    if (!/^\d{6}$/.test(printPin)) {
-      setPrintPinError(appT.settings?.backup?.pinRequired || 'Masukkan 6 digit PIN keamanan.');
-      return;
-    }
-    setPrintPinVerifying(true);
-    setPrintPinError('');
-    try {
-      await authService.verifyPin(printPin);
-      setShowPrintPinModal(false);
-      setPrintPin('');
-      setPrintPinVerified(true);
-      setIsPrinting(true);
-      setPrintRequested(true);
-    } catch (err) {
-      setPrintPinError(apiErrorMessage(err, appT.settings?.backup?.pinMismatch || 'PIN keamanan 6-digit tidak cocok.'));
-    } finally {
-      setPrintPinVerifying(false);
-    }
   };
 
   const initialWalletsBalance = useMemo(
@@ -346,16 +295,16 @@ export default function Reports({ data, user, paydayCycle = 25 }) {
               {periodMode === 'all' && (
                 <tr className="border-b border-slate-200">
                   <td className="py-1.5 px-3 text-slate-700">{appT.reports.print.initialWalletRow}</td>
-                  <td className="py-1.5 px-3 text-right font-bold text-slate-900">{money(initialWalletsBalance, { ignorePrivacy: revealPrintAmounts })}</td>
+                  <td className="py-1.5 px-3 text-right font-bold text-slate-900">{money(initialWalletsBalance)}</td>
                 </tr>
               )}
               <tr className="border-b border-slate-200">
                 <td className="py-1.5 px-3 text-emerald-700 font-semibold">{appT.reports.print.totalIncomeRow}</td>
-                <td className="py-1.5 px-3 text-right font-bold text-emerald-700">+{money(periodIncome, { ignorePrivacy: revealPrintAmounts })}</td>
+                <td className="py-1.5 px-3 text-right font-bold text-emerald-700">+{money(periodIncome)}</td>
               </tr>
               <tr className="border-b border-slate-200">
                 <td className="py-1.5 px-3 text-rose-700 font-semibold">{appT.reports.print.totalExpenseRow}</td>
-                <td className="py-1.5 px-3 text-right font-bold text-rose-700">-{money(periodExpense, { ignorePrivacy: revealPrintAmounts })}</td>
+                <td className="py-1.5 px-3 text-right font-bold text-rose-700">-{money(periodExpense)}</td>
               </tr>
               <tr className="bg-slate-100 font-bold border-t-2 border-slate-400">
                 <td className="py-2 px-3 text-slate-900 text-sm">
@@ -363,14 +312,14 @@ export default function Reports({ data, user, paydayCycle = 25 }) {
                     ? (appT.reports.print.currentBalanceRow || 'Total Saldo Saat Ini')
                     : (appT.reports.print.periodNetCashflowRow || 'Arus Kas Bersih Periode')}
                 </td>
-                <td className="py-2 px-3 text-right text-slate-900 text-sm">{money(periodMode === 'all' ? totalBalanceWithInitial : periodNetFlow, { ignorePrivacy: revealPrintAmounts })}</td>
+                <td className="py-2 px-3 text-right text-slate-900 text-sm">{money(periodMode === 'all' ? totalBalanceWithInitial : periodNetFlow)}</td>
               </tr>
             </tbody>
           </table>
           {periodMode !== 'all' && (
             <div className="mt-1.5 flex items-center justify-between border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] text-slate-700">
               <span>{appT.reports.print.currentBalanceRow || 'Total Saldo Saat Ini'}</span>
-              <strong className="text-slate-900">{money(currentTotalBalance, { ignorePrivacy: revealPrintAmounts })}</strong>
+              <strong className="text-slate-900">{money(currentTotalBalance)}</strong>
             </div>
           )}
         </div>
@@ -396,13 +345,13 @@ export default function Reports({ data, user, paydayCycle = 25 }) {
                     <td className="py-1.5 px-3 text-center text-slate-500">{idx + 1}</td>
                     <td className="py-1.5 px-3 font-semibold text-slate-800">{translateCategory(cat)}</td>
                     <td className="py-1.5 px-3 text-center text-slate-600 font-medium">{percentage}%</td>
-                    <td className="py-1.5 px-3 text-right font-bold text-slate-900">{money(amount, { ignorePrivacy: revealPrintAmounts })}</td>
+                    <td className="py-1.5 px-3 text-right font-bold text-slate-900">{money(amount)}</td>
                   </tr>
                 );
               })}
               <tr className="bg-slate-50 font-bold border-t-2 border-slate-300">
                 <td colSpan={3} className="py-2 px-3 text-right text-slate-800">{appT.reports.print.totalRecordedRow}</td>
-                <td className="py-2 px-3 text-right text-rose-700 font-bold">{money(periodExpense, { ignorePrivacy: revealPrintAmounts })}</td>
+                <td className="py-2 px-3 text-right text-rose-700 font-bold">{money(periodExpense)}</td>
               </tr>
             </tbody>
           </table>
@@ -442,7 +391,7 @@ export default function Reports({ data, user, paydayCycle = 25 }) {
                       </span>
                     </td>
                     <td className={`py-1.5 px-3 text-right font-bold ${isInc ? 'text-emerald-700' : 'text-rose-700'}`}>
-                      {isInc ? `+${money(t.amount, { ignorePrivacy: revealPrintAmounts })}` : `-${money(t.amount, { ignorePrivacy: revealPrintAmounts })}`}
+                      {isInc ? `+${money(t.amount)}` : `-${money(t.amount)}`}
                     </td>
                   </tr>
                 );
@@ -465,79 +414,6 @@ export default function Reports({ data, user, paydayCycle = 25 }) {
           </div>
         </div>
       </div>
-
-      {showPrintPinModal && typeof document !== 'undefined' && createPortal(
-        <div
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md print:hidden"
-          onMouseDown={(e) => e.target === e.currentTarget && !printPinVerifying && setShowPrintPinModal(false)}
-        >
-          <form
-            onSubmit={handleConfirmPrintWithPin}
-            className="relative w-full max-w-sm overflow-hidden rounded-3xl border border-white/[0.14] bg-[#081026]/92 p-6 backdrop-blur-2xl shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.14)] space-y-4 text-xs"
-          >
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/75 to-transparent" />
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5 text-cyan-300">
-                <Lock size={18} />
-                <h2 className="text-base font-bold text-white">{appT.reports.printBtn}</h2>
-              </div>
-              <button
-                type="button"
-                disabled={printPinVerifying}
-                onClick={() => setShowPrintPinModal(false)}
-                aria-label={appT.common.close}
-                className="rounded-full p-1.5 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
-              >
-                <X size={16} aria-hidden="true" />
-              </button>
-            </div>
-            <p className="text-slate-300 leading-relaxed">
-              {appT.settings?.security?.privacyPinLabel || 'Masukkan PIN keamanan 6-digit untuk menampilkan nominal asli saat mencetak laporan.'}
-            </p>
-            <div>
-              <label htmlFor="report-print-pin" className="mb-1.5 block font-semibold text-slate-200">
-                {appT.settings?.backup?.pinLabel || 'PIN Keamanan 6-Digit'}
-              </label>
-              <input
-                id="report-print-pin"
-                type="password"
-                inputMode="numeric"
-                maxLength={6}
-                autoComplete="one-time-code"
-                autoFocus
-                value={printPin}
-                onChange={(e) => {
-                  setPrintPin(e.target.value.replace(/\D/g, ''));
-                  if (printPinError) setPrintPinError('');
-                }}
-                placeholder="••••••"
-                className="w-full rounded-xl border border-white/12 bg-white/[0.06] px-4 py-2.5 text-center tracking-[0.4em] font-bold text-white placeholder-slate-400 focus:border-cyan-400 focus:bg-white/[0.1] focus:outline-none focus:ring-[3px] focus:ring-cyan-400/20"
-              />
-              {printPinError && (
-                <p className="mt-1.5 text-[11px] font-semibold text-rose-400">{printPinError}</p>
-              )}
-            </div>
-            <div className="flex justify-end gap-3 pt-2">
-              <button
-                type="button"
-                disabled={printPinVerifying}
-                onClick={() => setShowPrintPinModal(false)}
-                className="rounded-xl border border-white/12 bg-white/[0.04] px-4 py-2 font-semibold text-slate-300 hover:bg-white/[0.1] hover:text-white disabled:opacity-60 cursor-pointer"
-              >
-                {appT.common.cancel}
-              </button>
-              <button
-                type="submit"
-                disabled={printPinVerifying}
-                className="rounded-xl bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 px-5 py-2 font-extrabold text-slate-950 shadow-lg shadow-cyan-500/25 hover:brightness-110 disabled:opacity-60 cursor-pointer"
-              >
-                {printPinVerifying ? (appT.settings?.backup?.pinVerifying || 'Memverifikasi...') : appT.reports.printBtn}
-              </button>
-            </div>
-          </form>
-        </div>,
-        document.body
-      )}
     </>
   );
 }

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { DollarSign, Globe, PieChart } from 'lucide-react';
-import { getActiveCycleRange, isDateInCycleRange, money } from '../../utils/helpers';
+import { Bell, DollarSign, Globe, PieChart } from 'lucide-react';
+import { getActiveCycleRange, getLowBalanceThreshold, isDateInCycleRange, isTransferTx, money } from '../../utils/helpers';
 import { authService } from '../../services/authService';
 import { apiErrorMessage } from '../../services/api';
 import { useI18n } from '../../i18n/I18nContext';
@@ -15,6 +15,8 @@ export default function PreferencesTab({ user, setUser, data }) {
   const [ratioNeeds, setRatioNeeds] = useState(userPrefs.ratio_needs ?? 50);
   const [ratioWants, setRatioWants] = useState(userPrefs.ratio_wants ?? 30);
   const [ratioSavings, setRatioSavings] = useState(userPrefs.ratio_savings ?? 20);
+  const [notifyBudget80, setNotifyBudget80] = useState(userPrefs.notify_budget_80 ?? true);
+  const [notifyLowBalance, setNotifyLowBalance] = useState(userPrefs.notify_low_balance ?? true);
   const [prefsSaving, setPrefsSaving] = useState(false);
   const [prefsMsg, setPrefsMsg] = useState('');
   const [prefsMsgType, setPrefsMsgType] = useState('success');
@@ -28,6 +30,8 @@ export default function PreferencesTab({ user, setUser, data }) {
     setRatioNeeds(prefs.ratio_needs ?? 50);
     setRatioWants(prefs.ratio_wants ?? 30);
     setRatioSavings(prefs.ratio_savings ?? 20);
+    setNotifyBudget80(prefs.notify_budget_80 ?? true);
+    setNotifyLowBalance(prefs.notify_low_balance ?? true);
   }, [
     user?.id,
     user?.currency,
@@ -36,13 +40,15 @@ export default function PreferencesTab({ user, setUser, data }) {
     user?.preferences?.ratio_needs,
     user?.preferences?.ratio_wants,
     user?.preferences?.ratio_savings,
+    user?.preferences?.notify_budget_80,
+    user?.preferences?.notify_low_balance,
   ]);
 
   const ratioTotal = Number(ratioNeeds) + Number(ratioWants) + Number(ratioSavings);
   const activeCycleRange = useMemo(() => getActiveCycleRange(paydayCycle), [paydayCycle]);
   const monthlyCycleIncome = useMemo(() => (
     (data.transactions || [])
-      .filter((t) => t.type === 'income' && isDateInCycleRange(t.date, activeCycleRange))
+      .filter((t) => t.type === 'income' && !isTransferTx(t) && isDateInCycleRange(t.date, activeCycleRange))
       .reduce((sum, t) => sum + Number(t.amount || 0), 0)
   ), [data.transactions, activeCycleRange]);
 
@@ -63,6 +69,8 @@ export default function PreferencesTab({ user, setUser, data }) {
           ratio_needs: Number(ratioNeeds),
           ratio_wants: Number(ratioWants),
           ratio_savings: Number(ratioSavings),
+          notify_budget_80: Boolean(notifyBudget80),
+          notify_low_balance: Boolean(notifyLowBalance),
         },
       });
       if (setUser) setUser(updated);
@@ -283,6 +291,50 @@ export default function PreferencesTab({ user, setUser, data }) {
                 className="w-full accent-emerald-500 cursor-pointer"
               />
             </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="md:col-span-2 rounded-3xl border border-white/[0.11] bg-[#081026]/78 p-6 backdrop-blur-xl space-y-4 shadow-xl">
+        <div className="flex items-center gap-3 border-b border-white/[0.06] pb-4">
+          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30">
+            <Bell size={20} />
+          </div>
+          <div>
+            <h3 className="text-sm font-bold text-white">{appT.settings.notifications.quotaTitle}</h3>
+            <p className="text-[11px] text-slate-400">{appT.settings.notifications.quotaSubtitle}</p>
+          </div>
+        </div>
+
+        <div className="grid gap-3.5 md:grid-cols-2 text-xs">
+          <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.06] p-3.5">
+            <label htmlFor="setting-notify-budget-80" className="cursor-pointer pr-3">
+              <span className="font-semibold text-white block">{appT.settings.notifications.quota80Title}</span>
+              <span className="text-[10px] text-slate-400">{appT.settings.notifications.quota80Desc}</span>
+            </label>
+            <input
+              id="setting-notify-budget-80"
+              type="checkbox"
+              checked={notifyBudget80}
+              onChange={(e) => setNotifyBudget80(e.target.checked)}
+              className="h-4 w-4 rounded border-white/20 bg-transparent text-blue-600 focus:ring-blue-500 cursor-pointer shrink-0"
+            />
+          </div>
+
+          <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.06] p-3.5">
+            <label htmlFor="setting-notify-low-balance" className="cursor-pointer pr-3">
+              <span className="font-semibold text-white block">{appT.settings.notifications.lowBalanceTitle}</span>
+              <span className="text-[10px] text-slate-400">
+                {tr(appT.settings.notifications.lowBalanceDesc, { amount: money(getLowBalanceThreshold(currency), { ignorePrivacy: true }) })}
+              </span>
+            </label>
+            <input
+              id="setting-notify-low-balance"
+              type="checkbox"
+              checked={notifyLowBalance}
+              onChange={(e) => setNotifyLowBalance(e.target.checked)}
+              className="h-4 w-4 rounded border-white/20 bg-transparent text-blue-600 focus:ring-blue-500 cursor-pointer shrink-0"
+            />
           </div>
         </div>
       </div>

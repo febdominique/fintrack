@@ -24,11 +24,6 @@ export default function BackupTab({ data, stateVersion, user, onStateReplaced, o
   const [importVerifying, setImportVerifying] = useState(false);
   const [importBaseVersion, setImportBaseVersion] = useState(null);
 
-  const [showExportPinModal, setShowExportPinModal] = useState(false);
-  const [exportPin, setExportPin] = useState('');
-  const [exportPinError, setExportPinError] = useState('');
-  const [exportVerifying, setExportVerifying] = useState(false);
-
   const [showDeleteAccountModal, setShowDeleteAccountModal] = useState(false);
   const [deletePassword, setDeletePassword] = useState('');
   const [deletePin, setDeletePin] = useState('');
@@ -36,20 +31,19 @@ export default function BackupTab({ data, stateVersion, user, onStateReplaced, o
   const [deleteError, setDeleteError] = useState('');
 
   useEffect(() => {
-    const anyModalOpen = showExportPinModal || Boolean(importPreview) || showResetModal || showDeleteAccountModal;
+    const anyModalOpen = Boolean(importPreview) || showResetModal || showDeleteAccountModal;
     if (!anyModalOpen) return undefined;
     const onKeyDown = (e) => {
       if (e.key !== 'Escape') return;
-      if (showExportPinModal && !exportVerifying) setShowExportPinModal(false);
-      else if (importPreview && !importVerifying) setImportPreview(null);
+      if (importPreview && !importVerifying) setImportPreview(null);
       else if (showResetModal && !resetLoading) setShowResetModal(false);
       else if (showDeleteAccountModal && !deleteLoading) setShowDeleteAccountModal(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showExportPinModal, exportVerifying, importPreview, importVerifying, showResetModal, resetLoading, showDeleteAccountModal, deleteLoading]);
+  }, [importPreview, importVerifying, showResetModal, resetLoading, showDeleteAccountModal, deleteLoading]);
 
-  const performExportBackup = () => {
+  const handleExportBackup = () => {
     const backupData = {
       app: 'FinTrack',
       version: '1.0.0',
@@ -70,36 +64,6 @@ export default function BackupTab({ data, stateVersion, user, onStateReplaced, o
     a.download = `fintrack-backup-${localTodayStr()}.json`;
     a.click();
     URL.revokeObjectURL(url);
-  };
-
-  const handleExportBackup = () => {
-    if (user?.has_pin) {
-      setExportPin('');
-      setExportPinError('');
-      setShowExportPinModal(true);
-      return;
-    }
-    performExportBackup();
-  };
-
-  const handleConfirmExportBackup = async (e) => {
-    e.preventDefault();
-    if (!/^\d{6}$/.test(exportPin)) {
-      setExportPinError(appT.settings.backup.pinRequired);
-      return;
-    }
-    setExportVerifying(true);
-    setExportPinError('');
-    try {
-      await authService.verifyPin(exportPin);
-      setShowExportPinModal(false);
-      setExportPin('');
-      performExportBackup();
-    } catch (err) {
-      setExportPinError(apiErrorMessage(err, appT.settings.backup.pinMismatch));
-    } finally {
-      setExportVerifying(false);
-    }
   };
 
   const handleImportBackup = (e) => {
@@ -348,74 +312,6 @@ export default function BackupTab({ data, stateVersion, user, onStateReplaced, o
           {appT.settings.backup.dangerDeleteBtn}
         </button>
       </div>
-
-      {showExportPinModal && typeof document !== 'undefined' && createPortal(
-        <div
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
-          onMouseDown={(e) => e.target === e.currentTarget && !exportVerifying && setShowExportPinModal(false)}
-        >
-          <form
-            onSubmit={handleConfirmExportBackup}
-            className="w-full max-w-sm overflow-hidden rounded-3xl border border-blue-500/30 bg-[#081026]/92 backdrop-blur-2xl p-6 shadow-2xl space-y-4 text-xs"
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5 text-blue-400">
-                <Download size={18} />
-                <h2 className="text-base font-bold text-white">{appT.settings.backup.exportBtn || 'Ekspor Cadangan'}</h2>
-              </div>
-              <button
-                type="button"
-                disabled={exportVerifying}
-                onClick={() => setShowExportPinModal(false)}
-                aria-label={appT.common.close}
-                className="rounded-full p-1.5 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
-              >
-                <X size={16} aria-hidden="true" />
-              </button>
-            </div>
-            <p className="text-slate-300 leading-relaxed">{appT.settings.security.privacyPinLabel}</p>
-            <div>
-              <label htmlFor="export-backup-pin" className="mb-1.5 block font-semibold text-slate-300">
-                {appT.settings.backup.pinLabel}
-              </label>
-              <input
-                id="export-backup-pin"
-                type="password"
-                inputMode="numeric"
-                maxLength={6}
-                autoComplete="one-time-code"
-                autoFocus
-                value={exportPin}
-                onChange={(e) => {
-                  setExportPin(e.target.value.replace(/\D/g, ''));
-                  if (exportPinError) setExportPinError('');
-                }}
-                placeholder="••••••"
-                className="w-full rounded-xl border border-white/10 bg-white/[0.06] px-4 py-2.5 text-center tracking-[0.4em] font-bold text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
-              />
-              {exportPinError && <p className="mt-1.5 text-[11px] font-semibold text-rose-400">{exportPinError}</p>}
-            </div>
-            <div className="flex justify-end gap-3 pt-2">
-              <button
-                type="button"
-                disabled={exportVerifying}
-                onClick={() => setShowExportPinModal(false)}
-                className="rounded-xl border border-white/10 px-4 py-2 font-semibold text-slate-300 hover:bg-white/5 disabled:opacity-60 cursor-pointer"
-              >
-                {appT.common.cancel}
-              </button>
-              <button
-                type="submit"
-                disabled={exportVerifying}
-                className="rounded-xl bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 px-5 py-2 font-extrabold text-slate-950 shadow-lg shadow-cyan-500/25 hover:brightness-110 disabled:opacity-60 cursor-pointer"
-              >
-                {exportVerifying ? appT.settings.backup.pinVerifying : (appT.settings.backup.exportBtn || 'Ekspor JSON')}
-              </button>
-            </div>
-          </form>
-        </div>,
-        document.body
-      )}
 
       {importPreview && typeof document !== 'undefined' && createPortal(
         <div

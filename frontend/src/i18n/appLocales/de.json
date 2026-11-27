@@ -29,9 +29,7 @@
       "Dez"
     ],
     "chartK": "Tsd",
-    "chartM": "Mio",
-    "yes": "Ja",
-    "no": "Nein"
+    "chartM": "Mio"
   },
   "api": {
     "genericError": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
@@ -388,24 +386,6 @@
   },
   "settings": {
     "heroBadge": "Konto, Sicherheit & Präferenzen",
-    "loadDemoBtn": "Beispieldaten laden",
-    "demoConfirmAlert": "Durch das Laden von Beispieldaten werden alle Ihre aktuellen Konten, Transaktionen, Budgets und Sparziele überschrieben. Fortfahren?",
-    "demoLoadedAlert": "Beispieldaten geladen! Alle Diagramme und Tabellen sind jetzt gefüllt.",
-    "demoData": {
-      "walletBank1": "Hauptkonto",
-      "walletBank2": "Sparkonto",
-      "walletEwallet": "E-Wallet",
-      "walletCash": "Bargeld",
-      "txSalary": "Monatsgehalt Softwareentwickler",
-      "txFreelance": "Freelance UI/UX Projektbonus",
-      "txGroceries": "Supermarkt & Haushaltsbedarf",
-      "txLunch": "Wöchentliches Mittagessen & Kaffee",
-      "txBills": "Strom- & Glasfaser-Internetrechnung",
-      "txTransport": "Kraftstoff & Mautgebühren",
-      "goalLaptop": "MacBook Pro M3 Max",
-      "goalEmergency": "Notgroschen für 6 Monate",
-      "goalVacation": "Jahresendurlaub in Japan"
-    },
     "heroTitle": "Konto- & Präferenzeinstellungen",
     "cards": {
       "userProfile": {
@@ -430,7 +410,6 @@
       "profil": "Profil & Konto",
       "preferensi": "Finanzpräferenzen",
       "keamanan": "Sicherheit & Datenschutz",
-      "notifikasi": "Benachrichtigungen",
       "data": "Backup & Wiederherstellung"
     },
     "profile": {
@@ -535,9 +514,7 @@
       "quota80Title": "Warnung ab 80 % Budget",
       "quota80Desc": "Benachrichtigen, wenn sich Ausgaben dem Limit nähern",
       "lowBalanceTitle": "Warnung bei niedrigem Saldo",
-      "lowBalanceDesc": "Benachrichtigen bei Gesamtsaldo unter {amount}",
-      "hintText": "Benachrichtigungseinstellungen in Ihrem Konto speichern.",
-      "saveBtn": "Benachrichtigungen speichern"
+      "lowBalanceDesc": "Benachrichtigen bei Gesamtsaldo unter {amount}"
     },
     "backup": {
       "exportTitle": "Datenbackup exportieren (JSON)",
@@ -622,18 +599,11 @@
         "detail": "Wichtige Arbeitsschritte",
         "value": "Workflows",
         "insight": "Erfahren Sie, wie Sie Cashflow erfassen, Budgets verwalten und Backups erstellen."
-      },
-      "downloads": {
-        "label": "Download-Center",
-        "detail": "Handbuch, Kurzleitfaden & CSV-Vorlage",
-        "value": "3 Dokumente",
-        "insight": "Laden Sie Benutzerhandbuch, 50/30/20-Leitfaden und CSV-Beispiel herunter."
       }
     },
     "tabs": {
       "faq": "FAQ",
-      "panduan": "Anleitungen",
-      "unduhan": "Downloads"
+      "panduan": "Anleitungen"
     },
     "searchLabel": "Lösungen suchen",
     "searchPlaceholder": "Suche nach Transaktionen, Konten, Drucken...",
@@ -721,10 +691,6 @@
         "a": "Öffnen Sie \"Sparziele\" und klicken Sie auf \"Sparziel hinzufügen\", um Zielbetrag und Fortschritt zu verfolgen."
       }
     ],
-    "helpfulQuestion": "War diese Antwort hilfreich?",
-    "helpfulThanks": "Vielen Dank für Ihr Feedback!",
-    "copySuccessAlert": "Lösungstext in die Zwischenablage kopiert!",
-    "copyBtn": "Link kopieren",
     "tryReady": "Bereit zum Ausprobieren?",
     "guides": [
       {
@@ -829,38 +795,6 @@
       }
     ],
     "guideFallbackTitle": "FinTrack-Systemanleitungen",
-    "guideFallbackDesc": "Wählen Sie links ein Thema aus, um die Schritt-für-Schritt-Anleitung zu lesen.",
-    "downloads": {
-      "title": "Offizielles Download-Center",
-      "subtitle": "Laden Sie Benutzerhandbuch, 50/30/20-Leitfaden und CSV-Beispielvorlage herunter.",
-      "downloadBtn": "Herunterladen",
-      "errorAlert": "Dokument konnte nicht heruntergeladen werden: {msg}",
-      "items": [
-        {
-          "title": "Vollständiges Benutzerhandbuch (.txt)",
-          "desc": "Dokumentation der FinTrack-Abläufe und Hauptfunktionen.",
-          "type": "manual"
-        },
-        {
-          "title": "50/30/20-Budget-Kurzleitfaden (.txt)",
-          "desc": "Anleitung für Grundbedarf, Lebensstil und Ersparnisse.",
-          "type": "cheatsheet"
-        },
-        {
-          "title": "Beispiel-CSV-Vorlage (.csv)",
-          "desc": "Tabellenbeispiel als Referenz für Transaktionen.",
-          "type": "template"
-        }
-      ],
-      "files": {
-        "manualName": "FinTrack_Benutzerhandbuch_DE.txt",
-        "manualContent": "=====================================================\nFINTRACK BENUTZERHANDBUCH (FINANZVERWALTUNG)\n=====================================================\n\n1. EINLEITUNG\nFinTrack ist eine Anwendung für persönliche Finanzen zur Erfassung\nvon Zahlungsströmen, Verwaltung mehrerer Konten, Budgetkontrolle\nund Erstellung übersichtlicher Finanzberichte.\n\n2. HAUPTFUNKTIONEN\n- Dashboard mit Cashflow-Übersicht\n- Multi-Wallet-Verwaltung (Bank, E-Wallet, Bargeld)\n- Einnahmen- und Ausgabenbuchung\n- Kategorie-Budgetlimits & Sparzielverfolgung\n- Druckbare Berichte & JSON-Backup/Wiederherstellung\n\n3. KURZANLEITUNG\n- Transaktion hinzufügen: 'Transaktionen' -> '+ Transaktion hinzufügen'.\n- Konto hinzufügen: 'Konten' -> '+ Neues Konto hinzufügen'.\n- Budget festlegen: Unter 'Budgets' Limits pro Kategorie festlegen.\n- Backup/Restore: 'Einstellungen' -> Tab 'Backup & Wiederherstellung'.\n",
-        "cheatsheetName": "FinTrack_50_30_20_Budgetleitfaden_DE.txt",
-        "cheatsheetContent": "=====================================================\nFINTRACK 50/30/20 BUDGET-KURZLEITFADEN\n=====================================================\n\n1. 50% GRUNDWERTE / BEDARF (NEEDS)\nNotwendige Lebenshaltungskosten:\n- Lebensmittel & Haushaltsbedarf\n- Strom, Wasser, Internet & Miete\n- Arbeitsweg (Kraftstoff, Tickets, ÖPNV)\n- Gesundheit, Versicherungen & Medikamente\n\n2. 30% WÜNSCHE & LIFESTYLE (WANTS)\nFlexible Freizeitausgaben:\n- Streaming-Abos & Unterhaltung\n- Restaurantbesuche & Cafés\n- Hobbys & Shopping\n- Wochenendausflüge & Freizeit\n\n3. 20% SPAREN & INVESTITIONEN (SAVINGS)\nLangfristiger Vermögensaufbau:\n- Notgroschen (mindestens 3-6 Monatsausgaben)\n- Geldanlage (ETFs, Aktien, Rücklagen)\n- Ansparen für größere Langzeitziele\n",
-        "templateName": "FinTrack_Transaktionsvorlage_DE.csv",
-        "templateContent": "Datum,Titel,Kategorie,Typ,Betrag,Wallet\n2026-11-11,Monatsgehalt Softwareentwickler,Gehalt,Einnahme,10500000,Hauptbank\n2026-11-11,Freelance UI/UX Projektbonus,Freiberuflich,Einnahme,4500000,Zweitkonto\n2026-11-11,Wocheneinkauf Supermarkt,Einkauf,Ausgabe,1250000,Hauptbank\n2026-11-11,Mittagessen & Kaffee,Essen,Ausgabe,420000,E-Wallet\n2026-11-11,Strom & Glasfaser-Internet,Rechnungen,Ausgabe,850000,Zweitkonto\n2026-11-11,Treibstoff & Maut,Verkehr,Ausgabe,350000,E-Wallet\n"
-      }
-    },
-    "copiedBtn": "Kopiert"
+    "guideFallbackDesc": "Wählen Sie links ein Thema aus, um die Schritt-für-Schritt-Anleitung zu lesen."
   }
 }

@@ -29,9 +29,7 @@
       "12月"
     ],
     "chartK": "千",
-    "chartM": "百万",
-    "yes": "是",
-    "no": "否"
+    "chartM": "百万"
   },
   "api": {
     "genericError": "发生错误，请重试。",
@@ -388,24 +386,6 @@
   },
   "settings": {
     "heroBadge": "账户、安全与偏好",
-    "loadDemoBtn": "立即填充示例数据",
-    "demoConfirmAlert": "加载示例数据将覆盖您当前的所有钱包、交易记录、预算和储蓄目标。是否继续？",
-    "demoLoadedAlert": "示例数据已加载！所有图表和表格均已填充完整。",
-    "demoData": {
-      "walletBank1": "主银行账户",
-      "walletBank2": "备用储蓄账户",
-      "walletEwallet": "电子钱包",
-      "walletCash": "现金",
-      "txSalary": "软件工程师月薪",
-      "txFreelance": "自由职业 UI/UX 项目奖金",
-      "txGroceries": "超市采购与家庭日用品",
-      "txLunch": "本周午餐与咖啡",
-      "txBills": "电费与光纤宽带账单",
-      "txTransport": "加油费与高速通行费",
-      "goalLaptop": "MacBook Pro M3 Max",
-      "goalEmergency": "6个月应急备用金",
-      "goalVacation": "年末日本旅行基金"
-    },
     "heroTitle": "账户与偏好设置",
     "cards": {
       "userProfile": {
@@ -430,7 +410,6 @@
       "profil": "个人资料与账户",
       "preferensi": "财务偏好",
       "keamanan": "安全与隐私",
-      "notifikasi": "通知与提醒",
       "data": "备份与恢复"
     },
     "profile": {
@@ -535,9 +514,7 @@
       "quota80Title": "额度超过 80% 提醒",
       "quota80Desc": "当消费接近预算上限时发出提醒",
       "lowBalanceTitle": "低余额提醒",
-      "lowBalanceDesc": "当总现金余额低于 {amount} 时提醒",
-      "hintText": "将通知设置保存到您的账户。",
-      "saveBtn": "保存通知设置"
+      "lowBalanceDesc": "当总现金余额低于 {amount} 时提醒"
     },
     "backup": {
       "exportTitle": "导出数据备份 (JSON)",
@@ -622,18 +599,11 @@
         "detail": "主要操作步骤",
         "value": "工作流程",
         "insight": "学习现金流记录流程、预算管理及备份安全操作。"
-      },
-      "downloads": {
-        "label": "下载中心",
-        "detail": "手册、速查表与 CSV 模板",
-        "value": "3 份文档",
-        "insight": "下载用户手册、50/30/20 指南以及 CSV 示例模板。"
       }
     },
     "tabs": {
       "faq": "常见问题 (FAQ)",
-      "panduan": "系统流程指南",
-      "unduhan": "下载中心"
+      "panduan": "系统流程指南"
     },
     "searchLabel": "搜索解决方案",
     "searchPlaceholder": "搜索交易、钱包、打印等帮助...",
@@ -721,10 +691,6 @@
         "a": "进入“储蓄目标”，点击“+ 添加储蓄目标”，设置目标名称、目标金额与当前已攒金额，FinTrack 将自动计算并展示完成百分比。"
       }
     ],
-    "helpfulQuestion": "此回答对您有帮助吗？",
-    "helpfulThanks": "感谢您的反馈！",
-    "copySuccessAlert": "解答内容已复制到剪贴板！",
-    "copyBtn": "复制解决方案",
     "tryReady": "准备好在您的系统中尝试了吗？",
     "guides": [
       {
@@ -829,38 +795,6 @@
       }
     ],
     "guideFallbackTitle": "FinTrack 系统流程指南",
-    "guideFallbackDesc": "请在左侧选择一个主题以阅读分步操作指南。",
-    "downloads": {
-      "title": "官方下载中心",
-      "subtitle": "下载用户手册、50/30/20 预算摘要以及交易 CSV 示例模板。",
-      "downloadBtn": "下载",
-      "errorAlert": "下载文档失败：{msg}",
-      "items": [
-        {
-          "title": "完整用户手册 (.txt)",
-          "desc": "FinTrack 工作流程与核心功能的完整说明文档。",
-          "type": "manual"
-        },
-        {
-          "title": "50/30/20 预算速查表 (.txt)",
-          "desc": "基本需求、生活方式与储蓄比例划分的快速参考指南。",
-          "type": "cheatsheet"
-        },
-        {
-          "title": "交易 CSV 示例模板 (.csv)",
-          "desc": "供交易记录参考的电子表格示例格式。",
-          "type": "template"
-        }
-      ],
-      "files": {
-        "manualName": "FinTrack_User_Manual_ZH.txt",
-        "manualContent": "=====================================================\nFINTRACK 用户使用手册（个人财务管理）\n=====================================================\n\n1. 简介\nFinTrack 是一款个人财务管理应用，用于记录日常收支、管理多账\n户钱包、控制分类预算并生成清晰的财务报表。\n\n2. 核心功能\n- 现金流总览仪表板\n- 多钱包管理（银行卡、电子钱包、现金）\n- 收入与支出明细记录\n- 分类预算限额与储蓄目标追踪\n- 打印报表 / 导出 PDF 及 JSON 备份与恢复\n\n3. 快速操作指南\n- 记录交易：打开“交易记录” -> 点击“+ 添加交易”。\n- 添加钱包：打开“钱包账户” -> 点击“+ 添加新钱包”。\n- 设置预算：在“预算管理”中设定各类别的月度上限。\n- 备份恢复：在“系统设置” -> “备份与恢复”标签页操作。\n",
-        "cheatsheetName": "FinTrack_50_30_20_Budget_Guide_ZH.txt",
-        "cheatsheetContent": "=====================================================\nFINTRACK 50/30/20 预算分配速查指南\n=====================================================\n\n1. 50% 基本生活必需（NEEDS）\n保障日常生活的必要支出：\n- 日常食材与家庭必需品采购\n- 水电燃气、宽带通信及房租开销\n- 通勤交通费用（燃油、过路费、公共交通）\n- 医疗、保险及日常药品费用\n\n2. 30% 消费与生活方式（WANTS）\n可灵活调节的品质支出：\n- 流媒体订阅与休闲娱乐\n- 外出餐饮与咖啡消费\n- 兴趣爱好与个人购物\n- 周末出行与度假娱乐\n\n3. 20% 储蓄与投资（SAVINGS）\n用于长期财务保障：\n- 应急备用金（至少 3-6 个月基本生活支出）\n- 稳健投资规划（基金、股票、黄金等）\n- 长期储蓄与大额资产目标\n",
-        "templateName": "FinTrack_Transactions_Template_ZH.csv",
-        "templateContent": "日期,交易标题,分类,类型,金额,钱包\n2026-11-11,软件工程师月薪,工资,收入,10500000,主银行卡\n2026-11-11,自由职业 UI/UX 项目奖金,自由职业,收入,4500000,备用银行卡\n2026-11-11,超市日常家庭采购,购物,支出,1250000,主银行卡\n2026-11-11,本周午餐与咖啡,餐饮,支出,420000,电子钱包\n2026-11-11,电费与光纤宽带账单,账单,支出,850000,备用银行卡\n2026-11-11,加油与高速通行费,交通,支出,350000,电子钱包\n"
-      }
-    },
-    "copiedBtn": "已复制"
+    "guideFallbackDesc": "请在左侧选择一个主题以阅读分步操作指南。"
   }
 }

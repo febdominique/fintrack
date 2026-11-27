@@ -29,9 +29,7 @@
       "Déc"
     ],
     "chartK": "k",
-    "chartM": "M",
-    "yes": "Oui",
-    "no": "Non"
+    "chartM": "M"
   },
   "api": {
     "genericError": "Une erreur est survenue. Veuillez réessayer.",
@@ -388,24 +386,6 @@
   },
   "settings": {
     "heroBadge": "Compte, Sécurité & Préférences",
-    "loadDemoBtn": "Charger données d'exemple",
-    "demoConfirmAlert": "Le chargement des données d'exemple remplacera l'ensemble de vos portefeuilles, transactions, budgets et objectifs d'épargne actuels. Continuer ?",
-    "demoLoadedAlert": "Données d'exemple chargées ! Graphiques et tableaux complétés.",
-    "demoData": {
-      "walletBank1": "Compte Bancaire Principal",
-      "walletBank2": "Compte Bancaire Secondaire",
-      "walletEwallet": "Portefeuille Numérique",
-      "walletCash": "Espèces",
-      "txSalary": "Salaire Mensuel Ingénieur Logiciel",
-      "txFreelance": "Prime Projet Freelance UI/UX",
-      "txGroceries": "Supermarché & Courses Ménagères",
-      "txLunch": "Déjeuners & Cafés de la Semaine",
-      "txBills": "Facture Électricité & Fibre Optique",
-      "txTransport": "Carburant & Péages",
-      "goalLaptop": "MacBook Pro M3 Max",
-      "goalEmergency": "Fonds d'Urgence 6 Mois",
-      "goalVacation": "Voyage de Fin d'Année au Japon"
-    },
     "heroTitle": "Paramètres du compte & préférences",
     "cards": {
       "userProfile": {
@@ -430,7 +410,6 @@
       "profil": "Profil & Compte",
       "preferensi": "Préférences financières",
       "keamanan": "Sécurité & Confidentialité",
-      "notifikasi": "Notifications & Alertes",
       "data": "Sauvegarde & Restauration"
     },
     "profile": {
@@ -535,9 +514,7 @@
       "quota80Title": "Alerte au-delà de 80 %",
       "quota80Desc": "Notifier lorsque les dépenses approchent du plafond",
       "lowBalanceTitle": "Alerte de solde bas",
-      "lowBalanceDesc": "Notifier si le solde total passe sous {amount}",
-      "hintText": "Enregistrez vos préférences de notification sur votre compte.",
-      "saveBtn": "Enregistrer les notifications"
+      "lowBalanceDesc": "Notifier si le solde total passe sous {amount}"
     },
     "backup": {
       "exportTitle": "Exporter une sauvegarde (JSON)",
@@ -622,18 +599,11 @@
         "detail": "Étapes clés d'utilisation",
         "value": "Parcours",
         "insight": "Apprenez à gérer votre trésorerie, vos budgets et vos sauvegardes."
-      },
-      "downloads": {
-        "label": "Téléchargements",
-        "detail": "Manuel, Mémo 50/30/20 & Modèle CSV",
-        "value": "3 Documents",
-        "insight": "Téléchargez le manuel utilisateur, le mémo 50/30/20 et le modèle CSV."
       }
     },
     "tabs": {
       "faq": "FAQ",
-      "panduan": "Guides Système",
-      "unduhan": "Téléchargements"
+      "panduan": "Guides Système"
     },
     "searchLabel": "Rechercher une solution",
     "searchPlaceholder": "Rechercher une solution (transactions, portefeuille, export)...",
@@ -721,10 +691,6 @@
         "a": "Ouvrez \"Objectifs d'épargne\" et cliquez sur \"Nouvel objectif d'épargne\" pour suivre votre avancement."
       }
     ],
-    "helpfulQuestion": "Cette réponse vous a-t-elle été utile ?",
-    "helpfulThanks": "Merci pour votre retour !",
-    "copySuccessAlert": "Texte de la réponse copié dans le presse-papiers !",
-    "copyBtn": "Copier le lien",
     "tryReady": "Prêt à essayer ?",
     "guides": [
       {
@@ -829,38 +795,6 @@
       }
     ],
     "guideFallbackTitle": "Guides système FinTrack",
-    "guideFallbackDesc": "Sélectionnez un sujet à gauche pour lire le guide détaillé.",
-    "downloads": {
-      "title": "Centre de téléchargements",
-      "subtitle": "Téléchargez le manuel utilisateur, le mémo 50/30/20 et l'exemple CSV.",
-      "downloadBtn": "Télécharger",
-      "errorAlert": "Échec du téléchargement : {msg}",
-      "items": [
-        {
-          "title": "Manuel complet de l'utilisateur (.txt)",
-          "desc": "Documentation des parcours et fonctionnalités FinTrack.",
-          "type": "manual"
-        },
-        {
-          "title": "Mémo Budget 50/30/20 (.txt)",
-          "desc": "Guide de répartition besoins, loisirs et épargne.",
-          "type": "cheatsheet"
-        },
-        {
-          "title": "Modèle CSV d'exemple (.csv)",
-          "desc": "Format de tableur d'exemple pour référence.",
-          "type": "template"
-        }
-      ],
-      "files": {
-        "manualName": "FinTrack_Manuel_Utilisateur_FR.txt",
-        "manualContent": "=====================================================\nMANUEL UTILISATEUR FINTRACK (GESTION FINANCIÈRE)\n=====================================================\n\n1. INTRODUCTION\nFinTrack est une application de finances personnelles pour suivre\nvos flux de trésorerie, gérer plusieurs portefeuilles, maîtriser\nvos budgets et générer des rapports financiers.\n\n2. FONCTIONNALITÉS PRINCIPALES\n- Tableau de bord des flux financiers\n- Gestion multi-portefeuilles (Banque, Portefeuille numérique, Espèces)\n- Suivi des revenus et dépenses\n- Plafonds budgétaires et objectifs d'épargne\n- Rapports imprimables et sauvegarde/restauration JSON\n\n3. PRISE EN MAIN RAPIDE\n- Ajouter une transaction : Menu 'Transactions' -> '+ Ajouter une transaction'.\n- Ajouter un portefeuille : Menu 'Portefeuilles' -> '+ Nouveau portefeuille'.\n- Définir un budget : Menu 'Budgets' pour fixer des limites mensuelles.\n- Sauvegarde : Menu 'Paramètres' -> Onglet 'Sauvegarde et restauration'.\n",
-        "cheatsheetName": "FinTrack_Guide_Budget_50_30_20_FR.txt",
-        "cheatsheetContent": "=====================================================\nGUIDE RAPIDE MÉTHODE BUDGÉTAIRE 50/30/20 FINTRACK\n=====================================================\n\n1. 50% BESOINS ESSENTIELS (NEEDS)\nDépenses courantes indispensables :\n- Alimentation et produits de première nécessité\n- Électricité, eau, internet et loyer\n- Transports quotidiens (carburant, transports en commun)\n- Santé, mutuelle et frais médicaux\n\n2. 30% ENVIES ET LOISIRS (WANTS)\nDépenses discrétionnaires :\n- Abonnements streaming et divertissements\n- Restaurants et cafés\n- Loisirs, culture et achats personnels\n- Week-ends et vacances\n\n3. 20% ÉPARGNE ET INVESTISSEMENT (SAVINGS)\nPréparation de l'avenir financier :\n- Fonds d'urgence (3 à 6 mois de dépenses essentielles)\n- Placements financiers (actions, fonds, épargne)\n- Financement de projets à long terme\n",
-        "templateName": "FinTrack_Modele_Transactions_FR.csv",
-        "templateContent": "Date,Libellé,Catégorie,Type,Montant,Portefeuille\n2026-11-11,Salaire Mensuel Ingénieur Logiciel,Salaire,Revenu,10500000,Banque Principale\n2026-11-11,Prime Projet Freelance UI/UX,Freelance,Revenu,4500000,Banque Secondaire\n2026-11-11,Courses Supermarché Hebdomadaires,Achats,Dépense,1250000,Banque Principale\n2026-11-11,Déjeuners et Cafés de la Semaine,Alimentation,Dépense,420000,Portefeuille Numérique\n2026-11-11,Facture Électricité et Fibre,Factures,Dépense,850000,Banque Secondaire\n2026-11-11,Carburant et Péages,Transport,Dépense,350000,Portefeuille Numérique\n"
-      }
-    },
-    "copiedBtn": "Copié"
+    "guideFallbackDesc": "Sélectionnez un sujet à gauche pour lire le guide détaillé."
   }
 }

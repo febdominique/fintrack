@@ -7,6 +7,7 @@ use App\Http\Resources\BudgetResource;
 use App\Models\Budget;
 use App\Support\ApiMessages;
 use App\Support\MoneyAmount;
+use App\Support\TransactionValidation;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -44,6 +45,12 @@ class BudgetController extends Controller
 
         try {
             $budget = DB::transaction(function () use ($request, $data) {
+                if ($request->user()->budgets()->lockForUpdate()->count() >= TransactionValidation::MAX_STATE_ENTITIES) {
+                    throw ValidationException::withMessages([
+                        'budgets' => [ApiMessages::get('budgets_max_limit', ['max' => TransactionValidation::MAX_STATE_ENTITIES])],
+                    ]);
+                }
+
                 $budget = $request->user()->budgets()->create([
                     'category' => $data['category'],
                     'limit_amount' => MoneyAmount::round($data['limit'], $request->user()->currency),
@@ -83,14 +90,14 @@ class BudgetController extends Controller
                     }
                 },
             ],
-            'limit' => ['required', 'numeric', 'min:' . MoneyAmount::minPositive($request->user()->currency), 'max:999999999999'],
+            'limit' => ['required', 'numeric', 'min:' . TransactionValidation::MIN_AMOUNT, 'max:999999999999'],
         ]);
 
         try {
             DB::transaction(function () use ($request, $budget, $data) {
                 $budget->update([
                     'category' => $data['category'],
-                    'limit_amount' => MoneyAmount::round($data['limit'], $request->user()->currency),
+                    'limit_amount' => MoneyAmount::round($data['limit']),
                 ]);
                 $request->user()->increment('state_version');
             });

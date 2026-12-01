@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Goal;
+use App\Support\ApiMessages;
 use App\Support\MoneyAmount;
+use App\Support\TransactionValidation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class GoalController extends Controller
 {
@@ -23,6 +26,12 @@ class GoalController extends Controller
     {
         $validated = $this->validated($request);
         $goal = DB::transaction(function () use ($request, $validated) {
+            if ($request->user()->goals()->lockForUpdate()->count() >= TransactionValidation::MAX_STATE_ENTITIES) {
+                throw ValidationException::withMessages([
+                    'goals' => [ApiMessages::get('goals_max_limit', ['max' => TransactionValidation::MAX_STATE_ENTITIES])],
+                ]);
+            }
+
             $goal = $request->user()->goals()->create($validated);
             $request->user()->increment('state_version');
 
@@ -37,7 +46,7 @@ class GoalController extends Controller
     public function update(Request $request, Goal $goal): JsonResponse
     {
         $this->authorizeOwner($request, $goal);
-        $validated = $this->validated($request);
+        $validated = $this->validated($request, true);
         DB::transaction(function () use ($request, $goal, $validated) {
             $goal->update($validated);
             $request->user()->increment('state_version');
@@ -59,10 +68,10 @@ class GoalController extends Controller
         return response()->json(null, 204);
     }
 
-    private function validated(Request $request): array
+    private function validated(Request $request, bool $allowLegacyDecimals = false): array
     {
-        $currency = $request->user()->currency;
-        $minTarget = MoneyAmount::minPositive($currency);
+        $currency = $allowLegacyDecimals ? null : $request->user()->currency;
+        $minTarget = $allowLegacyDecimals ? TransactionValidation::MIN_AMOUNT : MoneyAmount::minPositive($currency);
 
         $data = $request->validate([
             'title' => ['required', 'string', 'max:150'],

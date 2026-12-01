@@ -11,7 +11,7 @@ const Reports = lazy(pageLoaders.Laporan);
 const Settings = lazy(pageLoaders.Pengaturan);
 const Help = lazy(pageLoaders.Bantuan);
 import { AlertCircle, Target, SlidersHorizontal, X, Tag } from 'lucide-react';
-import { getCurrencySymbol, getCurrencyStep, normalizeAmountInput } from '../utils/helpers';
+import { getCurrencySymbol, getEditableAmountStep, normalizeEditableAmount } from '../utils/helpers';
 import { stateService } from '../services/stateService';
 import { apiErrorMessage } from '../services/api';
 import { useI18n } from '../i18n/I18nContext';
@@ -55,13 +55,23 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
   }, [showBudgetModal, showGoalModal, pendingDelete, budgetSaving, goalSaving, deleteLoading]);
 
   // Handler Anggaran (CRUD Granular)
+  const editingBudget = editingBudgetId !== null
+    ? (data.budgets || []).find((b) => String(b.id) === String(editingBudgetId))
+    : null;
+  const editingGoal = editingGoalId !== null
+    ? (data.goals || []).find((g) => String(g.id) === String(editingGoalId))
+    : null;
+  const budgetStep = getEditableAmountStep(budgetForm.limit, editingBudget?.limit, user?.currency);
+  const goalTargetStep = getEditableAmountStep(goalForm.target, editingGoal?.target, user?.currency);
+  const goalCurrentStep = getEditableAmountStep(goalForm.current, editingGoal?.current, user?.currency);
+
   const handleAddBudget = async (e) => {
     e.preventDefault();
     if (budgetSaving) return;
     const cleanCategory = String(budgetForm.category || '').trim();
     if (!cleanCategory) return;
     setBudgetError('');
-    const limitNum = normalizeAmountInput(budgetForm.limit, user?.currency);
+    const limitNum = normalizeEditableAmount(budgetForm.limit, editingBudget?.limit, user?.currency);
     const existingList = data.budgets || [];
     const targetLower = cleanCategory.toLowerCase();
 
@@ -127,8 +137,8 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
     e.preventDefault();
     if (goalSaving) return;
     setGoalError('');
-    const targetNum = normalizeAmountInput(goalForm.target, user?.currency);
-    const currentNum = normalizeAmountInput(goalForm.current, user?.currency);
+    const targetNum = normalizeEditableAmount(goalForm.target, editingGoal?.target, user?.currency);
+    const currentNum = normalizeEditableAmount(goalForm.current, editingGoal?.current, user?.currency);
     if (currentNum > targetNum) {
       setGoalError(appT.goals.exceedAlert);
       return;
@@ -395,8 +405,8 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
                   <input
                     id="budget-limit"
                     type="number"
-                    step={getCurrencyStep()}
-                    min={getCurrencyStep()}
+                    step={budgetStep}
+                    min={budgetStep}
                     value={budgetForm.limit}
                     onChange={e => setBudgetForm({ ...budgetForm, limit: e.target.value })}
                     required
@@ -541,8 +551,8 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
                   <input
                     id="goal-target"
                     type="number"
-                    step={getCurrencyStep()}
-                    min={getCurrencyStep()}
+                    step={goalTargetStep}
+                    min={goalTargetStep}
                     value={goalForm.target}
                     onChange={e => setGoalForm({ ...goalForm, target: e.target.value })}
                     required
@@ -562,7 +572,7 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
                   <input
                     id="goal-current"
                     type="number"
-                    step={getCurrencyStep()}
+                    step={goalCurrentStep}
                     min="0"
                     max={goalForm.target || undefined}
                     value={goalForm.current}

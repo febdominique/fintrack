@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertCircle, Plus, Trash2, CreditCard, Pencil, Wallet as WalletIcon, Building, Coins, X, ArrowLeftRight } from 'lucide-react';
-import { computeWalletStats, localTodayStr, money, getCurrencySymbol, getCurrencyStep, normalizeAmountInput } from '../utils/helpers';
+import { computeWalletStats, localTodayStr, money, getCurrencySymbol, getCurrencyStep, normalizeAmountInput, getEditableAmountStep, normalizeEditableAmount } from '../utils/helpers';
 import { COUNTRY_WALLET_PRESETS, EWALLET_KEYWORDS, getWalletLogo } from '../utils/constants';
 import { stateService } from '../services/stateService';
 import { apiErrorMessage } from '../services/api';
@@ -64,11 +64,11 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
         return;
       }
 
-      const balanceNum = normalizeAmountInput(form.balance);
       const isEdit = Boolean(editingWalletId);
       const oldWallet = isEdit
         ? data.wallets.find(w => String(w.id) === String(editingWalletId))
         : null;
+      const balanceNum = normalizeEditableAmount(form.balance, oldWallet?.balance);
       let savedWallet = null;
       let nextVersion = null;
       await runGranularAction(async () => {
@@ -266,6 +266,10 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
     return walletPickerCategory ? list.filter((item) => item.category === walletPickerCategory) : [];
   }, [activeCountryCode, walletPickerCategory]);
   const selectedFormLogo = getWalletLogo(form.name);
+  const editingWallet = editingWalletId !== null
+    ? (data.wallets || []).find((w) => String(w.id) === String(editingWalletId))
+    : null;
+  const walletBalanceStep = getEditableAmountStep(form.balance, editingWallet?.balance);
 
   return (
     <div className="space-y-6">
@@ -517,7 +521,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
                   <input
                     id="wallet-initial-balance"
                     type="number"
-                    step={getCurrencyStep()}
+                    step={walletBalanceStep}
                     min="-999999999999"
                     max="999999999999"
                     value={form.balance}

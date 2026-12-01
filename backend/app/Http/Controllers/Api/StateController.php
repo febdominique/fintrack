@@ -44,16 +44,16 @@ class StateController extends Controller
             'base_version' => ['required', 'integer'],
             'allow_empty' => ['nullable', 'boolean'],
             'pin' => ['nullable', 'string'],
-            'wallets' => ['required', 'array', 'max:500'],
+            'wallets' => ['required', 'array', 'max:' . TransactionValidation::MAX_STATE_ENTITIES],
             'wallets.*.id' => ['nullable'],
             'wallets.*.name' => ['required', 'string', 'max:100'],
             'wallets.*.balance' => ['nullable', 'numeric', 'min:-' . $maxAmount, 'max:' . $maxAmount],
-            'budgets' => ['nullable', 'array', 'max:500'],
+            'budgets' => ['nullable', 'array', 'max:' . TransactionValidation::MAX_STATE_ENTITIES],
             'budgets.*.id' => ['nullable'],
             'budgets.*.category' => ['required_with:budgets.*', 'string', 'max:80'],
             'budgets.*.limit' => ['nullable', 'numeric', 'min:' . $minPositive, 'max:' . $maxAmount],
             'budgets.*.limit_amount' => ['nullable', 'numeric', 'min:' . $minPositive, 'max:' . $maxAmount],
-            'goals' => ['nullable', 'array', 'max:500'],
+            'goals' => ['nullable', 'array', 'max:' . TransactionValidation::MAX_STATE_ENTITIES],
             'goals.*.id' => ['nullable'],
             'goals.*.title' => ['required_with:goals.*', 'string', 'max:150'],
             'goals.*.target' => ['required_with:goals.*', 'numeric', 'min:' . $minPositive, 'max:' . $maxAmount],
@@ -567,7 +567,13 @@ class StateController extends Controller
 
         $walletsMap = $wallets->pluck('name', 'id')->toArray();
 
-        $transactions = $user->transactions()->orderBy('date', 'desc')->orderBy('id', 'desc')->get()->map(fn ($t) => [
+        // shortcut: single-shot /api/state caps at 5,000 transactions; migrate to paginated /api/transactions + server-side aggregates if users outgrow 5k
+        $transactions = $user->transactions()
+            ->orderBy('date', 'desc')
+            ->orderBy('id', 'desc')
+            ->limit(TransactionValidation::MAX_STATE_TRANSACTIONS)
+            ->get()
+            ->map(fn ($t) => [
             'id' => (string) $t->id,
             'title' => $t->title,
             'type' => $t->type,

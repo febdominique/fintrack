@@ -7,6 +7,9 @@ import {
   getActiveCycleRange,
   localTodayStr,
   normalizeAmountInput,
+  hasDecimalOrSubUnit,
+  getEditableAmountStep,
+  normalizeEditableAmount,
   isValidIsoDate,
   isTransferTx,
   aggregateCategorySpending,
@@ -469,4 +472,25 @@ test('COUNTRY_WALLET_PRESETS covers all locations, keeps ID, US, CN, JP, FR, ES 
   assert.equal(getWalletLogo('Cash'), null);
   assert.equal(getWalletLogo('Checking'), null);
   assert.equal(getWalletLogo('Banking'), null);
+});
+
+test('editable decimal helpers preserve legacy decimal/sub-unit amounts after switching to IDR/JPY', () => {
+  assert.equal(hasDecimalOrSubUnit(12.5), true);
+  assert.equal(hasDecimalOrSubUnit(0.4), true);
+  assert.equal(hasDecimalOrSubUnit(100), false);
+  assert.equal(hasDecimalOrSubUnit(0), false);
+
+  assert.equal(getEditableAmountStep('12.5', 12.5, 'IDR'), '0.01');
+  assert.equal(getEditableAmountStep('0.4', 0.4, 'JPY'), '0.01');
+  assert.equal(getEditableAmountStep('15000', 12.5, 'IDR'), '0.01');
+  assert.equal(getEditableAmountStep('15000', 15000, 'IDR'), '1');
+  assert.equal(getEditableAmountStep('15000', null, 'IDR'), '1');
+  assert.equal(getEditableAmountStep('10', null, 'USD'), '0.01');
+
+  assert.equal(normalizeEditableAmount('12.5', 12.5, 'IDR'), 12.5);
+  assert.equal(normalizeEditableAmount('0.4', 0.4, 'JPY'), 0.4);
+  assert.equal(normalizeEditableAmount('0.75', 0.4, 'IDR'), 0.75);
+  assert.equal(normalizeEditableAmount('50000', 12.5, 'IDR'), 50000);
+  assert.equal(normalizeEditableAmount('12345.6', null, 'IDR'), 12346);
+  assert.equal(normalizeEditableAmount('12.345', null, 'USD'), 12.35);
 });

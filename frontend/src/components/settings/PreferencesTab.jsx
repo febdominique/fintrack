@@ -66,6 +66,12 @@ export default function PreferencesTab({ user, setUser, data }) {
   ), [data.transactions, activeCycleRange]);
 
   const handleSavePreferences = async () => {
+    const paydayNum = Number(paydayCycle);
+    if (!Number.isInteger(paydayNum) || paydayNum < 1 || paydayNum > 31) {
+      setPrefsMsgType('error');
+      setPrefsMsg(appT.settings.preferences.paydayHint || 'Siklus gajian harus antara tanggal 1 hingga 31.');
+      return;
+    }
     if (ratioTotal !== 100) {
       setPrefsMsgType('error');
       setPrefsMsg(appT.settings.preferences.ratioError);
@@ -76,7 +82,7 @@ export default function PreferencesTab({ user, setUser, data }) {
     try {
       const updated = await authService.updatePreferences({
         currency,
-        payday_cycle: Number(paydayCycle),
+        payday_cycle: paydayNum,
         preferences: {
           number_format: numberFormat === 'en-US' ? 'comma' : 'dot',
           ratio_needs: Number(ratioNeeds),
@@ -160,18 +166,45 @@ export default function PreferencesTab({ user, setUser, data }) {
           </div>
 
           <div>
-            <label htmlFor="settings-payday-select" className="text-slate-400 block mb-1.5 font-semibold">{appT.settings.preferences.paydayLabel}</label>
-            <select
-              id="settings-payday-select"
-              value={paydayCycle}
-              onChange={(e) => setPaydayCycle(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-white/[0.06] px-4 py-2.5 text-xs text-white focus:border-cyan-400 focus:outline-none"
-            >
-              <option value="1" className="bg-[#081026] text-white">{appT.settings.preferences.payday1}</option>
-              <option value="15" className="bg-[#081026] text-white">{appT.settings.preferences.payday15}</option>
-              <option value="25" className="bg-[#081026] text-white">{appT.settings.preferences.payday25}</option>
-              <option value="28" className="bg-[#081026] text-white">{appT.settings.preferences.payday28}</option>
-            </select>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <span id="settings-payday-label" className="text-slate-400 font-semibold">
+                {appT.settings.preferences.paydayLabel}
+              </span>
+              <label className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                <span>#</span>
+                <input
+                  id="settings-payday-custom"
+                  type="number"
+                  min={1}
+                  max={31}
+                  aria-label={appT.settings.preferences.paydayLabel}
+                  value={paydayCycle}
+                  onChange={(e) => setPaydayCycle(e.target.value)}
+                  className="w-12 rounded-lg border border-white/15 bg-white/[0.06] px-1.5 py-0.5 text-center text-xs font-bold text-cyan-200 focus:border-cyan-400 focus:outline-none"
+                />
+              </label>
+            </div>
+            <div role="group" aria-labelledby="settings-payday-label" className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+              {[
+                { val: '1', label: appT.settings.preferences.payday1 },
+                { val: '15', label: appT.settings.preferences.payday15 },
+                { val: '25', label: appT.settings.preferences.payday25 },
+                { val: '28', label: appT.settings.preferences.payday28 },
+              ].map((cycle) => (
+                <button
+                  key={cycle.val}
+                  type="button"
+                  onClick={() => setPaydayCycle(cycle.val)}
+                  className={`rounded-xl px-2 py-2 text-center text-[11px] font-bold transition-all border cursor-pointer ${
+                    String(paydayCycle) === cycle.val
+                      ? 'border-cyan-400/70 bg-cyan-400/15 text-cyan-200'
+                      : 'border-white/10 bg-white/[0.06] text-slate-300 hover:bg-white/[0.1]'
+                  }`}
+                >
+                  {cycle.label}
+                </button>
+              ))}
+            </div>
             <p className="text-[10px] text-slate-500 mt-1">{appT.settings.preferences.paydayHint}</p>
           </div>
 
@@ -257,8 +290,8 @@ export default function PreferencesTab({ user, setUser, data }) {
               <input
                 id="pref-ratio-needs"
                 type="range"
-                min="20"
-                max="70"
+                min="0"
+                max="100"
                 value={ratioNeeds}
                 onChange={(e) => setRatioNeeds(Number(e.target.value))}
                 className="w-full accent-blue-500 cursor-pointer"
@@ -273,8 +306,8 @@ export default function PreferencesTab({ user, setUser, data }) {
               <input
                 id="pref-ratio-wants"
                 type="range"
-                min="10"
-                max="50"
+                min="0"
+                max="100"
                 value={ratioWants}
                 onChange={(e) => setRatioWants(Number(e.target.value))}
                 className="w-full accent-amber-400 cursor-pointer"
@@ -289,8 +322,8 @@ export default function PreferencesTab({ user, setUser, data }) {
               <input
                 id="pref-ratio-savings"
                 type="range"
-                min="10"
-                max="50"
+                min="0"
+                max="100"
                 value={ratioSavings}
                 onChange={(e) => setRatioSavings(Number(e.target.value))}
                 className="w-full accent-emerald-500 cursor-pointer"

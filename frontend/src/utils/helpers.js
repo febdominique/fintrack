@@ -90,6 +90,32 @@ export function normalizeAmountInput(val, currency = moneyConfig.currency) {
   return Math.round(num * 100) / 100;
 }
 
+export function hasDecimalOrSubUnit(val) {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return false;
+  return Math.abs(num - Math.round(num)) > 1e-9 || (Math.abs(num) > 0 && Math.abs(num) < 1);
+}
+
+export function getEditableAmountStep(currentVal, initialVal = null, currency = moneyConfig.currency) {
+  if (getCurrencyFractionDigits(currency) > 0) return '0.01';
+  if (initialVal !== null && initialVal !== undefined && initialVal !== '' && (hasDecimalOrSubUnit(initialVal) || hasDecimalOrSubUnit(currentVal))) {
+    return '0.01';
+  }
+  return '1';
+}
+
+export function normalizeEditableAmount(val, initialVal = null, currency = moneyConfig.currency) {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return 0;
+  if (getCurrencyFractionDigits(currency) > 0) return Math.round(num * 100) / 100;
+  const hasInitial = initialVal !== null && initialVal !== undefined && initialVal !== '';
+  const initialNum = hasInitial ? Number(initialVal) : NaN;
+  if (Number.isFinite(initialNum) && hasDecimalOrSubUnit(initialNum) && (Math.abs(num - initialNum) < 1e-9 || hasDecimalOrSubUnit(num))) {
+    return Math.round(num * 100) / 100;
+  }
+  return Math.round(num);
+}
+
 export function isTransferTx(t) {
   return String(t?.category || '').trim().toLowerCase() === 'transfer';
 }

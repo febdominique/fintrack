@@ -2986,4 +2986,253 @@ class FinTrackIntegrationTest extends TestCase
         $this->assertSame(60, $created->preferences['ratio_needs']);
         $this->assertSame('comma', $created->preferences['number_format']);
     }
+
+    public function test_register_and_preferences_reject_unknown_preference_keys_and_preserve_profile_fields(): void
+    {
+        $this->postJson('/api/register', [
+            'name' => 'Bad Pref Key',
+            'username' => 'badprefkey',
+            'email' => 'badprefkey@example.com',
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
+            'preferences' => [
+                'number_format' => 'dot',
+                'role' => 'admin',
+                'evil_key' => str_repeat('x', 500),
+            ],
+        ])->assertStatus(422)->assertJsonValidationErrors(['preferences']);
+
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/profile', [
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => 'Product Lead',
+                'bio' => 'Bio aman',
+            ])->assertOk();
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/preferences', [
+                'preferences' => [
+                    'number_format' => 'comma',
+                    'bio' => 'Hijacked',
+                    'unknown_key' => 1,
+                ],
+            ])->assertStatus(422)->assertJsonValidationErrors(['preferences']);
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/preferences', [
+                'preferences' => ['number_format' => 'comma'],
+            ])
+            ->assertOk()
+            ->assertJsonPath('preferences.role', 'Product Lead')
+            ->assertJsonPath('preferences.bio', 'Bio aman')
+            ->assertJsonPath('preferences.number_format', 'comma');
+    }
+
+    public function test_reset_data_shares_password_lockout_after_five_failed_attempts(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+
+        for ($i = 0; $i < 3; $i++) {
+            $this->actingAs($user, 'sanctum')
+                ->postJson('/api/reset-data', ['password' => 'salah123'])
+                ->assertStatus(422)
+                ->assertJsonValidationErrors(['password']);
+        }
+
+        for ($i = 0; $i < 2; $i++) {
+            $this->actingAs($user, 'sanctum')
+                ->putJson('/api/pin', [
+                    'current_password' => 'salah123',
+                    'pin' => '654321',
+                    'pin_confirmation' => '654321',
+                ])
+                ->assertStatus(422)
+                ->assertJsonValidationErrors(['current_password']);
+        }
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/reset-data', [
+                'password' => 'fintrack123',
+                'pin' => '123456',
+            ])
+            ->assertStatus(429)
+            ->assertJsonStructure(['message', 'retry_after']);
+    }
+
+    public function test_idr_user_can_update_legacy_decimal_and_subunit_entities_without_truncation(): void
+    {
+        $user = User::create([
+            'name' => 'Legacy Decimal',
+            'username' => 'legacydec',
+            'email' => 'legacydec@example.com',
+            'currency' => 'USD',
+            'password' => 'secret123',
+        ]);
+
+        $wallet = $user->wallets()->create(['name' => 'USD Wallet', 'balance' => 12.50]);
+        $tx = $user->transactions()->create([
+            'wallet_id' => $wallet->id,
+            'title' => 'Micro Tip',
+            'type' => 'expense',
+            'category' => 'Makanan',
+            'amount' => 0.40,
+            'date' => '2026-11-27',
+        ]);
+        $budget = $user->budgets()->create(['category' => 'Makanan', 'limit_amount' => 0.50]);
+        $goal = $user->goals()->create(['title' => 'Mini Goal', 'target' => 0.50, 'current' => 0.25]);
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/preferences', ['currency' => 'IDR'])
+            ->assertOk();
+
+        $user->refresh();
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson("/api/wallets/{$wallet->id}", ['name' => 'USD Wallet Renamed', 'balance' => 12.50])
+            ->assertOk()
+            ->assertJsonPath('balance', 12.5);
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson("/api/transactions/{$tx->id}", [
+                'wallet_id' => $wallet->id,
+                'title' => 'Micro Tip Edited',
+                'type' => 'expense',
+                'category' => 'Makanan',
+                'amount' => 0.40,
+                'date' => '2026-11-27',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.amount', 0.4);
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson("/api/budgets/{$budget->id}", ['category' => 'Makanan', 'limit' => 0.50])
+            ->assertOk()
+            ->assertJsonPath('data.limit', 0.5);
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson("/api/goals/{$goal->id}", ['title' => 'Mini Goal Edited', 'target' => 0.50, 'current' => 0.25])
+            ->assertOk()
+            ->assertJsonPath('target', 0.5)
+            ->assertJsonPath('current', 0.25);
+    }
+
+    public function test_transaction_cap_is_enforced_across_store_transfer_and_state_index(): void
+    {
+        $user = User::create([
+            'name' => 'Cap Tester',
+            'username' => 'captester',
+            'email' => 'captester@example.com',
+            'password' => 'secret123',
+        ]);
+        $walletA = $user->wallets()->create(['name' => 'Dompet A', 'balance' => 1000000]);
+        $walletB = $user->wallets()->create(['name' => 'Dompet B', 'balance' => 0]);
+
+        $now = now();
+        $row = [
+            'user_id' => $user->id,
+            'wallet_id' => $walletA->id,
+            'title' => 'Bulk',
+            'type' => 'income',
+            'category' => 'Gaji',
+            'amount' => 10,
+            'date' => '2026-11-27',
+            'created_at' => $now,
+            'updated_at' => $now,
+        ];
+        foreach (array_chunk(array_fill(0, 5000, $row), 500) as $chunk) {
+            \App\Models\Transaction::insert($chunk);
+        }
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/transactions', [
+                'wallet_id' => $walletA->id,
+                'title' => 'Over Cap',
+                'type' => 'expense',
+                'category' => 'Makanan',
+                'amount' => 1000,
+                'date' => '2026-11-27',
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['transactions']);
+
+        $user->transactions()->latest('id')->first()->delete();
+        $this->assertSame(4999, $user->transactions()->count());
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/wallets/transfer', [
+                'from_wallet_id' => $walletA->id,
+                'to_wallet_id' => $walletB->id,
+                'amount' => 1000,
+                'date' => '2026-11-27',
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['transactions']);
+
+        \App\Models\Transaction::insert([$row, $row]);
+        $this->assertSame(5001, $user->transactions()->count());
+
+        $stateRes = $this->actingAs($user, 'sanctum')->getJson('/api/state');
+        $stateRes->assertOk();
+        $this->assertCount(5000, $stateRes->json('transactions'));
+    }
+
+    public function test_wallet_budget_and_goal_store_enforce_500_item_cap(): void
+    {
+        $user = User::create([
+            'name' => 'Entity Cap Tester',
+            'username' => 'entitycaptester',
+            'email' => 'entitycap@example.com',
+            'password' => 'secret123',
+        ]);
+
+        $now = now();
+        $wallets = [];
+        $budgets = [];
+        $goals = [];
+        for ($i = 1; $i <= 500; $i++) {
+            $wallets[] = [
+                'user_id' => $user->id,
+                'name' => "Wallet {$i}",
+                'balance' => 0,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+            $budgets[] = [
+                'user_id' => $user->id,
+                'category' => "Category {$i}",
+                'limit_amount' => 1000,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+            $goals[] = [
+                'user_id' => $user->id,
+                'title' => "Goal {$i}",
+                'target' => 10000,
+                'current' => 0,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+
+        \App\Models\Wallet::insert($wallets);
+        \App\Models\Budget::insert($budgets);
+        \App\Models\Goal::insert($goals);
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/wallets', ['name' => 'Wallet 501', 'balance' => 0])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['wallets']);
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/budgets', ['category' => 'Category 501', 'limit' => 1000])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['budgets']);
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/goals', ['title' => 'Goal 501', 'target' => 10000, 'current' => 0])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['goals']);
+    }
 }

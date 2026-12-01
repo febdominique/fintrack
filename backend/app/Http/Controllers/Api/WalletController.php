@@ -7,6 +7,7 @@ use App\Http\Resources\TransactionResource;
 use App\Models\Wallet;
 use App\Support\ApiMessages;
 use App\Support\MoneyAmount;
+use App\Support\TransactionValidation;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
@@ -53,6 +54,12 @@ class WalletController extends Controller
 
         try {
             $wallet = DB::transaction(function () use ($request, $data) {
+                if ($request->user()->wallets()->lockForUpdate()->count() >= TransactionValidation::MAX_STATE_ENTITIES) {
+                    throw ValidationException::withMessages([
+                        'wallets' => [ApiMessages::get('wallets_max_limit', ['max' => TransactionValidation::MAX_STATE_ENTITIES])],
+                    ]);
+                }
+
                 $wallet = $request->user()->wallets()->create([
                     'name' => $data['name'],
                     'balance' => MoneyAmount::round($data['balance'] ?? 0, $request->user()->currency),
@@ -102,7 +109,7 @@ class WalletController extends Controller
         // wallets.balance adalah saldo awal; saldo berjalan dihitung dari transaksi.
         $updateData = ['name' => $data['name']];
         if (array_key_exists('balance', $data)) {
-            $updateData['balance'] = MoneyAmount::round($data['balance'] ?? 0, $request->user()->currency);
+            $updateData['balance'] = MoneyAmount::round($data['balance'] ?? 0);
         }
         try {
             DB::transaction(function () use ($request, $wallet, $updateData) {
@@ -196,6 +203,12 @@ class WalletController extends Controller
             $to = $locked->get($toId);
             if (! $from || ! $to) {
                 abort(404);
+            }
+
+            if ($user->transactions()->count() + 2 > TransactionValidation::MAX_STATE_TRANSACTIONS) {
+                throw ValidationException::withMessages([
+                    'transactions' => [ApiMessages::get('transactions_max_limit', ['max' => TransactionValidation::MAX_STATE_TRANSACTIONS])],
+                ]);
             }
 
             $netTransactions = (float) $from->transactions()

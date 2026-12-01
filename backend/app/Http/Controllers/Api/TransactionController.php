@@ -59,6 +59,12 @@ class TransactionController extends Controller
         $data = $this->validated($request);
 
         $transaction = DB::transaction(function () use ($request, $data) {
+            if ($request->user()->transactions()->lockForUpdate()->count() >= TransactionValidation::MAX_STATE_TRANSACTIONS) {
+                throw ValidationException::withMessages([
+                    'transactions' => [ApiMessages::get('transactions_max_limit', ['max' => TransactionValidation::MAX_STATE_TRANSACTIONS])],
+                ]);
+            }
+
             // wallets.balance menyimpan saldo awal; saldo berjalan dihitung dari transaksi
             $transaction = $request->user()->transactions()->create($data);
             $request->user()->increment('state_version');

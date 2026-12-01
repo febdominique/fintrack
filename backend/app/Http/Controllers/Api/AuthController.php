@@ -6,11 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\ApiMessages;
 use App\Support\MoneyAmount;
+use App\Support\PasswordRateLimiter;
 use App\Support\PinRateLimiter;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -22,9 +23,14 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    private const PASSWORD_MAX_ATTEMPTS = 5;
-
-    private const PASSWORD_DECAY_SECONDS = 900;
+    private const ALLOWED_PREFERENCE_KEYS = [
+        'number_format',
+        'ratio_needs',
+        'ratio_wants',
+        'ratio_savings',
+        'notify_budget_80',
+        'notify_low_balance',
+    ];
 
     private static ?string $dummyPasswordHash = null;
 
@@ -61,7 +67,7 @@ class AuthController extends Controller
             'privacy_mode' => ['nullable', 'boolean'],
             'wallet_name' => ['nullable', 'string', 'max:100'],
             'initial_balance' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
-            'preferences' => ['nullable', 'array'],
+            'preferences' => ['nullable', 'array:' . implode(',', self::ALLOWED_PREFERENCE_KEYS)],
             'preferences.number_format' => ['sometimes', 'string', 'in:dot,comma'],
             'preferences.ratio_needs' => ['sometimes', 'integer', 'min:0', 'max:100'],
             'preferences.ratio_wants' => ['sometimes', 'integer', 'min:0', 'max:100'],
@@ -70,12 +76,16 @@ class AuthController extends Controller
             'preferences.notify_low_balance' => ['sometimes', 'boolean'],
         ]);
 
-        if (! empty($data['preferences'])) {
-            $this->validatePreferencesRatio($data['preferences']);
+        $incomingPreferences = ! empty($data['preferences'])
+            ? Arr::only($data['preferences'], self::ALLOWED_PREFERENCE_KEYS)
+            : null;
+
+        if ($incomingPreferences !== null) {
+            $this->validatePreferencesRatio($incomingPreferences);
         }
 
         try {
-            $user = DB::transaction(function () use ($data) {
+            $user = DB::transaction(function () use ($data, $incomingPreferences) {
                 $user = User::create([
                     'name' => $data['name'],
                     'username' => strtolower($data['username']),
@@ -86,7 +96,7 @@ class AuthController extends Controller
                     'payday_cycle' => $data['payday_cycle'] ?? 25,
                     'pin' => $data['pin'] ?? null,
                     'privacy_mode' => $data['privacy_mode'] ?? false,
-                    'preferences' => $data['preferences'] ?? null,
+                    'preferences' => $incomingPreferences,
                 ]);
 
                 // Buat dompet perdana yang didaftarkan saat wizard pendaftaran
@@ -289,7 +299,7 @@ class AuthController extends Controller
         $emailChanged = $newEmail !== strtolower((string) $user->email);
 
         if ($emailChanged) {
-            $this->verifyCurrentPasswordOrFail(
+            PasswordRateLimiter::verifyOrFail(
                 $user,
                 $data['current_password'] ?? null,
                 'current_password',
@@ -330,7 +340,7 @@ class AuthController extends Controller
             'password' => ['required', 'confirmed', Password::min(8)],
         ]);
 
-        $this->verifyCurrentPasswordOrFail(
+        PasswordRateLimiter::verifyOrFail(
             $user,
             $data['current_password'],
             'current_password',
@@ -356,7 +366,7 @@ class AuthController extends Controller
             'payday_cycle' => ['sometimes', 'integer', 'between:1,31'],
             'privacy_mode' => ['sometimes', 'boolean'],
             'pin' => ['nullable', 'string', 'regex:/^\d{6}$/'],
-            'preferences' => ['sometimes', 'array'],
+            'preferences' => ['sometimes', 'array:' . implode(',', self::ALLOWED_PREFERENCE_KEYS)],
             'preferences.number_format' => ['sometimes', 'string', 'in:dot,comma'],
             'preferences.ratio_needs' => ['sometimes', 'integer', 'min:0', 'max:100'],
             'preferences.ratio_wants' => ['sometimes', 'integer', 'min:0', 'max:100'],
@@ -365,10 +375,13 @@ class AuthController extends Controller
             'preferences.notify_low_balance' => ['sometimes', 'boolean'],
         ]);
 
-        $mergedPreferences = array_merge($user->preferences ?? [], $data['preferences'] ?? []);
+        $incomingPreferences = isset($data['preferences'])
+            ? Arr::only($data['preferences'], self::ALLOWED_PREFERENCE_KEYS)
+            : [];
+        $mergedPreferences = array_merge($user->preferences ?? [], $incomingPreferences);
 
         if (isset($data['preferences'])) {
-            $this->validatePreferencesRatio($mergedPreferences, $data['preferences']);
+            $this->validatePreferencesRatio($mergedPreferences, $incomingPreferences);
         }
 
         if (
@@ -414,7 +427,7 @@ class AuthController extends Controller
             'pin' => ['required', 'confirmed', 'digits:6'],
         ]);
 
-        $this->verifyCurrentPasswordOrFail(
+        PasswordRateLimiter::verifyOrFail(
             $user,
             $data['current_password'],
             'current_password',
@@ -434,7 +447,7 @@ class AuthController extends Controller
             'current_password' => ['required', 'string'],
         ]);
 
-        $this->verifyCurrentPasswordOrFail(
+        PasswordRateLimiter::verifyOrFail(
             $user,
             $data['current_password'],
             'current_password',
@@ -477,7 +490,7 @@ class AuthController extends Controller
             'pin' => ['nullable', 'string', 'regex:/^\d{6}$/'],
         ]);
 
-        $this->verifyCurrentPasswordOrFail(
+        PasswordRateLimiter::verifyOrFail(
             $user,
             $data['password'],
             'password',
@@ -519,32 +532,6 @@ class AuthController extends Controller
             'privacy_mode' => (bool) $user->privacy_mode,
             'preferences' => $user->preferences ?? [],
         ];
-    }
-
-    private function verifyCurrentPasswordOrFail(User $user, ?string $password, string $field, string $errorMessage): void
-    {
-        $key = 'password-attempt:' . $user->id;
-
-        if (RateLimiter::tooManyAttempts($key, self::PASSWORD_MAX_ATTEMPTS)) {
-            $seconds = RateLimiter::availableIn($key);
-
-            throw new HttpResponseException(response()->json([
-                'message' => ApiMessages::get('password_throttled', ['seconds' => $seconds]),
-                'retry_after' => $seconds,
-            ], 429));
-        }
-
-        if (empty($password) || ! Hash::check($password, $user->password)) {
-            if (! empty($password)) {
-                RateLimiter::hit($key, self::PASSWORD_DECAY_SECONDS);
-            }
-
-            throw ValidationException::withMessages([
-                $field => [$errorMessage],
-            ]);
-        }
-
-        RateLimiter::clear($key);
     }
 
     private static function dummyPasswordHash(): string

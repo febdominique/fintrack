@@ -8,6 +8,8 @@ class TransactionValidation
 {
     public const MAX_STATE_TRANSACTIONS = 5000;
 
+    public const MAX_STATE_ENTITIES = 500;
+
     public const MIN_AMOUNT = 0.01;
 
     public const MAX_AMOUNT = 999999999999;

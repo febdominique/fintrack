@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, ArrowDownLeft, ArrowUpRight, Tag, CreditCard, AlignLeft, Sparkles } from 'lucide-react';
-import { localTodayStr, getCurrencySymbol, getCurrencyStep } from '../utils/helpers';
+import { localTodayStr, getCurrencySymbol, getEditableAmountStep } from '../utils/helpers';
 import { useI18n } from '../i18n/I18nContext';
 
 export default function TransactionForm({ initial, wallets, onSave, onClose }) {
@@ -92,6 +92,7 @@ export default function TransactionForm({ initial, wallets, onSave, onClose }) {
   };
 
   const isIncome = formData.type === 'income';
+  const amountStep = getEditableAmountStep(formData.amount, initial?.amount);
 
   return (
     <div
@@ -174,8 +175,8 @@ export default function TransactionForm({ initial, wallets, onSave, onClose }) {
               <input
                 id="tx-amount"
                 type="number"
-                step={getCurrencyStep()}
-                min={getCurrencyStep()}
+                step={amountStep}
+                min={amountStep}
                 value={formData.amount}
                 onChange={e => setFormData({ ...formData, amount: e.target.value })}
                 required

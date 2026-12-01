@@ -52,6 +52,10 @@ class ApiMessages
             'goal_exceed_target' => 'Saldo goal tidak boleh melebihi target.',
             'state_version_conflict' => 'Data di server telah diperbarui oleh sesi atau perangkat lain. Halaman akan disinkronkan.',
             'state_empty_tx_confirm' => 'Penghapusan seluruh transaksi memerlukan konfirmasi eksplisit (allow_empty: true).',
+            'transactions_max_limit' => 'Jumlah transaksi telah mencapai batas maksimal (:max).',
+            'wallets_max_limit' => 'Jumlah dompet telah mencapai batas maksimal (:max).',
+            'budgets_max_limit' => 'Jumlah anggaran telah mencapai batas maksimal (:max).',
+            'goals_max_limit' => 'Jumlah target tabungan telah mencapai batas maksimal (:max).',
         ],
         'en' => [
             'default_wallet_name' => 'Main',
@@ -97,6 +101,10 @@ class ApiMessages
             'goal_exceed_target' => 'Saved goal amount cannot exceed the target.',
             'state_version_conflict' => 'Server data was updated by another session or device. Page will synchronize.',
             'state_empty_tx_confirm' => 'Clearing all transactions requires explicit confirmation (allow_empty: true).',
+            'transactions_max_limit' => 'Maximum transaction limit (:max) has been reached.',
+            'wallets_max_limit' => 'Maximum wallet limit (:max) has been reached.',
+            'budgets_max_limit' => 'Maximum budget limit (:max) has been reached.',
+            'goals_max_limit' => 'Maximum savings goal limit (:max) has been reached.',
         ],
         'zh' => [
             'default_wallet_name' => '主账户',
@@ -142,6 +150,10 @@ class ApiMessages
             'goal_exceed_target' => '当前金额不能超过目标金额。',
             'state_version_conflict' => '服务器数据已被其他会话或设备更新，页面即将同步。',
             'state_empty_tx_confirm' => '清空所有交易需要明确确认（allow_empty: true）。',
+            'transactions_max_limit' => '交易记录数量已达到上限（:max 条）。',
+            'wallets_max_limit' => '钱包数量已达到上限（:max 个）。',
+            'budgets_max_limit' => '预算数量已达到上限（:max 个）。',
+            'goals_max_limit' => '储蓄目标数量已达到上限（:max 个）。',
         ],
         'fr' => [
             'default_wallet_name' => 'Principal',
@@ -187,6 +199,10 @@ class ApiMessages
             'goal_exceed_target' => 'Le montant épargné ne peut pas dépasser l’objectif.',
             'state_version_conflict' => 'Les données du serveur ont été mises à jour par une autre session ou appareil. La page va se synchroniser.',
             'state_empty_tx_confirm' => 'La suppression de toutes les transactions nécessite une confirmation explicite (allow_empty: true).',
+            'transactions_max_limit' => 'La limite maximale de transactions (:max) a été atteinte.',
+            'wallets_max_limit' => 'La limite maximale de portefeuilles (:max) a été atteinte.',
+            'budgets_max_limit' => 'La limite maximale de budgets (:max) a été atteinte.',
+            'goals_max_limit' => "La limite maximale d'objectifs d'épargne (:max) a été atteinte.",
         ],
         'es' => [
             'default_wallet_name' => 'Principal',
@@ -232,6 +248,10 @@ class ApiMessages
             'goal_exceed_target' => 'El monto acumulado no puede superar la meta.',
             'state_version_conflict' => 'Los datos del servidor fueron actualizados por otra sesión o dispositivo. La página se sincronizará.',
             'state_empty_tx_confirm' => 'Eliminar todas las transacciones requiere confirmación explícita (allow_empty: true).',
+            'transactions_max_limit' => 'Se ha alcanzado el límite máximo de transacciones (:max).',
+            'wallets_max_limit' => 'Se ha alcanzado el límite máximo de billeteras (:max).',
+            'budgets_max_limit' => 'Se ha alcanzado el límite máximo de presupuestos (:max).',
+            'goals_max_limit' => 'Se ha alcanzado el límite máximo de metas de ahorro (:max).',
         ],
         'de' => [
             'default_wallet_name' => 'Hauptkonto',
@@ -277,6 +297,10 @@ class ApiMessages
             'goal_exceed_target' => 'Aktueller Betrag darf das Ziel nicht überschreiten.',
             'state_version_conflict' => 'Serverdaten wurden von einer anderen Sitzung oder einem anderen Gerät aktualisiert. Seite wird synchronisiert.',
             'state_empty_tx_confirm' => 'Das Löschen aller Transaktionen erfordert eine ausdrückliche Bestätigung (allow_empty: true).',
+            'transactions_max_limit' => 'Das maximale Limit von :max Transaktionen wurde erreicht.',
+            'wallets_max_limit' => 'Das maximale Limit von :max Konten wurde erreicht.',
+            'budgets_max_limit' => 'Das maximale Limit von :max Budgets wurde erreicht.',
+            'goals_max_limit' => 'Das maximale Limit von :max Sparzielen wurde erreicht.',
         ],
         'ja' => [
             'default_wallet_name' => 'メイン',
@@ -322,6 +346,10 @@ class ApiMessages
             'goal_exceed_target' => '貯蓄額は目標額を超えることはできません。',
             'state_version_conflict' => '別のセッションまたは端末でサーバーデータが更新されました。ページを同期します。',
             'state_empty_tx_confirm' => 'すべての取引を削除するには明示的な確認（allow_empty: true）が必要です。',
+            'transactions_max_limit' => '取引件数の上限（:max件）に達しました。',
+            'wallets_max_limit' => 'ウォレット数の上限（:max件）に達しました。',
+            'budgets_max_limit' => '予算数の上限（:max件）に達しました。',
+            'goals_max_limit' => '貯蓄目標数の上限（:max件）に達しました。',
         ],
     ];
 

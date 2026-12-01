@@ -6,7 +6,7 @@ import { stateService } from "./services/stateService";
 import { TOKEN_KEY, apiErrorMessage } from "./services/api";
 import { AlertCircle, Menu, Loader2, CloudOff, RefreshCw, KeyRound, X } from 'lucide-react';
 import { useI18n } from "./i18n/I18nContext";
-import { setMoneyConfig, normalizeAmountInput, isTransferTx } from "./utils/helpers";
+import { setMoneyConfig, normalizeEditableAmount, isTransferTx } from "./utils/helpers";
 
 const Login = lazy(() => import("./pages/Login"));
 const AppPage = lazy(() => import("./pages/AppPage"));
@@ -114,6 +114,10 @@ export default function App() {
     setSidebarOpen(false);
     setShowForm(false);
     setEditingTransaction(null);
+    setPendingDeleteTx(null);
+    setDeletingTx(false);
+    setSyncStatus('idle');
+    setStateVersion(1);
     setServerErrorNotice(null);
   };
 
@@ -298,7 +302,7 @@ export default function App() {
       title: String(formData.title || '').trim(),
       type: formData.type,
       category: formData.category,
-      amount: normalizeAmountInput(formData.amount, user?.currency),
+      amount: normalizeEditableAmount(formData.amount, editingTransaction?.amount, user?.currency),
       date: formData.date,
       ...(targetWallet?.id && /^\d+$/.test(String(targetWallet.id))
         ? { wallet_id: Number(targetWallet.id) }

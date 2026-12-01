@@ -41,25 +41,24 @@ export default function CinemaHeroBanner({
   const resolvedInsight = insight !== undefined ? insight : (cards[activeIndex]?.insight || '');
   const { onMouseEnter, onMouseLeave, onFocus, onBlur, ...restContainerProps } = cardsContainerProps;
   return (
-    <div className="relative overflow-hidden rounded-[28px] border border-white/[0.13] bg-[#081026]/78 p-6 sm:p-8 lg:p-10 text-white backdrop-blur-2xl shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.14)] transition-all duration-500">
+    <div className="relative overflow-hidden rounded-[28px] border border-white/[0.13] bg-[#081026]/92 p-6 sm:p-8 lg:p-10 text-white shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.14)]">
       {/* Subtle Top Luminescent Cyan Edge (matching Login card) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/80 to-transparent"
       />
 
-      {/* Ambient Cinema Glow Orbs */}
+      {/* Ambient Cinema Glow Orbs (radial-gradient ringan tanpa Gaussian blur) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-28 -left-24 h-72 w-72 rounded-full bg-blue-600/28 blur-[100px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-16 right-1/4 h-64 w-64 rounded-full bg-cyan-400/20 blur-[95px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-28 -right-20 h-72 w-72 rounded-full bg-indigo-600/28 blur-[105px]"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background: [
+            'radial-gradient(260px 220px at 8% 10%, rgba(37,99,235,0.26), transparent 72%)',
+            'radial-gradient(240px 200px at 72% 18%, rgba(34,211,238,0.18), transparent 72%)',
+            'radial-gradient(260px 220px at 92% 90%, rgba(79,70,229,0.26), transparent 72%)',
+          ].join(', '),
+        }}
       />
 
       {/* Ambient Telemetry Wave Ribbon (matching LoginShowreelStage) */}
@@ -133,10 +132,10 @@ export default function CinemaHeroBanner({
                 if (!isControlled) setInternalIndex(idx);
                 if (onSelectCard) onSelectCard(idx, card, wasActive);
               }}
-              className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 text-left min-h-[145px] transition-all duration-500 ease-out cursor-pointer ${
+              className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 text-left min-h-[145px] transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out cursor-pointer ${
                 isActive
                   ? 'border border-cyan-400/55 bg-gradient-to-br from-cyan-400/20 via-blue-600/22 to-indigo-600/22 text-white shadow-[0_20px_50px_-15px_rgba(56,189,248,0.45),inset_0_1px_0_rgba(255,255,255,0.22)] -translate-y-1.5 scale-[1.02]'
-                  : 'border border-white/[0.1] bg-white/[0.04] text-white backdrop-blur-md hover:bg-white/[0.08] hover:border-white/20 hover:-translate-y-0.5 hover:shadow-xl'
+                  : 'border border-white/[0.1] bg-white/[0.04] text-white hover:bg-white/[0.08] hover:border-white/20 hover:-translate-y-0.5 hover:shadow-xl'
               }`}
             >
               {isActive && (

@@ -4,9 +4,18 @@ namespace App\Support;
 
 class MoneyAmount
 {
+    public const SUPPORTED_CURRENCIES = ['IDR', 'USD', 'CNY', 'JPY', 'EUR'];
+
+    public const ZERO_DECIMAL_CURRENCIES = ['IDR', 'JPY'];
+
     public static function allowsDecimals(?string $currency): bool
     {
-        return strtoupper(trim((string) $currency)) !== 'IDR';
+        $code = strtoupper(trim((string) ($currency ?? 'IDR')));
+        if ($code === '') {
+            $code = 'IDR';
+        }
+
+        return ! in_array($code, self::ZERO_DECIMAL_CURRENCIES, true);
     }
 
     public static function minPositive(?string $currency): int|float

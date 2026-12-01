@@ -11,6 +11,7 @@ use App\Support\TransactionValidation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -33,8 +34,10 @@ class TransactionController extends Controller
             $query->where('type', $filters['type']);
         }
         if (! empty($filters['month'])) {
-            [$y, $m] = explode('-', $filters['month']);
-            $query->whereYear('date', $y)->whereMonth('date', $m);
+            $monthStart = Carbon::createFromFormat('Y-m-d', $filters['month'] . '-01')->startOfMonth();
+            $nextMonthStart = $monthStart->copy()->addMonth();
+            $query->where('date', '>=', $monthStart->toDateString())
+                ->where('date', '<', $nextMonthStart->toDateString());
         }
         if (! empty($filters['q'])) {
             $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $filters['q']);

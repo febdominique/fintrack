@@ -7,9 +7,12 @@ use App\Http\Resources\BudgetResource;
 use App\Models\Budget;
 use App\Support\ApiMessages;
 use App\Support\MoneyAmount;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class BudgetController extends Controller
 {
@@ -39,11 +42,21 @@ class BudgetController extends Controller
             'limit' => ['required', 'numeric', 'min:' . MoneyAmount::minPositive($request->user()->currency), 'max:999999999999'],
         ]);
 
-        $budget = $request->user()->budgets()->create([
-            'category' => $data['category'],
-            'limit_amount' => MoneyAmount::round($data['limit'], $request->user()->currency),
-        ]);
-        $request->user()->increment('state_version');
+        try {
+            $budget = DB::transaction(function () use ($request, $data) {
+                $budget = $request->user()->budgets()->create([
+                    'category' => $data['category'],
+                    'limit_amount' => MoneyAmount::round($data['limit'], $request->user()->currency),
+                ]);
+                $request->user()->increment('state_version');
+
+                return $budget;
+            });
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages([
+                'category' => [ApiMessages::get('budget_duplicate')],
+            ]);
+        }
         $request->user()->refresh();
 
         return (new BudgetResource($budget))->response()->setStatusCode(201);
@@ -73,11 +86,19 @@ class BudgetController extends Controller
             'limit' => ['required', 'numeric', 'min:' . MoneyAmount::minPositive($request->user()->currency), 'max:999999999999'],
         ]);
 
-        $budget->update([
-            'category' => $data['category'],
-            'limit_amount' => MoneyAmount::round($data['limit'], $request->user()->currency),
-        ]);
-        $request->user()->increment('state_version');
+        try {
+            DB::transaction(function () use ($request, $budget, $data) {
+                $budget->update([
+                    'category' => $data['category'],
+                    'limit_amount' => MoneyAmount::round($data['limit'], $request->user()->currency),
+                ]);
+                $request->user()->increment('state_version');
+            });
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages([
+                'category' => [ApiMessages::get('budget_duplicate')],
+            ]);
+        }
         $request->user()->refresh();
 
         return new BudgetResource($budget);
@@ -86,8 +107,10 @@ class BudgetController extends Controller
     public function destroy(Request $request, Budget $budget): JsonResponse
     {
         $this->authorizeOwner($request, $budget);
-        $budget->delete();
-        $request->user()->increment('state_version');
+        DB::transaction(function () use ($request, $budget) {
+            $budget->delete();
+            $request->user()->increment('state_version');
+        });
         $request->user()->refresh();
 
         return response()->json(null, 204);

@@ -1,15 +1,17 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertCircle, Plus, Trash2, CreditCard, Pencil, Wallet as WalletIcon, Building, Coins, X, ArrowLeftRight } from 'lucide-react';
-import { money, getCurrencySymbol, getCurrencyStep, normalizeAmountInput } from '../utils/helpers';
+import { computeWalletStats, localTodayStr, money, getCurrencySymbol, getCurrencyStep, normalizeAmountInput } from '../utils/helpers';
+import { COUNTRY_WALLET_PRESETS, EWALLET_KEYWORDS, getWalletLogo } from '../utils/constants';
 import { stateService } from '../services/stateService';
 import { apiErrorMessage } from '../services/api';
 import { useI18n } from '../i18n/I18nContext';
 import CinemaHeroBanner, { CINEMA_PRIMARY_BTN, CINEMA_SECONDARY_BTN } from '../components/CinemaHeroBanner';
 
 export default function Wallets({ data, commitGranularState, runGranularAction }) {
-  const { appT, tr } = useI18n();
+  const { appT, tr, timezone, currentLocation } = useI18n();
   const [showModal, setShowModal] = useState(false);
+  const [walletPickerCategory, setWalletPickerCategory] = useState(null);
   const [form, setForm] = useState({ name: '', balance: '' });
   const [editingWalletId, setEditingWalletId] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -26,13 +28,14 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
     if (!showModal && !showTransferModal && !pendingDeleteWalletId) return undefined;
     const onKeyDown = (e) => {
       if (e.key !== 'Escape') return;
-      if (pendingDeleteWalletId && deletingWalletId === null) setPendingDeleteWalletId(null);
+      if (walletPickerCategory) setWalletPickerCategory(null);
+      else if (pendingDeleteWalletId && deletingWalletId === null) setPendingDeleteWalletId(null);
       else if (showModal && !loading) setShowModal(false);
       else if (showTransferModal && !transferSaving) setShowTransferModal(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showModal, loading, showTransferModal, transferSaving, pendingDeleteWalletId, deletingWalletId]);
+  }, [showModal, loading, showTransferModal, transferSaving, pendingDeleteWalletId, deletingWalletId, walletPickerCategory]);
 
   const txMatchesWallet = (t, w) => {
     if (!t || !w) return false;
@@ -105,6 +108,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
     setEditingWalletId(w.id);
     setForm({ name: w.name, balance: w.balance });
     setWalletError('');
+    setWalletPickerCategory(null);
     setShowModal(true);
   };
 
@@ -148,6 +152,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
           from_wallet_id: Number(transferForm.fromId),
           to_wallet_id: Number(transferForm.toId),
           amount: amountNum,
+          date: localTodayStr(new Date(), timezone),
         });
         newTransactions = (res.transactions || []).map((t) => ({ ...t, id: String(t.id) }));
         nextVersion = res.stateVersion;
@@ -207,44 +212,10 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
     }
   };
 
-  const walletsWithStats = useMemo(() => {
-    const statsById = new Map();
-    const statsByName = new Map();
-    const add = (map, key, type, amount) => {
-      let entry = map.get(key);
-      if (!entry) {
-        entry = { income: 0, expense: 0 };
-        map.set(key, entry);
-      }
-      if (type === 'income') entry.income += amount;
-      else if (type === 'expense') entry.expense += amount;
-    };
-
-    for (const t of data.transactions || []) {
-      if (!t) continue;
-      const amount = Number(t.amount || 0);
-      if (t.wallet_id !== undefined && t.wallet_id !== null) {
-        add(statsById, String(t.wallet_id), t.type, amount);
-      } else {
-        const nameKey = String(t.wallet || '').trim().toLowerCase();
-        if (nameKey) add(statsByName, nameKey, t.type, amount);
-      }
-    }
-
-    return (data.wallets || []).map((w) => {
-      const idStat = w.id !== undefined && w.id !== null ? statsById.get(String(w.id)) : null;
-      const nameKey = String(w.name || '').trim().toLowerCase();
-      const nameStat = nameKey ? statsByName.get(nameKey) : null;
-      const walletIncome = (idStat?.income || 0) + (nameStat?.income || 0);
-      const walletExpense = (idStat?.expense || 0) + (nameStat?.expense || 0);
-      return {
-        ...w,
-        walletIncome,
-        walletExpense,
-        currentBalance: Number(w.balance || 0) + walletIncome - walletExpense,
-      };
-    });
-  }, [data.wallets, data.transactions]);
+  const walletsWithStats = useMemo(
+    () => computeWalletStats(data.wallets, data.transactions),
+    [data.wallets, data.transactions]
+  );
 
   // Hitung total saldo akumulasi & dompet saldo tertinggi
   const totalBalanceAllWallets = walletsWithStats.reduce((s, w) => s + w.currentBalance, 0);
@@ -289,19 +260,15 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
     'linear-gradient(135deg, rgba(14,116,144,0.92) 0%, rgba(29,78,216,0.9) 52%, rgba(8,16,38,0.98) 100%)',
   ];
 
-  const getWalletLogo = (walletName = '') => {
-    const name = (walletName || '').toLowerCase();
-    if (name.includes('bca')) return '/logos/bca.png';
-    if (name.includes('mandiri')) return '/logos/mandiri.png';
-    if (name.includes('ovo') && !name.includes('gopay')) return '/logos/ovo.png';
-    if (name.includes('gopay') && !name.includes('ovo')) return '/logos/gopay.png';
-    if (name.includes('ovo')) return '/logos/ovo.png';
-    if (name.includes('gopay')) return '/logos/gopay.png';
-    return null;
-  };
+  const activeCountryCode = currentLocation?.code || 'ID';
+  const pickerOptions = useMemo(() => {
+    const list = COUNTRY_WALLET_PRESETS[activeCountryCode] || COUNTRY_WALLET_PRESETS.ID;
+    return walletPickerCategory ? list.filter((item) => item.category === walletPickerCategory) : [];
+  }, [activeCountryCode, walletPickerCategory]);
+  const selectedFormLogo = getWalletLogo(form.name);
 
   return (
-    <div className="space-y-6 transition-all duration-500 ease-out">
+    <div className="space-y-6">
       {/* 🌟 Hero Banner: Dark Cinema HUD ala Login Page */}
       <CinemaHeroBanner
         badge={appT.wallets.heroBadge}
@@ -319,7 +286,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
             )}
             <button
               type="button"
-              onClick={() => { setEditingWalletId(null); setForm({ name: '', balance: '' }); setWalletError(''); setShowModal(true); }}
+              onClick={() => { setEditingWalletId(null); setForm({ name: '', balance: '' }); setWalletError(''); setWalletPickerCategory(null); setShowModal(true); }}
               className={CINEMA_PRIMARY_BTN}
             >
               <Plus size={15} />
@@ -364,8 +331,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
             .map((term) => term.toLowerCase());
           const walletNameLower = (w.name || '').toLowerCase();
           const isCash = cashTerms.some((term) => walletNameLower.includes(term));
-          const isEwallet = ['gopay', 'ovo', 'dana', 'shopeepay', 'linkaja', 'e-wallet', 'ewallet', 'dompet digital']
-            .some((term) => walletNameLower.includes(term));
+          const isEwallet = EWALLET_KEYWORDS.some((term) => walletNameLower.includes(term));
           const walletCategoryLabel = isCash
             ? appT.wallets.presets.cash
             : isEwallet
@@ -375,7 +341,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
           return (
             <div
               key={w.id || w.name}
-              className="group relative flex flex-col justify-between overflow-hidden rounded-3xl p-6 text-white shadow-xl transition-all duration-500 hover:-translate-y-1.5 hover:shadow-2xl min-h-[220px]"
+              className="group relative flex flex-col justify-between overflow-hidden rounded-3xl p-6 text-white shadow-xl transition-[transform,box-shadow] duration-200 hover:-translate-y-1.5 hover:shadow-2xl min-h-[220px]"
               style={{
                 background: cardGradients[idx % cardGradients.length],
               }}
@@ -439,7 +405,6 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
                 <div className="h-7 w-10 rounded-md bg-amber-400/80 border border-amber-300/40 shadow-inner flex items-center justify-center">
                   <div className="h-4 w-6 border border-amber-600/50 rounded-sm" />
                 </div>
-                <span className="text-[11px] font-semibold tracking-widest text-white/70">#{String(idx + 1).padStart(2, '0')}</span>
               </div>
 
               {/* Bottom Row: Saldo & Mutasi */}
@@ -502,22 +467,36 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
               {/* Tipe / Kategori Dompet Preset Pills */}
               <div className="mt-5 grid grid-cols-3 gap-2 rounded-2xl bg-white/[0.04] p-1.5 backdrop-blur-md border border-white/12">
                 {[
-                  { label: appT.wallets.presets.bank, icon: Building, defaultName: appT.wallets.presets.bankDefault },
-                  { label: appT.wallets.presets.ewallet, icon: CreditCard, defaultName: appT.wallets.presets.ewalletDefault },
-                  { label: appT.wallets.presets.cash, icon: Coins, defaultName: appT.wallets.presets.cashDefault },
-                ].map((type) => (
-                  <button
-                    key={type.label}
-                    type="button"
-                    onClick={() => {
-                      setForm(f => ({ ...f, name: type.defaultName }));
-                    }}
-                    className="flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold text-slate-200 hover:text-white hover:bg-cyan-400/15 active:scale-95 transition-all duration-200 cursor-pointer"
-                  >
-                    <type.icon size={13} className="text-cyan-300" />
-                    <span>{type.label}</span>
-                  </button>
-                ))}
+                  { key: 'bank', label: appT.wallets.presets.bank, icon: Building },
+                  { key: 'ewallet', label: appT.wallets.presets.ewallet, icon: CreditCard },
+                  { key: 'cash', label: appT.wallets.presets.cash, icon: Coins, defaultName: appT.wallets.presets.cashDefault },
+                ].map((type) => {
+                  const isActive =
+                    walletPickerCategory === type.key
+                    || (type.key === 'cash' && form.name.trim().toLowerCase() === String(type.defaultName || '').trim().toLowerCase());
+                  return (
+                    <button
+                      key={type.key}
+                      type="button"
+                      onClick={() => {
+                        if (type.key === 'cash') {
+                          setWalletPickerCategory(null);
+                          setForm((f) => ({ ...f, name: type.defaultName }));
+                        } else {
+                          setWalletPickerCategory((prev) => (prev === type.key ? null : type.key));
+                        }
+                      }}
+                      className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold active:scale-95 transition-all duration-200 cursor-pointer ${
+                        isActive
+                          ? 'bg-cyan-400/20 text-white border border-cyan-400/40'
+                          : 'text-slate-200 hover:text-white hover:bg-cyan-400/15 border border-transparent'
+                      }`}
+                    >
+                      <type.icon size={13} className="text-cyan-300" />
+                      <span>{type.label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -556,7 +535,13 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
                   {appT.wallets.walletNameLabel}
                 </label>
                 <div className="relative flex items-center">
-                  <Building size={16} className="absolute left-4 text-slate-400" aria-hidden="true" />
+                  {selectedFormLogo ? (
+                    <span className="absolute left-3 flex h-6 w-7 items-center justify-center rounded-md bg-white p-0.5 shadow-sm">
+                      <img src={selectedFormLogo} alt="" className="h-full w-full object-contain" />
+                    </span>
+                  ) : (
+                    <Building size={16} className="absolute left-4 text-slate-400" aria-hidden="true" />
+                  )}
                   <input
                     id="wallet-name"
                     type="text"
@@ -564,7 +549,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
                     onChange={e => setForm({ ...form, name: e.target.value })}
                     required
                     placeholder={appT.wallets.walletNamePlaceholder}
-                    className="w-full rounded-xl border border-white/12 bg-white/[0.06] pl-11 pr-4 py-3 font-medium text-white placeholder-slate-400 hover:border-white/25 focus:border-cyan-400 focus:bg-white/[0.1] focus:outline-none focus:ring-[3px] focus:ring-cyan-400/20 transition-all"
+                    className="w-full rounded-xl border border-white/12 bg-white/[0.06] pl-12 pr-4 py-3 font-medium text-white placeholder-slate-400 hover:border-white/25 focus:border-cyan-400 focus:bg-white/[0.1] focus:outline-none focus:ring-[3px] focus:ring-cyan-400/20 transition-all"
                   />
                 </div>
               </div>
@@ -588,6 +573,92 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
               </div>
             </div>
           </form>
+
+          {/* Pop-up Pilihan Bank & Dompet Digital */}
+          {walletPickerCategory && (
+            <div
+              className="fixed inset-0 z-[110] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm animate-fade-in"
+              onMouseDown={(e) => e.target === e.currentTarget && setWalletPickerCategory(null)}
+            >
+              <div
+                role="dialog"
+                aria-modal="true"
+                className="modal-enter relative w-full max-w-md rounded-3xl border border-white/[0.16] bg-[#0a1430]/95 p-5 text-white shadow-[0_30px_90px_-15px_rgba(0,0,0,0.9)] backdrop-blur-2xl"
+              >
+                <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-white/10">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-cyan-400/30 bg-cyan-400/15 text-cyan-300">
+                      {walletPickerCategory === 'bank' ? <Building size={16} /> : <CreditCard size={16} />}
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-bold text-white truncate">
+                        {walletPickerCategory === 'bank' ? appT.wallets.presets.bank : appT.wallets.presets.ewallet}
+                      </h3>
+                      <p className="text-[11px] text-slate-400 truncate">
+                        {appT.wallets.walletNameLabel}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {currentLocation && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2 py-0.5 text-[10px] font-semibold text-cyan-200">
+                        <span>{currentLocation.flag}</span>
+                        <span>{currentLocation.code}</span>
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setWalletPickerCategory(null)}
+                      aria-label={appT.common.close}
+                      className="rounded-full p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition-all cursor-pointer"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-4 grid grid-cols-2 gap-2.5 max-h-[55vh] overflow-y-auto pr-0.5">
+                  {pickerOptions.map((item) => {
+                    const selected = form.name.trim().toLowerCase() === item.key.toLowerCase();
+                    return (
+                      <button
+                        key={item.key}
+                        type="button"
+                        onClick={() => {
+                          setForm((f) => ({ ...f, name: item.key }));
+                          setWalletPickerCategory(null);
+                        }}
+                        className={`flex items-center gap-3 rounded-2xl border p-3 text-left transition-all cursor-pointer ${
+                          selected
+                            ? 'border-cyan-400/75 bg-cyan-400/15 text-white shadow-sm'
+                            : 'border-white/12 bg-white/[0.04] text-slate-200 hover:bg-white/[0.09] hover:border-cyan-400/40'
+                        }`}
+                      >
+                        <div
+                          className={`flex h-10 w-11 shrink-0 items-center justify-center rounded-xl overflow-hidden ${
+                            item.logo
+                              ? 'bg-white p-1.5 border border-white/60 shadow-sm'
+                              : 'bg-cyan-400/10 border border-cyan-400/25 text-cyan-300'
+                          }`}
+                        >
+                          {item.logo ? (
+                            <img src={item.logo} alt={item.label} className="h-full w-full object-contain" />
+                          ) : item.category === 'ewallet' ? (
+                            <CreditCard size={18} />
+                          ) : (
+                            <Building size={18} />
+                          )}
+                        </div>
+                        <span className="text-xs font-bold leading-snug break-words min-w-0">
+                          {item.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
         </div>,
         document.body
       )}

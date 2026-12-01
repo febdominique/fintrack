@@ -1,4 +1,4 @@
-import { normalizeAmountInput, getCurrencyFractionDigits, isValidIsoDate } from './helpers.js';
+import { normalizeAmountInput, getCurrencyFractionDigits, isValidIsoDate, formatMessage } from './helpers.js';
 
 const MAX_AMOUNT = 999999999999;
 const MAX_TRANSACTIONS = 5000;
@@ -62,17 +62,19 @@ function normalizeDate(raw) {
   return null;
 }
 
-function normalizeType(raw, rowNum) {
+function normalizeType(raw, rowNum, csvErrors = {}) {
   const s = String(raw || '').trim().toLowerCase();
   if (INCOME_KEYWORDS.has(s)) return 'income';
   if (EXPENSE_KEYWORDS.has(s)) return 'expense';
-  throw new Error(`Baris ${rowNum}: tipe "${raw}" tidak valid.`);
+  throw new Error(formatMessage(csvErrors.invalidType || 'Baris {row}: tipe "{value}" tidak valid.', { row: rowNum, value: raw }));
 }
 
 function parseNumericAmount(raw, currency) {
   const cleaned = String(raw ?? '')
     .trim()
-    .replace(/[^\d.,-]/g, '');
+    .replace(/[^\d.,-]/g, '')
+    .replace(/^(-?)[.,]+/, '$1')
+    .replace(/[.,]+$/, '');
   if (!cleaned) return NaN;
 
   // Deteksi pemisah ribuan vs desimal (mis. "10.500.000", "50.000", "12,50", "1,250.50")
@@ -109,7 +111,7 @@ function parseNumericAmount(raw, currency) {
  * Parsing file CSV transaksi (kompatibel dengan template CSV Pusat Bantuan FinTrack).
  * Mengembalikan { normalizedData, addedCount, newWalletCount }.
  */
-export function parseTransactionsCsv(csvText, existingData = {}, currency = 'IDR', categoryMap = null) {
+export function parseTransactionsCsv(csvText, existingData = {}, currency = 'IDR', categoryMap = null, csvErrors = {}) {
   const cleanText = String(csvText || '').replace(/^\uFEFF/, '');
   const rawLines = cleanText
     .split(/\r?\n/)
@@ -117,7 +119,7 @@ export function parseTransactionsCsv(csvText, existingData = {}, currency = 'IDR
     .filter((l) => l.length > 0);
 
   if (rawLines.length < 2) {
-    throw new Error('File CSV harus memiliki baris header dan minimal 1 baris transaksi.');
+    throw new Error(csvErrors.minRows || 'File CSV harus memiliki baris header dan minimal 1 baris transaksi.');
   }
 
   const headerLine = rawLines[0];
@@ -143,34 +145,46 @@ export function parseTransactionsCsv(csvText, existingData = {}, currency = 'IDR
     });
   }
 
-  const minAmount = String(currency || 'IDR').toUpperCase() === 'IDR' ? 1 : 0.01;
+  const minAmount = getCurrencyFractionDigits(currency) === 0 ? 1 : 0.01;
   const importedTransactions = [];
   let newWalletCount = 0;
 
   for (let i = 1; i < rawLines.length; i++) {
     const cols = splitCsvLine(rawLines[i], delimiter);
     if (cols.length < 5) {
-      throw new Error(`Baris ${i + 1}: format kolom CSV tidak lengkap (minimal 5 kolom: Tanggal, Judul, Kategori, Tipe, Nominal, Dompet).`);
+      throw new Error(formatMessage(
+        csvErrors.incompleteCols || 'Baris {row}: format kolom CSV tidak lengkap (minimal 5 kolom: Tanggal, Judul, Kategori, Tipe, Nominal, Dompet).',
+        { row: i + 1 }
+      ));
     }
 
     const date = normalizeDate(cols[0]);
     if (!date) {
-      throw new Error(`Baris ${i + 1}: tanggal "${cols[0]}" tidak valid (gunakan format YYYY-MM-DD atau DD/MM/YYYY).`);
+      throw new Error(formatMessage(
+        csvErrors.invalidDate || 'Baris {row}: tanggal "{value}" tidak valid (gunakan format YYYY-MM-DD atau DD/MM/YYYY).',
+        { row: i + 1, value: cols[0] }
+      ));
     }
     const title = String(cols[1] || '').trim().slice(0, 150);
     const rawCategory = String(cols[2] || '').trim().slice(0, 80);
     const category = (rawCategory && reverseCategoryMap.get(rawCategory.toLowerCase())) || rawCategory || 'Lainnya';
-    const type = normalizeType(cols[3], i + 1);
+    const type = normalizeType(cols[3], i + 1, csvErrors);
     const amount = parseNumericAmount(cols[4], currency);
     const walletNameRaw = String(cols[5] || '').trim().slice(0, 100);
     const fallbackWalletName = existingWallets[0]?.name || 'Utama';
     const walletName = walletNameRaw || fallbackWalletName;
 
     if (!title) {
-      throw new Error(`Baris ${i + 1}: judul transaksi tidak boleh kosong.`);
+      throw new Error(formatMessage(
+        csvErrors.emptyTitle || 'Baris {row}: judul transaksi tidak boleh kosong.',
+        { row: i + 1 }
+      ));
     }
     if (!Number.isFinite(amount) || amount < minAmount || amount > MAX_AMOUNT) {
-      throw new Error(`Baris ${i + 1}: nominal "${cols[4]}" tidak valid (minimal ${minAmount}).`);
+      throw new Error(formatMessage(
+        csvErrors.invalidAmount || 'Baris {row}: nominal "{value}" tidak valid (minimal {min}).',
+        { row: i + 1, value: cols[4], min: minAmount }
+      ));
     }
 
     const walletKey = walletName.toLowerCase();
@@ -194,7 +208,7 @@ export function parseTransactionsCsv(csvText, existingData = {}, currency = 'IDR
   }
 
   if (existingWallets.length > 500) {
-    throw new Error('Total dompet melebihi batas maksimal (500).');
+    throw new Error(csvErrors.maxWallets || 'Total dompet melebihi batas maksimal (500).');
   }
 
   const mergedTransactions = [
@@ -203,7 +217,7 @@ export function parseTransactionsCsv(csvText, existingData = {}, currency = 'IDR
   ];
 
   if (mergedTransactions.length > MAX_TRANSACTIONS) {
-    throw new Error('Total transaksi melebihi batas maksimal (5.000).');
+    throw new Error(csvErrors.maxTransactions || 'Total transaksi melebihi batas maksimal (5.000).');
   }
 
   return {

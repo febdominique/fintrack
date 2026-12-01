@@ -7,6 +7,8 @@ use App\Http\Resources\TransactionResource;
 use App\Models\Wallet;
 use App\Support\ApiMessages;
 use App\Support\MoneyAmount;
+use Illuminate\Database\QueryException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -49,11 +51,21 @@ class WalletController extends Controller
             'balance' => ['nullable', 'numeric', 'min:-999999999999', 'max:999999999999'],
         ]);
 
-        $wallet = $request->user()->wallets()->create([
-            'name' => $data['name'],
-            'balance' => MoneyAmount::round($data['balance'] ?? 0, $request->user()->currency),
-        ]);
-        $request->user()->increment('state_version');
+        try {
+            $wallet = DB::transaction(function () use ($request, $data) {
+                $wallet = $request->user()->wallets()->create([
+                    'name' => $data['name'],
+                    'balance' => MoneyAmount::round($data['balance'] ?? 0, $request->user()->currency),
+                ]);
+                $request->user()->increment('state_version');
+
+                return $wallet;
+            });
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages([
+                'name' => [ApiMessages::get('wallet_duplicate')],
+            ]);
+        }
         $request->user()->refresh();
 
         return response()->json([
@@ -92,8 +104,16 @@ class WalletController extends Controller
         if (array_key_exists('balance', $data)) {
             $updateData['balance'] = MoneyAmount::round($data['balance'] ?? 0, $request->user()->currency);
         }
-        $wallet->update($updateData);
-        $request->user()->increment('state_version');
+        try {
+            DB::transaction(function () use ($request, $wallet, $updateData) {
+                $wallet->update($updateData);
+                $request->user()->increment('state_version');
+            });
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages([
+                'name' => [ApiMessages::get('wallet_duplicate')],
+            ]);
+        }
         $request->user()->refresh();
 
         return response()->json([
@@ -122,7 +142,17 @@ class WalletController extends Controller
                 ], 422);
             }
 
-            $wallet->delete();
+            try {
+                $wallet->delete();
+            } catch (QueryException $e) {
+                if ((string) $e->getCode() === '23000') {
+                    return response()->json([
+                        'message' => ApiMessages::get('wallet_has_transactions'),
+                    ], 422);
+                }
+
+                throw $e;
+            }
             $user->increment('state_version');
             $request->user()->refresh();
 
@@ -145,6 +175,7 @@ class WalletController extends Controller
                 Rule::exists('wallets', 'id')->where('user_id', $user->id),
             ],
             'amount' => ['required', 'numeric', 'min:' . $minAmount, 'max:999999999999'],
+            'date' => ['nullable', 'date_format:Y-m-d'],
         ], [
             'to_wallet_id.different' => ApiMessages::get('wallet_transfer_same'),
         ]);
@@ -167,9 +198,10 @@ class WalletController extends Controller
                 abort(404);
             }
 
-            $income = (float) $from->transactions()->where('type', 'income')->sum('amount');
-            $expense = (float) $from->transactions()->where('type', 'expense')->sum('amount');
-            $currentBalance = round((float) $from->balance + $income - $expense, 2);
+            $netTransactions = (float) $from->transactions()
+                ->selectRaw("COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE -amount END), 0) as net")
+                ->value('net');
+            $currentBalance = round((float) $from->balance + $netTransactions, 2);
 
             if ($currentBalance + 0.00001 < (float) $amount) {
                 throw ValidationException::withMessages([
@@ -177,11 +209,11 @@ class WalletController extends Controller
                 ]);
             }
 
-            $today = now()->toDateString();
+            $today = $data['date'] ?? now()->toDateString();
             $groupId = (string) Str::uuid();
             $outTx = $user->transactions()->create([
                 'wallet_id' => $from->id,
-                'title' => "Transfer ke {$to->name}",
+                'title' => ApiMessages::get('transfer_to', ['name' => $to->name]),
                 'type' => 'expense',
                 'category' => 'Transfer',
                 'amount' => $amount,
@@ -190,7 +222,7 @@ class WalletController extends Controller
             ]);
             $inTx = $user->transactions()->create([
                 'wallet_id' => $to->id,
-                'title' => "Transfer dari {$from->name}",
+                'title' => ApiMessages::get('transfer_from', ['name' => $from->name]),
                 'type' => 'income',
                 'category' => 'Transfer',
                 'amount' => $amount,

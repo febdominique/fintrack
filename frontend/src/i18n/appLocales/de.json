@@ -1,0 +1,840 @@
+{
+  "common": {
+    "loading": "Wird geladen...",
+    "loadingData": "Daten werden vom Server geladen...",
+    "loadingPage": "Seite wird geladen...",
+    "loadingDashboard": "Dashboard wird geladen...",
+    "loadingWallets": "Konten werden geladen...",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "saving": "Speichern...",
+    "close": "Schließen",
+    "all": "Alle",
+    "clearSearch": "Suche löschen",
+    "userFallback": "FinTrack-Benutzer",
+    "confirmDeleteTx": "Möchten Sie diese Transaktion wirklich löschen?",
+    "confirmDeleteTransfer": "Diese Überweisung löschen? Beide Einträge (Quell- und Zielkonto) werden entfernt.",
+    "months": [
+      "Jan",
+      "Feb",
+      "Mär",
+      "Apr",
+      "Mai",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Okt",
+      "Nov",
+      "Dez"
+    ],
+    "chartK": "Tsd",
+    "chartM": "Mio"
+  },
+  "api": {
+    "genericError": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
+    "networkError": "Verbindung zum Server fehlgeschlagen. Bitte prüfen Sie Ihre Internetverbindung.",
+    "rateLimited": "Zu viele Versuche. Bitte warten Sie kurz und versuchen Sie es erneut.",
+    "saveServerFailed": "Daten konnten nicht auf dem Server gespeichert werden.",
+    "serverUpdated": "Daten wurden auf einem anderen Gerät oder in einer anderen Sitzung aktualisiert.",
+    "serverUpdatedRetry": "Serverdaten wurden während des Speicherns von einer anderen Sitzung aktualisiert.",
+    "loadServerFailed": "Daten konnten nicht vom Server geladen werden. Bitte Internetverbindung prüfen und erneut versuchen.",
+    "loadFailedTitle": "Daten laden fehlgeschlagen",
+    "retryBtn": "Erneut versuchen",
+    "walletNotFound": "Ausgewähltes Konto nicht gefunden. Bitte wählen Sie ein verfügbares Konto."
+  },
+  "nav": {
+    "financeGroup": "FINANZEN",
+    "otherGroup": "WEITERES",
+    "items": {
+      "Dashboard": "Dashboard",
+      "Transaksi": "Transaktionen",
+      "Dompet": "Konten",
+      "Anggaran": "Budgets",
+      "Target Tabungan": "Sparziele",
+      "Laporan": "Berichte",
+      "Pengaturan": "Einstellungen",
+      "Bantuan": "Hilfe"
+    }
+  },
+  "header": {
+    "recordTx": "Transaktion erfassen",
+    "openMenu": "Menü öffnen",
+    "closeMenu": "Menü schließen",
+    "refreshTitle": "FinTrack aktualisieren",
+    "refreshing": "Wird aktualisiert...",
+    "financialManagement": "Finanzmanagement",
+    "logoutTitle": "Von FinTrack abmelden",
+    "logoutLabel": "Abmelden",
+    "loggingOut": "Abmeldung...",
+    "closingSession": "Sitzung wird beendet...",
+    "logoutSubUser": "Abmelden ({name})",
+    "logoutSubDefault": "FinTrack-Sitzung beenden"
+  },
+  "conflict": {
+    "title": "Synchronisierungskonflikt",
+    "body": "Die Daten auf dem Server haben sich geändert. Sie können die neueste Serverversion laden oder den Server mit Ihren lokalen Änderungen überschreiben.",
+    "loadServer": "Serverdaten laden",
+    "overwrite": "Mit meinen Daten überschreiben"
+  },
+  "categories": {
+    "Makanan": "Lebensmittel",
+    "Transportasi": "Transport",
+    "Belanja": "Einkauf",
+    "Tagihan": "Rechnungen",
+    "Hiburan": "Unterhaltung",
+    "Kesehatan": "Gesundheit",
+    "Lainnya": "Sonstiges",
+    "Gaji": "Gehalt",
+    "Freelance": "Freiberuflich",
+    "Investasi": "Investitionen",
+    "Hadiah": "Geschenke",
+    "Pendapatan Lain": "Sonstige Einnahmen",
+    "Transfer": "Überweisung"
+  },
+  "txForm": {
+    "createTitle": "Neue Transaktion erfassen",
+    "editTitle": "Transaktion bearbeiten",
+    "subtitle": "Geben Sie Details zu Ihren Einnahmen oder Ausgaben ein.",
+    "income": "Einnahme",
+    "expense": "Ausgabe",
+    "amountLabel": "Betrag",
+    "titleLabel": "Titel / Beschreibung",
+    "titlePlaceholder": "Z. B. Wocheneinkauf / Monatsgehalt",
+    "categoryLabel": "Kategorie",
+    "walletLabel": "Konto / Wallet wählen",
+    "dateLabel": "Transaktionsdatum",
+    "monthPrefix": "Monat",
+    "submitCreate": "Transaktion speichern",
+    "submitEdit": "Änderungen speichern",
+    "defaultCash": "Bargeld"
+  },
+  "txTable": {
+    "emptyTitle": "Noch keine Transaktionen",
+    "emptyDesc": "Ihre erfassten Einnahmen und Ausgaben erscheinen hier übersichtlich in dieser Tabelle.",
+    "colTx": "Transaktion",
+    "colCatWallet": "Kategorie & Konto",
+    "colDate": "Datum",
+    "colAmount": "Betrag",
+    "colAction": "Aktionen",
+    "income": "Einnahme",
+    "expense": "Ausgabe",
+    "editTitle": "Transaktion bearbeiten",
+    "deleteTitle": "Transaktion löschen"
+  },
+  "dashboard": {
+    "heroTitle": "Beginnen Sie Ihre Reise",
+    "addTx": "Transaktion hinzufügen",
+    "goTo": "Zu {target} →",
+    "cards": {
+      "balance": {
+        "label": "Gesamtsaldo",
+        "detail": "Summe aller Konten & Bargeld",
+        "insight": "Ihr Gesamtsaldo über alle Bankkonten und Wallets ist einsatzbereit."
+      },
+      "income": {
+        "label": "Einnahmen diesen Monat",
+        "detail": "Aktiver Zeitraum: {month}",
+        "insight": "Gesamteinnahmen im Zeitraum {month}."
+      },
+      "expense": {
+        "label": "Ausgaben diesen Monat",
+        "detail": "Netto-Cashflow: {net}",
+        "insight": "Netto-Cashflow (Einnahmen - Ausgaben): {net}."
+      }
+    },
+    "chartCashflowTitle": "Cashflow dieses Jahr",
+    "chartCashflowSub": "Monatliche Einnahmen und Ausgaben",
+    "chartIncomeName": "Einnahmen",
+    "chartExpenseName": "Ausgaben",
+    "chartCompTitle": "Ausgabenverteilung",
+    "chartCompSub": "Über alle Kategorien",
+    "totalOut": "Gesamtausgaben",
+    "noExpense": "Noch keine Ausgaben erfasst",
+    "recentTitle": "Letzte Transaktionen",
+    "recentSub": "Neueste Finanzaktivitäten",
+    "viewAll": "Alle anzeigen →",
+    "alerts": {
+      "lowBalanceTitle": "Warnung: Niedriger Kontostand",
+      "lowBalanceDesc": "Ihr Gesamtkassenbestand ({balance}) liegt unter dem Schwellenwert von {threshold}.",
+      "checkWallets": "Konten ansehen",
+      "budgetAlertTitle": "Budget-Limit-Warnung",
+      "budgetAlertDesc": "Ausgaben in diesen Kategorien haben ≥80 % des Monatslimits erreicht: {items}.",
+      "checkBudgets": "Budgets prüfen"
+    }
+  },
+  "wallets": {
+    "duplicateAlert": "Ein Konto mit diesem Namen existiert bereits.",
+    "minOneAlert": "Mindestens 1 aktives Konto ist erforderlich!",
+    "hasTxAlert": "Dieses Konto enthält noch Transaktionen. Bitte löschen oder verschieben Sie diese zuerst.",
+    "confirmDelete": "Dieses Konto löschen?",
+    "heroBadge": "Aktive Konten & Barbestände",
+    "addWallet": "Neues Konto hinzufügen",
+    "heroTitle": "Konto- & Kassenverwaltung",
+    "cards": {
+      "totalBalance": {
+        "label": "Gesamtsaldo aller Konten",
+        "detail": "Verfügbares Guthaben",
+        "insight": "Ihr Gesamtsaldo über alle Konten beträgt aktuell {amount}."
+      },
+      "connected": {
+        "label": "Verbundene Konten",
+        "detail": "Banken, E-Wallets & Bargeld",
+        "value": "{count} Konten",
+        "insight": "Mit {count} automatisch synchronisierten Finanzkonten verbunden."
+      },
+      "topWallet": {
+        "label": "Konto mit höchstem Saldo",
+        "insight": "Ihr höchstes aktives Kontoguthaben ist derzeit {name} mit {amount}.",
+        "emptyInsight": "Fügen Sie Ihr erstes Konto hinzu, um Salden zu verfolgen."
+      }
+    },
+    "editTitle": "Konto bearbeiten",
+    "deleteTitle": "Konto löschen",
+    "activeBalance": "Aktueller Saldo",
+    "inPrefix": "Ein: +{amount}",
+    "outPrefix": "Aus: -{amount}",
+    "modalEditTitle": "Kontodetails bearbeiten",
+    "modalCreateTitle": "Neues Konto / Wallet hinzufügen",
+    "modalSubtitle": "Verwalten Sie Bankkonto, E-Wallet oder Bargeld.",
+    "presets": {
+      "bank": "Bank",
+      "ewallet": "E-Wallet",
+      "cash": "Bargeld",
+      "bankDefault": "Bankkonto",
+      "ewalletDefault": "E-Wallet",
+      "cashDefault": "Bargeld"
+    },
+    "initialBalanceLabel": "Startguthaben",
+    "walletNameLabel": "Konto- / Bankname",
+    "walletNamePlaceholder": "Z. B. Sparkasse / Deutsche Bank / PayPal",
+    "saveEdit": "Konto aktualisieren",
+    "saveCreate": "Konto speichern",
+    "transfer": {
+      "btn": "Umbuchen",
+      "modalTitle": "Kontoübertrag",
+      "modalSubtitle": "Guthaben verschieben, ohne Einnahmen oder Ausgaben zu beeinflussen",
+      "fromLabel": "Quellkonto",
+      "toLabel": "Zielkonto",
+      "amountLabel": "Übertragsbetrag",
+      "submitBtn": "Jetzt umbuchen",
+      "errSameWallet": "Wählen Sie unterschiedliche Quell- und Zielkonten.",
+      "errInvalidAmount": "Geben Sie einen gültigen Übertragsbetrag ein.",
+      "errInsufficientBalance": "Unzureichendes Guthaben auf dem Quellkonto für diesen Übertrag.",
+      "errFailed": "Kontoübertrag fehlgeschlagen."
+    }
+  },
+  "transactions": {
+    "heroBadge": "Echtzeit-Cashflow-Verlauf",
+    "addTx": "Transaktion hinzufügen",
+    "heroTitle": "Finanztransaktionen",
+    "cards": {
+      "all": {
+        "label": "Alle Transaktionen",
+        "detail": "Automatisch synchronisiert",
+        "value": "{count} Einträge",
+        "insight": "Zeigt alle erfassten Einnahmen und Ausgaben an."
+      },
+      "income": {
+        "label": "Gesamteinnahmen",
+        "detail": "Kumulierte Zuflüsse",
+        "insight": "Gesamte erfasste Zuflüsse von {amount} über alle Konten."
+      },
+      "expense": {
+        "label": "Gesamtausgaben",
+        "detail": "Kumulierte Abflüsse",
+        "insight": "Gesamte erfasste Ausgaben von {amount} über alle Kategorien."
+      }
+    },
+    "searchLabel": "Transaktionen, Kategorien oder Konten suchen",
+    "searchPlaceholder": "Transaktionen, Kategorien oder Konten suchen...",
+    "filterAll": "Alle ({count})",
+    "filterIncome": "Einnahmen",
+    "filterExpense": "Ausgaben"
+  },
+  "budgets": {
+    "heroBadge": "Monatliche Ausgabenkontrolle",
+    "createBtn": "Neues Budget erstellen",
+    "heroTitle": "Budgetverwaltung",
+    "cards": {
+      "limit": {
+        "label": "Gesamtbudgetlimit",
+        "detail": "{count} Aktive Kategorien",
+        "insight": "Ihr gesamtes monatliches Ausgabenlimit über alle Kategorien beträgt {amount}."
+      },
+      "spent": {
+        "label": "Verbrauchtes Budget",
+        "detail": "{percent}% verbraucht",
+        "insight": "Die bisher genutzten Ausgaben betragen {amount}."
+      },
+      "safe": {
+        "label": "Verbleibendes Budget",
+        "detail": "Freier Ausgabenrahmen",
+        "insight": "Das diesen Monat noch sicher verfügbare Budget beträgt {amount}."
+      }
+    },
+    "editTitle": "Budget bearbeiten",
+    "deleteTitle": "Budget löschen",
+    "usedLabel": "Verbraucht:",
+    "limitLabel": "Budgetlimit:",
+    "ofLimit": "{percent}% vom Limit",
+    "overBudget": "Budget überschritten!",
+    "modalEditTitle": "Kategoriebudget bearbeiten",
+    "modalTitle": "Neues Kategoriebudget erstellen",
+    "modalSubtitle": "Legen Sie ein maximales Ausgabenlimit pro Kategorie fest.",
+    "limitFieldLabel": "Maximales Limit",
+    "limitPlaceholder": "Z. B. 1500000",
+    "categoryFieldLabel": "Ausgabenkategorie wählen",
+    "saveBtn": "Budget speichern",
+    "nearLimit": "Nahe am Limit",
+    "duplicateAlert": "Für diese Kategorie existiert bereits ein Budget. Bitte wählen Sie eine andere Kategorie.",
+    "confirmDelete": "Dieses Kategoriebudget löschen?",
+    "emptyTitle": "Noch keine Kategoriebudgets",
+    "emptyDesc": "Legen Sie monatliche Ausgabenlimits pro Kategorie fest, um Ihren Cashflow zu kontrollieren.",
+    "autoSuggestTitle": "Automatische Budgetvorschläge ({needs}/{wants}/{savings})",
+    "autoSuggestSub": "Basierend auf den Einnahmen im aktiven Zyklus ({period}):",
+    "needsTag": "Bedarf {pct}%: {amount}",
+    "wantsTag": "Wünsche {pct}%: {amount}",
+    "savingsTag": "Sparen {pct}%: {amount}"
+  },
+  "goals": {
+    "exceedAlert": "Der angesparte Betrag darf das Ziel nicht überschreiten.",
+    "heroBadge": "Finanzielle Ziele erreichen",
+    "addBtn": "Sparziel hinzufügen",
+    "heroTitle": "Sparziele & Wünsche",
+    "cards": {
+      "current": {
+        "label": "Angespart",
+        "detail": "Über alle Sparziele",
+        "insight": "Ihre bisherigen Ersparnisse über alle Ziele erreichen {amount}."
+      },
+      "target": {
+        "label": "Gesamtziel",
+        "detail": "{count} Sparziele",
+        "insight": "Der kombinierte Zielbetrag all Ihrer Sparziele beträgt {amount}."
+      },
+      "percent": {
+        "label": "Durchschnittlicher Fortschritt",
+        "detail": "Zielerreichung",
+        "insight": "Im Durchschnitt liegt Ihr Sparfortschritt aktuell bei {percent}%."
+      }
+    },
+    "itemType": "Finanzziel",
+    "editTitle": "Bearbeiten / Einzahlen",
+    "deleteTitle": "Ziel löschen",
+    "collectedLabel": "Angespart",
+    "finalTargetLabel": "Endziel",
+    "progressLabel": "Fortschritt",
+    "modalEditTitle": "Sparziel bearbeiten / einzahlen",
+    "modalCreateTitle": "Neues Sparziel hinzufügen",
+    "modalSubtitle": "Planen Sie Ihren Zielbetrag und verfolgen Sie Ihren Fortschritt.",
+    "presets": [
+      "Technik",
+      "Urlaub",
+      "Notgroschen",
+      "Fahrzeug"
+    ],
+    "nameFieldLabel": "Name des Sparziels",
+    "namePlaceholder": "Z. B. MacBook Pro M3 / Urlaub",
+    "targetFieldLabel": "Zielbetrag",
+    "currentFieldLabel": "Aktuell angesparter Betrag",
+    "saveBtn": "Ziel speichern",
+    "confirmDelete": "Dieses Sparziel löschen?",
+    "emptyTitle": "Noch keine Sparziele",
+    "emptyDesc": "Fügen Sie Ihre finanziellen Ziele hinzu, um Ihren Sparfortschritt zu verfolgen."
+  },
+  "reports": {
+    "heroBadge": "Prüfung & Netto-Zusammenfassung",
+    "printBtn": "Bericht drucken / exportieren",
+    "heroTitle": "Umfassender Finanzbericht",
+    "cards": {
+      "net": {
+        "label": "Netto-Cashflow",
+        "detail": "Aktuell verfügbare Mittel",
+        "insight": "Verbleibender Netto-Cashflow nach Berücksichtigung aller Transaktionen.",
+        "currentBalanceLabel": "Aktueller Gesamtsaldo",
+        "periodLabel": "Netto-Cashflow (Zeitraum)"
+      },
+      "incomeWallets": {
+        "label": "Gesamteinnahmen (+ Salden)",
+        "detail": "Startguthaben {amount}",
+        "insight": "Zuflüsse zuzüglich Startguthaben der Konten ergeben {amount}."
+      },
+      "expenseTotal": {
+        "label": "Gesamtausgaben",
+        "detail": "Kumulierte Abflüsse",
+        "insight": "Die erfassten Gesamtausgaben betragen {amount}."
+      }
+    },
+    "breakdownTitle": "Ausgaben nach Kategorie",
+    "ofTotalExpense": "({percent}% der Gesamtausgaben)",
+    "print": {
+      "subtitle": "Finanzmanagement & Prüfungsbericht",
+      "badge": "Offizieller Auszug",
+      "ownerLabel": "Kontoinhaber",
+      "userFallback": "Benutzer",
+      "printTimeLabel": "Druckzeitpunkt",
+      "auditVerified": "Status: Automatisch verifiziert",
+      "sec1Title": "1. Cashflow-Übersicht",
+      "initialWalletRow": "Startguthaben aller Konten",
+      "totalIncomeRow": "Gesamteinnahmen (+)",
+      "totalExpenseRow": "Gesamtausgaben (-)",
+      "netCashflowRow": "Netto-Cashflow",
+      "sec2Title": "2. Ausgaben nach Kategorie",
+      "colNo": "Nr.",
+      "colCategory": "Kategorie",
+      "colShare": "Anteil (%)",
+      "colSubtotal": "Zwischensumme",
+      "totalRecordedRow": "Erfasste Gesamtausgaben:",
+      "sec3Title": "3. Vollständiges Transaktionsbuch",
+      "colDate": "Datum",
+      "colTxTitle": "Titel",
+      "colCatShort": "Kategorie",
+      "colWallet": "Konto",
+      "colType": "Typ",
+      "colAmount": "Betrag",
+      "typeIn": "Ein",
+      "typeOut": "Aus",
+      "footerBrand": "FinTrack Personal Financial Management",
+      "footerAuto": "Dieses offizielle Dokument wurde automatisch in Echtzeit erstellt.",
+      "footerPrivacy": "Ihre Finanzdaten sind durch Ihr Benutzerkonto geschützt.",
+      "signedBy": "Bestätigt durch,",
+      "ownerRole": "Portfolio-Inhaber",
+      "currentBalanceRow": "Aktueller Gesamtsaldo",
+      "periodNetCashflowRow": "Netto-Cashflow im Zeitraum"
+    },
+    "emptyTitle": "Noch keine Ausgaben erfasst",
+    "emptyDesc": "Die Aufschlüsselung der Ausgaben nach Kategorien wird hier angezeigt, sobald Sie Ausgaben erfassen.",
+    "periodAll": "Alle Zeiträume",
+    "periodAllBtn": "Alle",
+    "periodCycleBtn": "Aktiver Zyklus",
+    "periodMonthBtn": "Nach Monat",
+    "selectMonthAria": "Berichtsmonat auswählen"
+  },
+  "settings": {
+    "heroBadge": "Konto, Sicherheit & Präferenzen",
+    "heroTitle": "Konto- & Präferenzeinstellungen",
+    "cards": {
+      "userProfile": {
+        "label": "Benutzerprofil",
+        "insight": "Das Finanzportfolio von {name} wird automatisch synchronisiert."
+      },
+      "security": {
+        "label": "Kontosicherheit",
+        "pinActiveValue": "PIN aktiv",
+        "pinUnsetValue": "PIN nicht festgelegt",
+        "privacyOnDetail": "Datenschutzmodus aktiv",
+        "privacyOffDetail": "Datenschutzmodus aus",
+        "insight": "Verwalten Sie Ihre 6-stellige PIN und den Datenschutzmodus unter Sicherheit & Datenschutz."
+      },
+      "preferences": {
+        "label": "Aktive Präferenzen",
+        "detail": "Zahltagszyklus: Tag {day}",
+        "insight": "Hauptwährung {currency} mit Zahltagszyklus am {day}. jedes Monats."
+      }
+    },
+    "tabs": {
+      "profil": "Profil & Konto",
+      "preferensi": "Finanzpräferenzen",
+      "keamanan": "Sicherheit & Datenschutz",
+      "data": "Backup & Wiederherstellung"
+    },
+    "profile": {
+      "defaultRole": "Persönlicher Finanzanalyst",
+      "defaultBio": "Persönlicher FinTrack-Cashflow- und Portfolio-Manager.",
+      "activeBadge": "Aktiv",
+      "savedSuccess": "Profil in Ihrem Konto gespeichert!",
+      "saveFailed": "Profil konnte nicht gespeichert werden.",
+      "currentPwdRequiredAlert": "Geben Sie Ihr aktuelles Passwort ein, um die E-Mail-Adresse zu ändern.",
+      "nameLabel": "Vollständiger Name",
+      "emailLabel": "E-Mail-Adresse",
+      "currentPwdForEmailLabel": "Aktuelles Passwort (für E-Mail-Änderung erforderlich)",
+      "currentPwdPlaceholder": "Aktuelles Passwort eingeben",
+      "phoneLabel": "Telefon / WhatsApp",
+      "roleLabel": "Beruf / Position",
+      "bioLabel": "Bio / Finanznotizen",
+      "saveBtn": "Profiländerungen speichern"
+    },
+    "password": {
+      "title": "Passwort & Zugangsdaten",
+      "subtitle": "Aktualisieren Sie Ihr FinTrack-Anmeldepasswort",
+      "mismatchMsg": "Das neue Passwort stimmt nicht überein!",
+      "successMsg": "Passwort sicher aktualisiert!",
+      "failedMsg": "Passwort konnte nicht aktualisiert werden.",
+      "currentLabel": "Aktuelles Passwort",
+      "newLabel": "Neues Passwort",
+      "newPlaceholder": "Mindestens 8 Zeichen",
+      "confirmLabel": "Neues Passwort bestätigen",
+      "confirmPlaceholder": "Neues Passwort wiederholen",
+      "securityTitle": "Sicherheitsstandards:",
+      "rule1": "Mindestens 8 Zeichen Kombination",
+      "rule2": "Sicher per Hash auf dem Server gespeichert",
+      "submitBtn": "Passwort aktualisieren"
+    },
+    "preferences": {
+      "languageTitle": "Anzeigesprache & Region",
+      "languageSubtitle": "Sprache und Datumsformat für FinTrack festlegen",
+      "languageLabel": "Aktive Sprache & Region",
+      "mainCurrencyLabel": "Hauptwährung",
+      "currencyTitle": "Währung, Zahlenformat & Zahltag",
+      "currencySubtitle": "Portfolio-Währung und Betragsdarstellung",
+      "paydayLabel": "Monatlicher Zahltag",
+      "payday1": "Tag 1 (Monatsanfang)",
+      "payday15": "15. Tag (Monatsmitte)",
+      "payday25": "Tag 25 (Standard-Zahltag)",
+      "payday28": "Tag 28 (Monatsende)",
+      "paydayHint": "Budgetberechnungen orientieren sich an diesem Zahltagszyklus.",
+      "separatorLabel": "Tausendertrennzeichen",
+      "dotTitle": "Punkt (DE/ID)",
+      "dotExample": "Z. B. Rp 15.500.000",
+      "commaTitle": "Komma (US)",
+      "commaExample": "Z. B. Rp 15,500,000",
+      "allocatorTitle": "Aufteilungsrechner (50/30/20-Regel)",
+      "allocatorSubtitle": "Monatliche Einkommensaufteilung",
+      "needsShort": "Grundbedarf ({pct}%)",
+      "wantsShort": "Wünsche ({pct}%)",
+      "savingsShort": "Sparen ({pct}%)",
+      "needsLabel": "Grundbedarf (Needs)",
+      "wantsLabel": "Lebensstil & Wünsche (Wants)",
+      "savingsLabel": "Investitionen & Rücklagen (Savings)",
+      "ratioError": "Die Summe aus Grundbedarf + Wünsche + Sparen muss genau 100 % betragen.",
+      "savedSuccess": "Präferenzen in Ihrem Konto gespeichert.",
+      "saveFailed": "Präferenzen konnten nicht gespeichert werden.",
+      "hintText": "Speichern Sie Zahlenformat, Gehaltszyklus, Budgetverhältnis und Warnungen in Ihrem Konto.",
+      "saveBtn": "Präferenzen speichern",
+      "ratioTotalLabel": "Gesamt: {total}%"
+    },
+    "security": {
+      "title": "Anzeige-Datenschutz",
+      "subtitle": "Schutz sensibler Beträge",
+      "privacyTitle": "Guthaben-Datenschutzmodus",
+      "privacyDesc": "Beträge mit Sternchen verbergen (••••••)",
+      "saveBtn": "Datenschutz speichern",
+      "privacyDisablePinRequired": "Geben Sie Ihre 6-stellige PIN ein, um den Kontostand-Datenschutzmodus zu deaktivieren.",
+      "privacyPinLabel": "6-stellige PIN zur Freigabe des Kontostand-Datenschutzes bestätigen",
+      "pinTitle": "Transaktions-Sicherheits-PIN (6-stellig)",
+      "pinSubtitle": "Backup-Wiederherstellung autorisieren und Datenschutzmodus entsperren",
+      "pinStatusActive": "Aktiv",
+      "pinStatusUnset": "Nicht festgelegt",
+      "pinCurrentPwdRequired": "Geben Sie Ihr aktuelles Kontopasswort ein.",
+      "pinInvalidLength": "Die neue PIN muss genau 6 Ziffern lang sein.",
+      "pinMismatch": "Die PIN-Bestätigung stimmt nicht überein.",
+      "pinUpdated": "6-stellige Sicherheits-PIN erfolgreich aktualisiert.",
+      "pinUpdateFailed": "Sicherheits-PIN konnte nicht aktualisiert werden.",
+      "pinCurrentPwdLabel": "Aktuelles Kontopasswort",
+      "pinNewLabel": "Neue PIN (6 Ziffern)",
+      "pinConfirmLabel": "Neue PIN bestätigen",
+      "pinUpdateBtn": "PIN aktualisieren",
+      "pinEnableBtn": "PIN aktivieren",
+      "pinDisableBtn": "PIN deaktivieren",
+      "pinDisabled": "6-stellige Sicherheits-PIN erfolgreich deaktiviert."
+    },
+    "notifications": {
+      "quotaTitle": "Budgetwarnungen",
+      "quotaSubtitle": "Präventive Ausgabenkontrolle",
+      "quota80Title": "Warnung ab 80 % Budget",
+      "quota80Desc": "Benachrichtigen, wenn sich Ausgaben dem Limit nähern",
+      "lowBalanceTitle": "Warnung bei niedrigem Saldo",
+      "lowBalanceDesc": "Benachrichtigen bei Gesamtsaldo unter {amount}"
+    },
+    "backup": {
+      "exportTitle": "Datenbackup exportieren (JSON)",
+      "exportSubtitle": "Alle Transaktionen & Konten herunterladen",
+      "exportDesc": "Sichern Sie Ihre Finanzdaten als Standard-JSON-Datei zur lokalen Aufbewahrung oder Wiederherstellung.",
+      "exportBtn": "JSON-Backup herunterladen",
+      "importTitle": "Daten aus Backup wiederherstellen",
+      "importSubtitle": "Datensatz aus JSON-Datei wiederherstellen",
+      "importDesc": "Wählen Sie eine zuvor heruntergeladene FinTrack-JSON-Datei aus, um Transaktionen, Konten und Budgets wiederherzustellen.",
+      "importBtn": "JSON-Backup auswählen & hochladen",
+      "fileTooLargeAlert": "Die Backupdatei überschreitet das Limit von 10 MB.",
+      "invalidFileAlert": "Ungültige Backupdatei: {msg}",
+      "importSuccessAlert": "Daten aus dem JSON-Backup wiederhergestellt und werden synchronisiert.",
+      "dangerResetTitle": "Gefahrenbereich: Anwendungsdaten zurücksetzen",
+      "dangerResetDesc": "Löscht dauerhaft alle Transaktionen, eigenen Konten, Budgets und Sparziele.",
+      "dangerResetBtn": "Alle Daten jetzt zurücksetzen",
+      "dangerDeleteTitle": "Gefahrenbereich: Konto dauerhaft löschen",
+      "dangerDeleteDesc": "Löscht Ihr FinTrack-Konto samt allen Transaktionen, Konten, Budgets und Sparzielen dauerhaft.",
+      "dangerDeleteBtn": "Konto dauerhaft löschen",
+      "importModalTitle": "Wiederherstellung bestätigen",
+      "importModalWarn": "Der Import von {file} überschreibt alle Konten, Transaktionen, Budgets und Sparziele auf dem Server.",
+      "walletsCount": "Konten",
+      "txCount": "Transaktionen",
+      "budgetsCount": "Budgets",
+      "goalsCount": "Sparziele",
+      "exportedAt": "Exportiert am: {date}",
+      "importConfirmBtn": "Überschreiben & Wiederherstellen",
+      "resetModalTitle": "Zurücksetzen bestätigen",
+      "resetModalDesc": "Alle Transaktionen, Konten, Budgets und Sparziele werden dauerhaft gelöscht. Geben Sie Ihr Passwort ein, um fortzufahren.",
+      "accountPwdLabel": "Kontopasswort",
+      "accountPwdPlaceholder": "Passwort eingeben",
+      "resetConfirmPwdErr": "Geben Sie Ihr Kontopasswort zur Bestätigung ein.",
+      "resetFailedErr": "Zurücksetzen fehlgeschlagen.",
+      "resetting": "Wird zurückgesetzt...",
+      "resetConfirmBtn": "Dauerhaft zurücksetzen",
+      "deleteModalTitle": "Dauerhafte Kontolöschung bestätigen",
+      "deleteModalDesc": "Diese Aktion kann nicht rückgängig gemacht werden. Ihr Konto, aktive Sitzungen, Transaktionen, Konten, Budgets und Ziele werden dauerhaft gelöscht.",
+      "deletePwdErr": "Passwort falsch oder Löschen fehlgeschlagen.",
+      "deleting": "Wird gelöscht...",
+      "deleteConfirmBtn": "Mein Konto löschen",
+      "validation": {
+        "rootObj": "Die JSON-Wurzelstruktur muss ein gültiges FinTrack-Objekt sein.",
+        "walletsArray": "Die Kontenliste muss ein Array mit 1–500 Einträgen sein.",
+        "finiteRange": "{label} muss eine Zahl zwischen {min} und {max} sein.",
+        "walletName": "Konto #{idx} benötigt einen gültigen Textnamen.",
+        "walletBalanceLabel": "Saldo von Konto #{idx}",
+        "txArray": "Die Transaktionsliste muss ein Array mit bis zu 5.000 Einträgen sein.",
+        "txObject": "Transaktion #{idx} ist kein gültiges Objekt.",
+        "txTitle": "Titel der Transaktion #{idx} ist ungültig.",
+        "txType": "Typ der Transaktion #{idx} muss income oder expense sein.",
+        "txCategory": "Kategorie der Transaktion #{idx} ist ungültig.",
+        "txDate": "Datum der Transaktion #{idx} muss im Format JJJJ-MM-TT sein.",
+        "txAmountLabel": "Betrag der Transaktion #{idx}",
+        "budgetArray": "Die Budgetliste darf maximal 500 Einträge enthalten.",
+        "budgetCategory": "Budget #{idx} benötigt eine gültige Kategorie.",
+        "budgetLimitLabel": "Limit von Budget #{idx}",
+        "goalArray": "Die Zielliste darf maximal 500 Einträge enthalten.",
+        "goalTitle": "Sparziel #{idx} benötigt einen gültigen Titel.",
+        "goalTargetLabel": "Zielbetrag #{idx}",
+        "goalCurrentLabel": "Angesparter Betrag #{idx}",
+        "goalExceed": "Der angesparte Betrag von Ziel #{idx} darf das Ziel nicht überschreiten."
+      },
+      "pinRequired": "Geben Sie Ihre 6-stellige Sicherheits-PIN ein, um Daten wiederherzustellen.",
+      "pinVerifyRequired": "Bitte geben Sie Ihre 6-stellige Sicherheits-PIN ein.",
+      "pinMismatch": "Sicherheits-PIN stimmt nicht überein.",
+      "pinLabel": "Sicherheits-PIN bestätigen (6-stellig)",
+      "pinVerifying": "Wird überprüft...",
+      "importCsvBtn": "CSV-Transaktionen importieren",
+      "conflictCsvRebased": "Serverdaten wurden in einer anderen Sitzung geändert. Ihre CSV-Zeilen wurden mit den neuesten Serverdaten zusammengeführt — klicken Sie noch einmal auf Bestätigen.",
+      "conflictJsonRetry": "Serverdaten wurden geändert ({wallets} Konten, {transactions} Transaktionen). Klicken Sie noch einmal auf Bestätigen, um mit diesem JSON-Backup zu überschreiben.",
+      "csvErrors": {
+        "minRows": "Die CSV-Datei muss eine Kopfzeile und mindestens 1 Transaktionszeile enthalten.",
+        "incompleteCols": "Zeile {row}: unvollständige CSV-Spalten (mindestens 5 Spalten erforderlich: Datum, Titel, Kategorie, Typ, Betrag, Konto).",
+        "invalidDate": "Zeile {row}: ungültiges Datum „{value}“ (YYYY-MM-DD oder DD/MM/YYYY verwenden).",
+        "invalidType": "Zeile {row}: ungültiger Typ „{value}“.",
+        "emptyTitle": "Zeile {row}: Transaktionstitel darf nicht leer sein.",
+        "invalidAmount": "Zeile {row}: ungültiger Betrag „{value}“ (Minimum {min}).",
+        "maxWallets": "Gesamtanzahl der Konten überschreitet das Limit (500).",
+        "maxTransactions": "Gesamtanzahl der Transaktionen überschreitet das Limit (5.000)."
+      }
+    }
+  },
+  "help": {
+    "heroBadge": "Anleitungen & System-FAQ",
+    "heroTitle": "Hilfecenter",
+    "cards": {
+      "faq": {
+        "label": "Häufige Fragen (FAQ)",
+        "detail": "Schnelle Kurzanleitungen",
+        "value": "System-FAQ",
+        "insight": "Finden Sie Antworten auf häufige Fragen zu Transaktionen, Konten, Budgets und Backups."
+      },
+      "guides": {
+        "label": "System-Anleitungen",
+        "detail": "Wichtige Arbeitsschritte",
+        "value": "Workflows",
+        "insight": "Erfahren Sie, wie Sie Cashflow erfassen, Budgets verwalten und Backups erstellen."
+      }
+    },
+    "tabs": {
+      "faq": "FAQ",
+      "panduan": "Anleitungen"
+    },
+    "searchLabel": "Lösungen suchen",
+    "searchPlaceholder": "Suche nach Transaktionen, Konten, Drucken...",
+    "faqCategories": [
+      {
+        "id": "all",
+        "label": "Alle Kategorien"
+      },
+      {
+        "id": "Transaksi",
+        "label": "Transaktionen"
+      },
+      {
+        "id": "Dompet",
+        "label": "Konten"
+      },
+      {
+        "id": "Anggaran",
+        "label": "Budgets"
+      },
+      {
+        "id": "Keamanan",
+        "label": "Sicherheit"
+      },
+      {
+        "id": "Laporan",
+        "label": "Berichte"
+      }
+    ],
+    "faqs": [
+      {
+        "id": "faq-1",
+        "categoryId": "Transaksi",
+        "categoryLabel": "Transaktionen",
+        "q": "Wie erfasse ich eine neue Einnahme oder Ausgabe?",
+        "a": "Klicken Sie oben auf \"Transaktion erfassen\" oder auf der Seite Transaktionen auf \"Transaktion hinzufügen\". Wählen Sie Typ, Betrag, Datum, Konto und Kategorie."
+      },
+      {
+        "id": "faq-2",
+        "categoryId": "Transaksi",
+        "categoryLabel": "Transaktionen",
+        "q": "Kann eine falsch erfasste Transaktion bearbeitet oder gelöscht werden?",
+        "a": "Ja. Klicken Sie in der Transaktionstabelle auf das Stiftsymbol zum Bearbeiten oder auf den Papierkorb zum Löschen. Der Kontostand wird automatisch korrigiert."
+      },
+      {
+        "id": "faq-3",
+        "categoryId": "Dompet",
+        "categoryLabel": "Konten",
+        "q": "Wie füge ich ein Bankkonto oder E-Wallet hinzu?",
+        "a": "Öffnen Sie \"Konten\" in der linken Navigation und klicken Sie auf \"Neues Konto hinzufügen\"."
+      },
+      {
+        "id": "faq-4",
+        "categoryId": "Anggaran",
+        "categoryLabel": "Budgets",
+        "q": "Wie funktioniert die Budgetwarnung?",
+        "a": "Unter \"Budgets\" legen Sie monatliche Limits je Kategorie fest. FinTrack berechnet automatisch alle Ausgaben und warnt bei Überschreitung."
+      },
+      {
+        "id": "faq-5",
+        "categoryId": "Keamanan",
+        "categoryLabel": "Sicherheit",
+        "q": "Wie blende ich Kontostände unterwegs aus?",
+        "a": "Öffnen Sie \"Einstellungen\" -> \"Sicherheit & Datenschutz\" und aktivieren Sie den \"Guthaben-Datenschutzmodus\"."
+      },
+      {
+        "id": "faq-6",
+        "categoryId": "Laporan",
+        "categoryLabel": "Berichte",
+        "q": "Wie drucke ich einen Finanzbericht oder exportiere ihn als PDF?",
+        "a": "Öffnen Sie \"Berichte\" und klicken Sie oben rechts auf \"Bericht drucken / exportieren\"."
+      },
+      {
+        "id": "faq-7",
+        "categoryId": "Keamanan",
+        "categoryLabel": "Sicherheit",
+        "q": "Wo werden meine Finanzdaten gespeichert und sind sie sicher?",
+        "a": "Ihre Daten werden sicher auf dem Server Ihres FinTrack-Kontos gespeichert und nicht an Dritte weitergegeben. Sie können jederzeit ein JSON-Backup exportieren."
+      },
+      {
+        "id": "faq-8",
+        "categoryId": "Anggaran",
+        "categoryLabel": "Budgets",
+        "q": "Wie verfolge ich meine Sparziele?",
+        "a": "Öffnen Sie \"Sparziele\" und klicken Sie auf \"Sparziel hinzufügen\", um Zielbetrag und Fortschritt zu verfolgen."
+      }
+    ],
+    "tryReady": "Bereit zum Ausprobieren?",
+    "guides": [
+      {
+        "id": "cashflow",
+        "title": "Multi-Konto- & Cashflow-Verwaltung",
+        "tag": "Basis-Anleitung",
+        "targetPage": "Dompet",
+        "actionLabel": "Kontoseite öffnen",
+        "desc": "Schritt-für-Schritt-Anleitung für Bankkonten, E-Wallets und Bargeld.",
+        "steps": [
+          {
+            "no": "01",
+            "title": "Konten registrieren",
+            "desc": "Fügen Sie unter Konten Ihre Bankkonten und Wallets samt Startguthaben hinzu."
+          },
+          {
+            "no": "02",
+            "title": "Tägliche Buchungen erfassen",
+            "desc": "Erfassen Sie Einnahmen und Ausgaben über \"Transaktion erfassen\"."
+          },
+          {
+            "no": "03",
+            "title": "Netto-Saldo überwachen",
+            "desc": "Prüfen Sie im Dashboard Ihre Cashflow-Entwicklung."
+          }
+        ]
+      },
+      {
+        "id": "budgeting",
+        "title": "50/30/20-Budgetregel anwenden",
+        "tag": "Finanzstrategie",
+        "targetPage": "Anggaran",
+        "actionLabel": "Budgets öffnen",
+        "desc": "50 % Grundbedarf, 30 % Lebensstil und 20 % Sparen & Notgroschen.",
+        "steps": [
+          {
+            "no": "01",
+            "title": "Quoten anpassen",
+            "desc": "Passen Sie in den Finanzpräferenzen die Anteile für Bedarf, Wünsche und Sparen an."
+          },
+          {
+            "no": "02",
+            "title": "Kategorielimits festlegen",
+            "desc": "Definieren Sie monatliche Limits je Ausgabenkategorie."
+          },
+          {
+            "no": "03",
+            "title": "Fortschritt prüfen",
+            "desc": "Behalten Sie die Fortschrittsbalken im Blick."
+          }
+        ]
+      },
+      {
+        "id": "reporting",
+        "title": "Finanzprüfung & Offizieller Bericht",
+        "tag": "Berichte & Archiv",
+        "targetPage": "Laporan",
+        "actionLabel": "Berichte öffnen",
+        "desc": "Überprüfen Sie Ihr Buchungsjournal und drucken Sie saubere PDF-Berichte.",
+        "steps": [
+          {
+            "no": "01",
+            "title": "Berichtsdaten prüfen",
+            "desc": "Kontrollieren Sie Einnahmen, Ausgaben und Kategorieanteile."
+          },
+          {
+            "no": "02",
+            "title": "Netto-Cashflow abgleichen",
+            "desc": "Stellen Sie sicher, dass alle Summen übereinstimmen."
+          },
+          {
+            "no": "03",
+            "title": "Als PDF speichern",
+            "desc": "Klicken Sie auf \"Bericht drucken / exportieren\"."
+          }
+        ]
+      },
+      {
+        "id": "security",
+        "title": "Sicherheit & JSON-Datensicherung",
+        "tag": "Datensicherheit",
+        "targetPage": "Pengaturan",
+        "actionLabel": "Sicherheitseinstellungen öffnen",
+        "desc": "Datenschutzoptionen und eigenständiges Sichern und Wiederherstellen von JSON-Backups.",
+        "steps": [
+          {
+            "no": "01",
+            "title": "Datenschutz konfigurieren",
+            "desc": "Legen Sie unter Einstellungen -> Sicherheit & Datenschutz Ihre Präferenzen fest."
+          },
+          {
+            "no": "02",
+            "title": "Regelmäßige Backups",
+            "desc": "Laden Sie regelmäßig eine JSON-Backupdatei herunter."
+          },
+          {
+            "no": "03",
+            "title": "Daten wiederherstellen",
+            "desc": "Importieren Sie bei Gerätewechsel einfach Ihr JSON-Backup."
+          }
+        ]
+      }
+    ],
+    "guideFallbackTitle": "FinTrack-Systemanleitungen",
+    "guideFallbackDesc": "Wählen Sie links ein Thema aus, um die Schritt-für-Schritt-Anleitung zu lesen."
+  },
+  "resetLinkModal": {
+    "title": "Passwort-Reset-Link erkannt",
+    "desc": "Sie sind derzeit als {email} angemeldet. Um das Passwort über den E-Mail-Link zurückzusetzen, wird Ihre aktuelle Sitzung zuerst abgemeldet.",
+    "dismiss": "Schließen",
+    "proceed": "Zurücksetzen fortsetzen"
+  }
+}

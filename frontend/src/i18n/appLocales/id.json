@@ -36,8 +36,18 @@
     "networkError": "Tidak dapat terhubung ke server. Periksa koneksi Anda.",
     "rateLimited": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
     "saveServerFailed": "Gagal menyimpan data ke server.",
+    "loadServerFailed": "Gagal memuat data dari server. Periksa koneksi internet lalu coba lagi.",
+    "loadFailedTitle": "Gagal Memuat Data",
+    "retryBtn": "Coba Lagi",
+    "walletNotFound": "Dompet yang dipilih tidak ditemukan. Pilih dompet yang tersedia.",
     "serverUpdated": "Data telah diperbarui di perangkat atau sesi lain.",
     "serverUpdatedRetry": "Data di server kembali diperbarui oleh sesi lain saat proses penyimpanan."
+  },
+  "resetLinkModal": {
+    "title": "Tautan Reset Kata Sandi Terdeteksi",
+    "desc": "Anda masih masuk sebagai {email}. Untuk melanjutkan pengaturan ulang kata sandi dari tautan email, sesi saat ini akan diakhiri terlebih dahulu.",
+    "dismiss": "Abaikan",
+    "proceed": "Lanjut Reset Kata Sandi"
   },
   "nav": {
     "financeGroup": "KEUANGAN",
@@ -286,7 +296,12 @@
     "duplicateAlert": "Kategori anggaran sudah ada. Pilih kategori lain atau edit anggaran yang bersangkutan.",
     "confirmDelete": "Hapus anggaran kategori ini?",
     "emptyTitle": "Belum Ada Anggaran Kategori",
-    "emptyDesc": "Tetapkan batas pengeluaran bulanan per kategori untuk menjaga arus kas tetap terkendali."
+    "emptyDesc": "Tetapkan batas pengeluaran bulanan per kategori untuk menjaga arus kas tetap terkendali.",
+    "autoSuggestTitle": "Saran Plafon Otomatis ({needs}/{wants}/{savings})",
+    "autoSuggestSub": "Berdasarkan pemasukan siklus aktif ({period}):",
+    "needsTag": "Needs {pct}%: {amount}",
+    "wantsTag": "Wants {pct}%: {amount}",
+    "savingsTag": "Savings {pct}%: {amount}"
   },
   "goals": {
     "exceedAlert": "Dana terkumpul tidak boleh melebihi nominal target.",
@@ -395,7 +410,12 @@
       "ownerRole": "Pemilik Portofolio Keuangan"
     },
     "emptyTitle": "Belum Ada Pengeluaran Tercatat",
-    "emptyDesc": "Rincian persentase pengeluaran per kategori akan muncul di sini setelah Anda mencatat transaksi pengeluaran."
+    "emptyDesc": "Rincian persentase pengeluaran per kategori akan muncul di sini setelah Anda mencatat transaksi pengeluaran.",
+    "periodAll": "Semua Periode",
+    "periodAllBtn": "Semua",
+    "periodCycleBtn": "Siklus Aktif",
+    "periodMonthBtn": "Per Bulan",
+    "selectMonthAria": "Pilih bulan laporan"
   },
   "settings": {
     "heroBadge": "Akun, Keamanan & Preferensi",
@@ -461,8 +481,9 @@
       "languageTitle": "Bahasa & Wilayah Tampilan",
       "languageSubtitle": "Sesuaikan bahasa dan format tanggal di seluruh aplikasi FinTrack",
       "languageLabel": "Bahasa & Wilayah Aktif",
-      "currencyTitle": "Format Angka & Siklus Gajian",
-      "currencySubtitle": "Penyajian nominal portofolio (IDR)",
+      "mainCurrencyLabel": "Mata Uang Utama",
+      "currencyTitle": "Mata Uang, Format Angka & Siklus Gajian",
+      "currencySubtitle": "Pilihan mata uang portofolio & penyajian nominal",
       "paydayLabel": "Hari Siklus Gajian",
       "payday1": "Tanggal 1 (Awal Bulan Kalender)",
       "payday15": "Tanggal 15 (Tengah Bulan)",
@@ -531,6 +552,9 @@
       "importSubtitle": "Pulihkan data dari file JSON",
       "importDesc": "Pilih file cadangan JSON FinTrack yang telah Anda unduh sebelumnya untuk mengembalikan seluruh transaksi, rekening dompet, dan pos anggaran.",
       "importBtn": "Pilih & Unggah File Cadangan JSON",
+      "importCsvBtn": "Impor Transaksi CSV",
+      "conflictCsvRebased": "Data di server berubah dari sesi lain. Baris CSV sudah digabung ulang dengan data server terbaru—klik konfirmasi sekali lagi untuk menyimpan.",
+      "conflictJsonRetry": "Data di server berubah ({wallets} dompet, {transactions} transaksi). Klik konfirmasi sekali lagi untuk tetap menimpa dengan cadangan JSON ini.",
       "fileTooLargeAlert": "Ukuran file cadangan melebihi batas 10 MB.",
       "invalidFileAlert": "File cadangan tidak valid: {msg}",
       "importSuccessAlert": "Data berhasil dipulihkan dari cadangan JSON dan akan disinkronkan ke server.",
@@ -587,7 +611,17 @@
       "pinVerifyRequired": "Masukkan PIN keamanan 6-digit Anda.",
       "pinMismatch": "PIN keamanan tidak cocok.",
       "pinLabel": "Verifikasi PIN Keamanan (6-Digit)",
-      "pinVerifying": "Memverifikasi..."
+      "pinVerifying": "Memverifikasi...",
+      "csvErrors": {
+        "minRows": "File CSV harus memiliki baris header dan minimal 1 baris transaksi.",
+        "incompleteCols": "Baris {row}: format kolom CSV tidak lengkap (minimal 5 kolom: Tanggal, Judul, Kategori, Tipe, Nominal, Dompet).",
+        "invalidDate": "Baris {row}: tanggal \"{value}\" tidak valid (gunakan format YYYY-MM-DD atau DD/MM/YYYY).",
+        "invalidType": "Baris {row}: tipe \"{value}\" tidak valid.",
+        "emptyTitle": "Baris {row}: judul transaksi tidak boleh kosong.",
+        "invalidAmount": "Baris {row}: nominal \"{value}\" tidak valid (minimal {min}).",
+        "maxWallets": "Total dompet melebihi batas maksimal (500).",
+        "maxTransactions": "Total transaksi melebihi batas maksimal (5.000)."
+      }
     }
   },
   "help": {

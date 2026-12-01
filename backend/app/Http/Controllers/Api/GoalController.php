@@ -7,6 +7,7 @@ use App\Models\Goal;
 use App\Support\MoneyAmount;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class GoalController extends Controller
 {
@@ -20,8 +21,13 @@ class GoalController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $goal = $request->user()->goals()->create($this->validated($request));
-        $request->user()->increment('state_version');
+        $validated = $this->validated($request);
+        $goal = DB::transaction(function () use ($request, $validated) {
+            $goal = $request->user()->goals()->create($validated);
+            $request->user()->increment('state_version');
+
+            return $goal;
+        });
         $request->user()->refresh();
 
         return response()->json($this->formatGoal($goal), 201);
@@ -31,8 +37,11 @@ class GoalController extends Controller
     public function update(Request $request, Goal $goal): JsonResponse
     {
         $this->authorizeOwner($request, $goal);
-        $goal->update($this->validated($request));
-        $request->user()->increment('state_version');
+        $validated = $this->validated($request);
+        DB::transaction(function () use ($request, $goal, $validated) {
+            $goal->update($validated);
+            $request->user()->increment('state_version');
+        });
         $request->user()->refresh();
 
         return response()->json($this->formatGoal($goal));
@@ -41,8 +50,10 @@ class GoalController extends Controller
     public function destroy(Request $request, Goal $goal): JsonResponse
     {
         $this->authorizeOwner($request, $goal);
-        $goal->delete();
-        $request->user()->increment('state_version');
+        DB::transaction(function () use ($request, $goal) {
+            $goal->delete();
+            $request->user()->increment('state_version');
+        });
         $request->user()->refresh();
 
         return response()->json(null, 204);

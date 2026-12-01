@@ -1,9 +1,9 @@
 import React, { useMemo } from 'react';
-import { ArrowDownLeft, ArrowUpRight, ChartNoAxesCombined, PieChart as PieChartIcon, Wallet, Plus, AlertCircle } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, ChartNoAxesCombined, PieChart as PieChartIcon, Wallet, AlertCircle } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, Pie, PieChart as RechartsPieChart, Cell } from 'recharts';
-import { getActiveCycleRange, isDateInCycleRange, isTransferTx, money, getLowBalanceThreshold, isPrivacyMode } from '../utils/helpers';
+import { getActiveCycleRange, isDateInCycleRange, isTransferTx, money, getLowBalanceThreshold, isPrivacyMode, normalizeCategoryKey } from '../utils/helpers';
 import TransactionTable from '../components/TransactionTable';
-import CinemaHeroBanner, { CINEMA_PRIMARY_BTN } from '../components/CinemaHeroBanner';
+import CinemaHeroBanner from '../components/CinemaHeroBanner';
 import { useI18n } from '../i18n/I18nContext';
 
 const chartColors = ['#38bdf8', '#3b82f6', '#818cf8', '#a855f7', '#06b6d4', '#f59e0b', '#ec4899'];
@@ -12,7 +12,7 @@ export default function Dashboard({ data, onAdd, setActive, paydayCycle = 25, no
   const { appT, tr, translateNav, translateCategory, locationId, timezone } = useI18n();
 
   // 1. Rentang siklus gajian aktif (seragam dengan halaman Anggaran & Pengaturan)
-  const activeCycleRange = useMemo(() => getActiveCycleRange(paydayCycle), [paydayCycle]);
+  const activeCycleRange = useMemo(() => getActiveCycleRange(paydayCycle, new Date(), timezone), [paydayCycle, timezone]);
 
   const activePeriodLabel = activeCycleRange.label;
 
@@ -51,6 +51,7 @@ export default function Dashboard({ data, onAdd, setActive, paydayCycle = 25, no
     let incPeriod = 0;
     let expPeriod = 0;
     const catMap = new Map();
+    const catLabelMap = new Map();
 
     for (const t of data.transactions || []) {
       const amount = Number(t.amount || 0);
@@ -63,16 +64,22 @@ export default function Dashboard({ data, onAdd, setActive, paydayCycle = 25, no
         expAll += amount;
         if (inPeriod && !isTransfer) {
           expPeriod += amount;
-          catMap.set(t.category, (catMap.get(t.category) || 0) + amount);
+          const rawCat = String(t.category || '').trim() || 'Lainnya';
+          const normCat = normalizeCategoryKey(rawCat) || 'lainnya';
+          if (!catLabelMap.has(normCat)) catLabelMap.set(normCat, rawCat);
+          catMap.set(normCat, (catMap.get(normCat) || 0) + amount);
         }
       }
     }
 
-    const categories = Array.from(catMap, ([key, value]) => ({
-      key,
-      name: translateCategory(key),
-      value,
-    }));
+    const categories = Array.from(catMap, ([normKey, value]) => {
+      const displayKey = catLabelMap.get(normKey) || normKey;
+      return {
+        key: displayKey,
+        name: translateCategory(displayKey),
+        value,
+      };
+    });
 
     return {
       totalIncomeAll: incAll,
@@ -95,12 +102,23 @@ export default function Dashboard({ data, onAdd, setActive, paydayCycle = 25, no
   const lowBalanceThreshold = getLowBalanceThreshold();
   const isLowBalance = Boolean(notifyLowBalance) && currentBalance < lowBalanceThreshold;
 
+  const recentTransactions = useMemo(() => (
+    [...(data.transactions || [])]
+      .sort((a, b) => {
+        const da = String(a.date || '');
+        const db = String(b.date || '');
+        if (db !== da) return db > da ? 1 : -1;
+        return (Number(b.id) || 0) - (Number(a.id) || 0);
+      })
+      .slice(0, 5)
+  ), [data.transactions]);
+
   const budgetAlerts = useMemo(() => {
     if (!notifyBudget80) return [];
     return (data.budgets || [])
       .filter((b) => Number(b.limit || 0) > 0)
       .map((b) => {
-        const spent = spentByCategory.get(b.category) || 0;
+        const spent = spentByCategory.get(normalizeCategoryKey(b.category)) || 0;
         const limit = Number(b.limit || 0);
         const ratio = limit > 0 ? spent / limit : 0;
         return {
@@ -156,20 +174,10 @@ export default function Dashboard({ data, onAdd, setActive, paydayCycle = 25, no
   ];
 
   return (
-    <div className="space-y-6 transition-all duration-500 ease-out">
+    <div className="space-y-6">
       {/* 🌟 Hero Banner: Dark Cinema HUD ala Login Page */}
       <CinemaHeroBanner
         badge={dateFormatted}
-        actions={
-          <button
-            type="button"
-            onClick={onAdd}
-            className={CINEMA_PRIMARY_BTN}
-          >
-            <Plus size={15} />
-            <span>{appT.dashboard.addTx}</span>
-          </button>
-        }
         title={appT.dashboard.heroTitle}
         cards={metricCards.map((card) => ({
           ...card,
@@ -233,7 +241,7 @@ export default function Dashboard({ data, onAdd, setActive, paydayCycle = 25, no
 
       {/* 📊 Grid Grafik: Nuansa Dark Cinema Glass ala Login */}
       <div className="grid gap-5 xl:grid-cols-[1.55fr_1fr]">
-        <section className="group relative overflow-hidden rounded-2xl border border-white/[0.11] bg-[#081026]/78 p-5 backdrop-blur-2xl shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.1)] transition-all duration-500 hover:border-cyan-400/35 hover:shadow-2xl hover:shadow-cyan-950/35 hover:-translate-y-0.5">
+        <section className="group relative overflow-hidden rounded-2xl border border-white/[0.11] bg-[#081026]/90 p-5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.1)] transition-[transform,border-color,box-shadow] duration-200 hover:border-cyan-400/35 hover:shadow-2xl hover:shadow-cyan-950/35 hover:-translate-y-0.5">
           <div className="flex items-start justify-between">
             <div>
               <h2 className="text-sm font-bold text-white transition-colors group-hover:text-cyan-300">
@@ -301,7 +309,7 @@ export default function Dashboard({ data, onAdd, setActive, paydayCycle = 25, no
           </div>
         </section>
 
-        <section className="group relative overflow-hidden rounded-2xl border border-white/[0.11] bg-[#081026]/78 p-5 backdrop-blur-2xl shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.1)] transition-all duration-500 hover:border-cyan-400/35 hover:shadow-2xl hover:shadow-cyan-950/35 hover:-translate-y-0.5">
+        <section className="group relative overflow-hidden rounded-2xl border border-white/[0.11] bg-[#081026]/90 p-5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.1)] transition-[transform,border-color,box-shadow] duration-200 hover:border-cyan-400/35 hover:shadow-2xl hover:shadow-cyan-950/35 hover:-translate-y-0.5">
           <div>
             <h2 className="text-sm font-bold text-white transition-colors group-hover:text-cyan-300">
               {appT.dashboard.chartCompTitle}
@@ -355,7 +363,7 @@ export default function Dashboard({ data, onAdd, setActive, paydayCycle = 25, no
       </div>
 
       {/* 🧾 Tabel Transaksi Terbaru dengan Efek Transisi Baris */}
-      <section className="group overflow-hidden rounded-2xl border border-white/[0.11] bg-[#081026]/78 backdrop-blur-2xl shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.1)] transition-all duration-500 hover:border-cyan-400/30">
+      <section className="group overflow-hidden rounded-2xl border border-white/[0.11] bg-[#081026]/90 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.1)] transition-[border-color,box-shadow] duration-200 hover:border-cyan-400/30">
         <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
           <div>
             <h2 className="text-sm font-bold text-white transition-colors group-hover:text-cyan-300">
@@ -371,13 +379,7 @@ export default function Dashboard({ data, onAdd, setActive, paydayCycle = 25, no
           </button>
         </div>
         <TransactionTable
-          transactions={[...data.transactions]
-            .sort((a, b) => {
-              const dateCmp = String(b.date || '').localeCompare(String(a.date || ''));
-              if (dateCmp !== 0) return dateCmp;
-              return (Number(b.id) || 0) - (Number(a.id) || 0);
-            })
-            .slice(0, 5)}
+          transactions={recentTransactions}
           compact
         />
       </section>

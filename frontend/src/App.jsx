@@ -1,10 +1,10 @@
-import React, { Suspense, lazy, useState, useEffect, useRef, useCallback } from 'react';
+import React, { Suspense, lazy, startTransition, useState, useEffect, useRef, useCallback } from 'react';
 import Sidebar from "./components/Sidebar";
 import TransactionForm from "./components/TransactionForm";
 import { authService } from "./services/authService";
 import { stateService } from "./services/stateService";
 import { TOKEN_KEY, apiErrorMessage } from "./services/api";
-import { AlertCircle, Menu, Plus, Loader2, CloudOff, RefreshCw, KeyRound, X } from 'lucide-react';
+import { AlertCircle, Menu, Loader2, CloudOff, RefreshCw, KeyRound, X } from 'lucide-react';
 import { useI18n } from "./i18n/I18nContext";
 import { setMoneyConfig, normalizeAmountInput, isTransferTx } from "./utils/helpers";
 
@@ -34,7 +34,7 @@ function resolvePageFromPath(pathname) {
 }
 
 export default function App() {
-  const { appT, translateNav } = useI18n();
+  const { appT, tr, translateNav } = useI18n();
   const [user, setUser] = useState(() => {
     try {
       const saved = localStorage.getItem('fintrack_user');
@@ -52,11 +52,16 @@ export default function App() {
   );
   const setActive = useCallback((nextPage) => {
     const resolved = PAGE_TO_PATH[nextPage] ? nextPage : 'Dashboard';
-    setActiveState(resolved);
+    startTransition(() => {
+      setActiveState(resolved);
+    });
     try {
       const targetPath = PAGE_TO_PATH[resolved];
       if (window.location.pathname !== targetPath) {
         window.history.pushState({ page: resolved }, '', targetPath);
+      }
+      if (window.scrollY > 0) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
       }
     } catch {}
   }, []);
@@ -123,20 +128,11 @@ export default function App() {
   }, []);
 
   // Sinkronkan preferensi format mata uang & privasi ke formatter global
-  const moneyCfg = {
+  setMoneyConfig({
     currency: user?.currency || 'IDR',
     numberFormat: user?.preferences?.number_format || 'dot',
     privacyMode: Boolean(user?.privacy_mode),
-  };
-  setMoneyConfig(moneyCfg);
-
-  useEffect(() => {
-    setMoneyConfig({
-      currency: user?.currency || 'IDR',
-      numberFormat: user?.preferences?.number_format || 'dot',
-      privacyMode: Boolean(user?.privacy_mode),
-    });
-  }, [user]);
+  });
 
   // Sinkronkan tombol Back/Forward browser dengan halaman aktif
   useEffect(() => {
@@ -295,7 +291,7 @@ export default function App() {
       (w) => String(w.name || '').trim().toLowerCase() === String(formData.wallet || '').trim().toLowerCase()
     );
     if (!targetWallet) {
-      throw new Error('Dompet yang dipilih tidak ditemukan. Pilih dompet yang tersedia.');
+      throw new Error(appT.api?.walletNotFound || 'Dompet yang dipilih tidak ditemukan. Pilih dompet yang tersedia.');
     }
 
     const payload = {
@@ -394,25 +390,20 @@ export default function App() {
 
   return (
     <div className="relative flex min-h-screen bg-[#040714] text-slate-100 selection:bg-cyan-400 selection:text-slate-950 print:bg-white print:text-slate-900 print:min-h-0 print:h-auto">
-      {/* Ambient Dark-Cinema Backdrop matching LoginShowreelStage */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden print:hidden">
-        <div className="absolute -top-40 -left-32 h-[540px] w-[540px] rounded-full bg-blue-600/22 blur-[140px]" />
-        <div className="absolute -top-24 left-1/3 h-[460px] w-[460px] rounded-full bg-cyan-500/18 blur-[130px]" />
-        <div className="absolute -bottom-40 -right-24 h-[560px] w-[560px] rounded-full bg-indigo-600/24 blur-[140px]" />
-        <div className="absolute bottom-0 left-1/4 h-[420px] w-[420px] rounded-full bg-emerald-500/10 blur-[130px]" />
-        <div
-          className="absolute inset-x-[-20%] bottom-[-24%] h-[46%] opacity-20 sr-perspective-grid"
-          style={{ transform: 'perspective(760px) rotateX(67deg)' }}
-        />
-        <div className="absolute inset-0 sr-scanlines opacity-20" />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(circle at 50% 30%, transparent 32%, rgba(3,6,18,0.78) 100%)',
-          }}
-        />
-      </div>
+      {/* Ambient Dark-Cinema Backdrop (tanpa heavy filter blur agar scroll & pindah page stabil 60fps) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 print:hidden"
+        style={{
+          background: [
+            'radial-gradient(620px 520px at 4% -4%, rgba(37,99,235,0.20), transparent 72%)',
+            'radial-gradient(520px 440px at 45% 4%, rgba(6,182,212,0.14), transparent 70%)',
+            'radial-gradient(620px 520px at 96% 100%, rgba(79,70,229,0.22), transparent 72%)',
+            'radial-gradient(480px 400px at 30% 96%, rgba(16,185,129,0.09), transparent 70%)',
+            'radial-gradient(circle at 50% 30%, transparent 32%, rgba(3,6,18,0.78) 100%)',
+          ].join(', '),
+        }}
+      />
 
       <Sidebar 
         active={active} 
@@ -424,7 +415,7 @@ export default function App() {
       />
 
       <div className="relative z-10 flex flex-1 flex-col min-w-0 print:bg-white print:min-h-0 print:h-auto">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-white/[0.08] bg-[#040714]/75 px-4 sm:px-8 backdrop-blur-2xl print:hidden">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-white/[0.08] bg-[#040714]/88 px-4 sm:px-8 backdrop-blur-md print:hidden">
           <div className="flex items-center gap-3">
             <button onClick={() => setSidebarOpen(true)} aria-label={appT.header.openMenu} className="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white lg:hidden">
               <Menu size={20}/>
@@ -457,17 +448,6 @@ export default function App() {
                 <span className="hidden sm:inline">{appT.api.saveServerFailed}</span>
               </span>
             )}
-            <button
-              onClick={() => { setEditingTransaction(null); setShowForm(true); }}
-              disabled={loadingData || Boolean(loadError)}
-              aria-label={appT.header.recordTx}
-              title={appT.header.recordTx}
-              className="group relative inline-flex items-center gap-1.5 overflow-hidden rounded-xl bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 px-3.5 py-1.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-cyan-500/25 hover:brightness-110 hover:-translate-y-0.5 active:scale-95 disabled:opacity-50 disabled:pointer-events-none transition-all cursor-pointer"
-            >
-              <Plus size={14} aria-hidden="true" />
-              <span className="hidden sm:inline">{appT.header.recordTx}</span>
-            </button>
-
             <div className="flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.06] backdrop-blur-md pl-1 pr-3 py-1 text-xs text-slate-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">
               <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 to-blue-600 text-[10px] font-extrabold text-slate-950 shadow-sm shadow-cyan-500/30">
                 {user?.name ? user.name.slice(0, 2).toUpperCase() : 'FT'}
@@ -494,10 +474,10 @@ export default function App() {
           </div>
         )}
 
-        <main key={active} className="page-enter flex-1 px-4 py-6 sm:px-8 print:p-0 print:m-0">
+        <main className="flex-1 px-4 py-6 sm:px-8 print:p-0 print:m-0">
           {loadingData ? (
             <div className="flex h-[60vh] items-center justify-center gap-2 text-sm text-slate-400">
-              <Loader2 size={18} className="animate-spin" /> {appT.common.loadingData}
+              <Loader2 size={18} className="animate-spin" /> {appT.common.loading}
             </div>
           ) : loadError ? (
             <div className="flex h-[60vh] items-center justify-center p-4">
@@ -505,7 +485,7 @@ export default function App() {
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/15 border border-rose-400/30 text-rose-400">
                   <CloudOff size={22} />
                 </div>
-                <h2 className="text-base font-bold text-white">Gagal Memuat Data</h2>
+                <h2 className="text-base font-bold text-white">{appT.api?.loadFailedTitle || 'Gagal Memuat Data'}</h2>
                 <p className="text-xs text-slate-300/80 leading-relaxed">{loadError}</p>
                 <button
                   type="button"
@@ -513,7 +493,7 @@ export default function App() {
                   className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 px-5 py-2.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-cyan-500/25 hover:brightness-110 transition-all cursor-pointer"
                 >
                   <RefreshCw size={14} />
-                  <span>Coba Lagi</span>
+                  <span>{appT.api?.retryBtn || 'Coba Lagi'}</span>
                 </button>
               </div>
             </div>
@@ -601,10 +581,10 @@ export default function App() {
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-400/15 border border-cyan-400/30">
                 <KeyRound size={20} />
               </div>
-              <h3 className="text-base font-bold text-white">Tautan Reset Kata Sandi Terdeteksi</h3>
+              <h3 className="text-base font-bold text-white">{appT.resetLinkModal?.title || 'Tautan Reset Kata Sandi Terdeteksi'}</h3>
             </div>
             <p className="text-xs text-slate-300 leading-relaxed mb-6">
-              Anda masih masuk sebagai <strong>{user?.email}</strong>. Untuk melanjutkan pengaturan ulang kata sandi dari tautan email, sesi saat ini akan diakhiri terlebih dahulu.
+              {tr(appT.resetLinkModal?.desc || 'Anda masih masuk sebagai {email}. Untuk melanjutkan pengaturan ulang kata sandi dari tautan email, sesi saat ini akan diakhiri terlebih dahulu.', { email: user?.email || '' })}
             </p>
             <div className="flex flex-col-reverse sm:flex-row gap-2.5">
               <button
@@ -612,14 +592,14 @@ export default function App() {
                 onClick={handleDismissResetPasswordLink}
                 className="flex-1 rounded-xl border border-white/12 bg-white/[0.06] px-4 py-2.5 text-xs font-semibold text-slate-200 hover:bg-white/[0.12] transition-all cursor-pointer"
               >
-                Abaikan
+                {appT.resetLinkModal?.dismiss || 'Abaikan'}
               </button>
               <button
                 type="button"
                 onClick={handleProceedResetPasswordLink}
                 className="flex-1 rounded-xl bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 px-4 py-2.5 text-xs font-extrabold text-slate-950 hover:brightness-110 transition-all shadow-lg shadow-cyan-500/25 cursor-pointer"
               >
-                Lanjut Reset Kata Sandi
+                {appT.resetLinkModal?.proceed || 'Lanjut Reset Kata Sandi'}
               </button>
             </div>
           </div>

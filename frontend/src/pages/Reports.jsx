@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import {
   Printer,
@@ -7,7 +7,7 @@ import {
   ArrowUpRight,
   Calendar,
 } from 'lucide-react';
-import { getActiveCycleRange, isDateInCycleRange, isTransferTx, localTodayStr, money } from '../utils/helpers';
+import { aggregateCategorySpending, getActiveCycleRange, isDateInCycleRange, isTransferTx, localTodayStr, money } from '../utils/helpers';
 import { useI18n } from '../i18n/I18nContext';
 import CinemaHeroBanner, { CINEMA_PRIMARY_BTN } from '../components/CinemaHeroBanner';
 
@@ -17,20 +17,21 @@ import CinemaHeroBanner, { CINEMA_PRIMARY_BTN } from '../components/CinemaHeroBa
 export default function Reports({ data, user, paydayCycle = 25 }) {
   const { appT, tr, translateCategory, locationId, timezone } = useI18n();
   const [periodMode, setPeriodMode] = useState('all'); // 'all' | 'cycle' | 'month'
-  const [selectedMonth, setSelectedMonth] = useState(() => localTodayStr().slice(0, 7));
+  const [selectedMonth, setSelectedMonth] = useState(() => localTodayStr(new Date(), timezone).slice(0, 7));
   const [isPrinting, setIsPrinting] = useState(false);
   const [printRequested, setPrintRequested] = useState(false);
+  const prevTitleRef = useRef(null);
 
-  const activeCycleRange = useMemo(() => getActiveCycleRange(paydayCycle), [paydayCycle]);
+  const activeCycleRange = useMemo(() => getActiveCycleRange(paydayCycle, new Date(), timezone), [paydayCycle, timezone]);
 
   const availableMonths = useMemo(() => {
-    const months = new Set([localTodayStr().slice(0, 7)]);
+    const months = new Set([localTodayStr(new Date(), timezone).slice(0, 7)]);
     (data.transactions || []).forEach((t) => {
       const ym = String(t.date || '').slice(0, 7);
       if (/^\d{4}-\d{2}$/.test(ym)) months.add(ym);
     });
     return Array.from(months).sort((a, b) => b.localeCompare(a));
-  }, [data.transactions]);
+  }, [data.transactions, timezone]);
 
   const filteredTransactions = useMemo(() => {
     const list = data.transactions || [];
@@ -47,7 +48,7 @@ export default function Reports({ data, user, paydayCycle = 25 }) {
     ? activeCycleRange.label
     : periodMode === 'month'
       ? selectedMonth
-      : 'Semua Periode';
+      : (appT.reports.periodAll || 'Semua Periode');
 
   const periodIncome = useMemo(
     () => filteredTransactions.filter((t) => t.type === 'income' && !isTransferTx(t)).reduce((s, t) => s + Number(t.amount || 0), 0),
@@ -57,35 +58,59 @@ export default function Reports({ data, user, paydayCycle = 25 }) {
     () => filteredTransactions.filter((t) => t.type === 'expense' && !isTransferTx(t)).reduce((s, t) => s + Number(t.amount || 0), 0),
     [filteredTransactions]
   );
-  const sortedExpenseCategories = useMemo(() => {
-    const grouped = filteredTransactions.reduce((acc, t) => {
-      if (t.type === 'expense' && !isTransferTx(t)) {
-        acc[t.category] = (acc[t.category] || 0) + Number(t.amount || 0);
-      }
-      return acc;
-    }, {});
-    return Object.entries(grouped).sort((a, b) => b[1] - a[1]);
-  }, [filteredTransactions]);
+  const sortedExpenseCategories = useMemo(
+    () => aggregateCategorySpending(filteredTransactions).categories.map((c) => [c.key, c.value]).sort((a, b) => b[1] - a[1]),
+    [filteredTransactions]
+  );
 
   const sortedPrintTransactions = useMemo(() => {
     if (!isPrinting) return [];
     return [...filteredTransactions].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   }, [filteredTransactions, isPrinting]);
 
+  const printDocTitle = useMemo(() => {
+    const baseLabel = String(appT.nav?.reports || 'Laporan')
+      .trim()
+      .replace(/[\\/:*?"<>|\s]+/g, '-');
+    const suffix = periodMode === 'month'
+      ? selectedMonth
+      : periodMode === 'cycle'
+        ? `${activeCycleRange.start}_${activeCycleRange.nextStart}`
+        : localTodayStr(new Date(), timezone);
+    return `FinTrack-${baseLabel}-${suffix}`;
+  }, [appT.nav?.reports, periodMode, selectedMonth, activeCycleRange.start, activeCycleRange.nextStart, timezone]);
+
+  const applyPrintTitle = () => {
+    if (prevTitleRef.current === null) {
+      prevTitleRef.current = document.title;
+    }
+    document.title = printDocTitle;
+  };
+
+  const restorePrintTitle = () => {
+    if (prevTitleRef.current !== null) {
+      document.title = prevTitleRef.current;
+      prevTitleRef.current = null;
+    }
+  };
+
   useEffect(() => {
     const handleBeforePrint = () => {
+      applyPrintTitle();
       flushSync(() => setIsPrinting(true));
     };
     const handleAfterPrint = () => {
       setIsPrinting(false);
+      restorePrintTitle();
     };
     window.addEventListener('beforeprint', handleBeforePrint);
     window.addEventListener('afterprint', handleAfterPrint);
     return () => {
       window.removeEventListener('beforeprint', handleBeforePrint);
       window.removeEventListener('afterprint', handleAfterPrint);
+      restorePrintTitle();
     };
-  }, []);
+  }, [printDocTitle]);
 
   useEffect(() => {
     if (!printRequested) return undefined;
@@ -97,6 +122,7 @@ export default function Reports({ data, user, paydayCycle = 25 }) {
   }, [printRequested]);
 
   const handlePrintClick = () => {
+    applyPrintTitle();
     setIsPrinting(true);
     setPrintRequested(true);
   };
@@ -178,7 +204,7 @@ export default function Reports({ data, user, paydayCycle = 25 }) {
                   periodMode === 'all' ? 'bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 text-slate-950 shadow-md shadow-cyan-500/25' : 'text-slate-300 hover:text-white'
                 }`}
               >
-                Semua
+                {appT.reports.periodAllBtn || 'Semua'}
               </button>
               <button
                 type="button"
@@ -187,7 +213,7 @@ export default function Reports({ data, user, paydayCycle = 25 }) {
                   periodMode === 'cycle' ? 'bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 text-slate-950 shadow-md shadow-cyan-500/25' : 'text-slate-300 hover:text-white'
                 }`}
               >
-                Siklus Aktif
+                {appT.reports.periodCycleBtn || 'Siklus Aktif'}
               </button>
               <button
                 type="button"
@@ -196,12 +222,12 @@ export default function Reports({ data, user, paydayCycle = 25 }) {
                   periodMode === 'month' ? 'bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 text-slate-950 shadow-md shadow-cyan-500/25' : 'text-slate-300 hover:text-white'
                 }`}
               >
-                Per Bulan
+                {appT.reports.periodMonthBtn || 'Per Bulan'}
               </button>
             </div>
             {periodMode === 'month' && (
               <select
-                aria-label="Pilih bulan laporan"
+                aria-label={appT.reports.selectMonthAria || 'Pilih bulan laporan'}
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(e.target.value)}
                 className="rounded-xl border border-white/12 bg-white/[0.06] px-3 py-2 text-xs font-semibold text-white hover:border-white/25 focus:border-cyan-400 focus:outline-none"
@@ -266,7 +292,7 @@ export default function Reports({ data, user, paydayCycle = 25 }) {
               {appT.reports.print.badge}
             </span>
             <p className="text-[10px] font-semibold text-slate-600 mt-1">
-              ID: #FT-{localTodayStr().replace(/-/g, '')}-{filteredTransactions.length}
+              ID: #FT-{localTodayStr(new Date(), timezone).replace(/-/g, '')}-{filteredTransactions.length}
             </p>
           </div>
         </div>

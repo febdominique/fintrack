@@ -10,7 +10,7 @@ import { apiErrorMessage } from '../../services/api';
 import { useI18n } from '../../i18n/I18nContext';
 
 export default function BackupTab({ data, stateVersion, user, onStateReplaced, onAccountDeleted }) {
-  const { appT, tr } = useI18n();
+  const { appT, tr, timezone } = useI18n();
 
   const [backupNotice, setBackupNotice] = useState(null);
   const [showResetModal, setShowResetModal] = useState(false);
@@ -62,7 +62,7 @@ export default function BackupTab({ data, stateVersion, user, onStateReplaced, o
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `fintrack-backup-${localTodayStr()}.json`;
+    a.download = `fintrack-backup-${localTodayStr(new Date(), timezone)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -85,6 +85,7 @@ export default function BackupTab({ data, stateVersion, user, onStateReplaced, o
         setImportPinError('');
         setImportBaseVersion(null);
         setImportPreview({
+          isCsv: false,
           fileName: file.name,
           exportedAt: typeof parsed?.exportedAt === 'string' ? parsed.exportedAt : null,
           counts: {
@@ -114,11 +115,20 @@ export default function BackupTab({ data, stateVersion, user, onStateReplaced, o
     const reader = new FileReader();
     reader.onload = (event) => {
       try {
-        const result = parseTransactionsCsv(event.target.result, data, user?.currency || 'IDR', appT.categories);
+        const rawCsvText = event.target.result;
+        const result = parseTransactionsCsv(
+          rawCsvText,
+          data,
+          user?.currency || 'IDR',
+          appT.categories,
+          appT.settings.backup.csvErrors
+        );
         setImportPin('');
         setImportPinError('');
         setImportBaseVersion(null);
         setImportPreview({
+          isCsv: true,
+          rawCsvText,
           fileName: `${file.name} (+${result.addedCount} CSV)`,
           exportedAt: null,
           counts: {
@@ -161,10 +171,65 @@ export default function BackupTab({ data, stateVersion, user, onStateReplaced, o
       setBackupNotice({ type: 'success', text: appT.settings.backup.importSuccessAlert });
     } catch (err) {
       if (err?.response?.status === 409 && err?.response?.data?.current_version) {
-        setImportBaseVersion(err.response.data.current_version);
-        setImportPinError(
-          `${err.response.data.message || appT.api?.serverUpdated || 'Versi data di server telah berubah.'} Klik konfirmasi sekali lagi untuk melanjutkan pemulihan.`
-        );
+        const freshState = err.response.data.state;
+        if (freshState) {
+          onStateReplaced(freshState);
+        }
+        if (importPreview.isCsv) {
+          if (!freshState) {
+            setImportPreview(null);
+            setImportBaseVersion(null);
+            setImportPin('');
+            setImportPinError('');
+            setBackupNotice({
+              type: 'error',
+              text: apiErrorMessage(err, appT.api?.saveServerFailed || appT.settings.backup.pinMismatch),
+            });
+            return;
+          }
+          try {
+            const rebased = parseTransactionsCsv(
+              importPreview.rawCsvText,
+              freshState,
+              user?.currency || 'IDR',
+              appT.categories,
+              appT.settings.backup.csvErrors
+            );
+            setImportBaseVersion(err.response.data.current_version);
+            setImportPreview((prev) => (prev ? {
+              ...prev,
+              counts: {
+                wallets: rebased.normalizedData.wallets.length,
+                transactions: rebased.normalizedData.transactions.length,
+                budgets: rebased.normalizedData.budgets.length,
+                goals: rebased.normalizedData.goals.length,
+              },
+              normalizedData: rebased.normalizedData,
+            } : prev));
+            setImportPinError(
+              appT.settings.backup.conflictCsvRebased
+              || 'Data di server berubah dari sesi lain. Baris CSV sudah digabung ulang dengan data server terbaru—klik konfirmasi sekali lagi untuk menyimpan.'
+            );
+          } catch (mergeErr) {
+            setImportPreview(null);
+            setImportBaseVersion(null);
+            setImportPin('');
+            setImportPinError('');
+            setBackupNotice({ type: 'error', text: mergeErr.message });
+          }
+        } else {
+          setImportBaseVersion(err.response.data.current_version);
+          setImportPinError(
+            tr(
+              appT.settings.backup.conflictJsonRetry
+              || 'Data di server berubah ({wallets} dompet, {transactions} transaksi). Klik konfirmasi sekali lagi untuk tetap menimpa dengan cadangan JSON ini.',
+              {
+                wallets: freshState?.wallets?.length ?? 0,
+                transactions: freshState?.transactions?.length ?? 0,
+              }
+            )
+          );
+        }
       } else {
         setImportPinError(apiErrorMessage(err, appT.api?.saveServerFailed || appT.settings.backup.pinMismatch));
       }
@@ -300,7 +365,7 @@ export default function BackupTab({ data, stateVersion, user, onStateReplaced, o
             </label>
             <label className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-emerald-500/30 bg-emerald-500/5 py-2.5 text-xs font-bold text-emerald-300 hover:bg-emerald-500/15 hover:border-emerald-400 hover:text-white transition-all cursor-pointer">
               <FileSpreadsheet size={15} />
-              <span>Impor Transaksi CSV</span>
+              <span>{appT.settings.backup.importCsvBtn || 'Impor Transaksi CSV'}</span>
               <input type="file" accept=".csv,text/csv" onChange={handleImportCsv} className="hidden" />
             </label>
           </div>

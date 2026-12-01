@@ -3,6 +3,9 @@ import locationOptions from './locationOptions.json';
 import defaultLoginId from './locales/id.json';
 import defaultAppId from './appLocales/id.json';
 import { setActiveApiMessages, setActiveApiLocale } from '../services/api';
+import { formatMessage } from '../utils/helpers';
+
+export { formatMessage };
 
 const loginLocaleModules = import.meta.glob(['./locales/*.json', '!./locales/id.json']);
 const appLocaleModules = import.meta.glob(['./appLocales/*.json', '!./appLocales/id.json']);
@@ -14,14 +17,6 @@ function resolveLocation(locationId) {
     locationOptions.find((l) => l.id === locationId) ||
     locationOptions.find((l) => l.id === 'id-ID') ||
     locationOptions[0]
-  );
-}
-
-/** Format string template replacing `{key}` placeholders. */
-export function formatMessage(template, vars = {}) {
-  if (typeof template !== 'string') return '';
-  return template.replace(/\{([a-zA-Z0-9_]+)\}/g, (_, key) =>
-    vars[key] !== undefined && vars[key] !== null ? String(vars[key]) : `{${key}}`
   );
 }
 
@@ -111,9 +106,17 @@ export function I18nProvider({ children }) {
     [appT]
   );
 
+  const lowerCategoryLabels = useMemo(() => {
+    const map = new Map();
+    for (const [key, label] of Object.entries(appT?.categories || {})) {
+      map.set(key.trim().toLowerCase(), label);
+    }
+    return map;
+  }, [appT?.categories]);
+
   const translateCategory = useCallback(
-    (cat) => appT?.categories?.[cat] || cat,
-    [appT]
+    (cat) => appT?.categories?.[cat] || lowerCategoryLabels.get(String(cat || '').trim().toLowerCase()) || cat,
+    [appT, lowerCategoryLabels]
   );
 
   const value = useMemo(

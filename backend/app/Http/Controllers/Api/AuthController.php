@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Models\Wallet;
 use App\Support\ApiMessages;
 use App\Support\MoneyAmount;
 use App\Support\PinRateLimiter;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +22,12 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    private const PASSWORD_MAX_ATTEMPTS = 5;
+
+    private const PASSWORD_DECAY_SECONDS = 900;
+
+    private static ?string $dummyPasswordHash = null;
+
     public function register(Request $request): JsonResponse
     {
         $request->merge([
@@ -35,7 +41,7 @@ class AuthController extends Controller
                 'required', 'string', 'min:3', 'max:50', 'alpha_dash',
                 function (string $attribute, mixed $value, \Closure $fail) {
                     if (User::where('username', strtolower((string) $value))->exists()) {
-                        $fail('The username has already been taken.');
+                        $fail(ApiMessages::get('username_taken'));
                     }
                 },
             ],
@@ -43,19 +49,30 @@ class AuthController extends Controller
                 'required', 'email', 'max:150',
                 function (string $attribute, mixed $value, \Closure $fail) {
                     if (User::where('email', strtolower((string) $value))->exists()) {
-                        $fail('The email has already been taken.');
+                        $fail(ApiMessages::get('email_taken'));
                     }
                 },
             ],
             'phone' => ['nullable', 'string', 'max:30'],
             'password' => ['required', 'confirmed', Password::min(8)],
-            'currency' => ['nullable', 'string', Rule::in(['IDR'])],
+            'currency' => ['nullable', 'string', Rule::in(MoneyAmount::SUPPORTED_CURRENCIES)],
             'payday_cycle' => ['nullable', 'integer', 'between:1,31'],
             'pin' => ['nullable', 'digits:6'],
             'privacy_mode' => ['nullable', 'boolean'],
             'wallet_name' => ['nullable', 'string', 'max:100'],
             'initial_balance' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
+            'preferences' => ['nullable', 'array'],
+            'preferences.number_format' => ['sometimes', 'string', 'in:dot,comma'],
+            'preferences.ratio_needs' => ['sometimes', 'integer', 'min:0', 'max:100'],
+            'preferences.ratio_wants' => ['sometimes', 'integer', 'min:0', 'max:100'],
+            'preferences.ratio_savings' => ['sometimes', 'integer', 'min:0', 'max:100'],
+            'preferences.notify_budget_80' => ['sometimes', 'boolean'],
+            'preferences.notify_low_balance' => ['sometimes', 'boolean'],
         ]);
+
+        if (! empty($data['preferences'])) {
+            $this->validatePreferencesRatio($data['preferences']);
+        }
 
         try {
             $user = DB::transaction(function () use ($data) {
@@ -69,6 +86,7 @@ class AuthController extends Controller
                     'payday_cycle' => $data['payday_cycle'] ?? 25,
                     'pin' => $data['pin'] ?? null,
                     'privacy_mode' => $data['privacy_mode'] ?? false,
+                    'preferences' => $data['preferences'] ?? null,
                 ]);
 
                 // Buat dompet perdana yang didaftarkan saat wizard pendaftaran
@@ -87,12 +105,12 @@ class AuthController extends Controller
         } catch (UniqueConstraintViolationException) {
             $errors = [];
             if (User::where('username', strtolower($data['username']))->exists()) {
-                $errors['username'] = ['The username has already been taken.'];
+                $errors['username'] = [ApiMessages::get('username_taken')];
             }
             if (User::where('email', strtolower($data['email']))->exists()) {
-                $errors['email'] = ['The email has already been taken.'];
+                $errors['email'] = [ApiMessages::get('email_taken')];
             }
-            throw ValidationException::withMessages($errors ?: ['email' => ['The email has already been taken.']]);
+            throw ValidationException::withMessages($errors ?: ['email' => [ApiMessages::get('email_taken')]]);
         }
 
         return response()->json([
@@ -124,7 +142,8 @@ class AuthController extends Controller
                 ->orWhere('username', $loginTarget);
         })->first();
 
-        if (! $user || ! Hash::check($data['password'], $user->password)) {
+        $passwordMatches = Hash::check($data['password'], $user ? $user->password : self::dummyPasswordHash());
+        if (! $user || ! $passwordMatches) {
             RateLimiter::hit($throttleKey, 60);
 
             throw ValidationException::withMessages([
@@ -174,18 +193,20 @@ class AuthController extends Controller
 
             $baseUrl = rtrim((string) config('app.url'), '/');
             $resetUrl = "{$baseUrl}/#reset_token={$token}&email=" . urlencode($email);
+            $locale = app()->getLocale();
+            $emailBody = ApiMessages::get('reset_email_body', [
+                'name' => $user->name,
+                'url' => $resetUrl,
+            ], $locale);
+            $emailSubject = ApiMessages::get('reset_email_subject', [], $locale);
 
-            dispatch(function () use ($user, $email, $resetUrl) {
+            dispatch(function () use ($email, $emailBody, $emailSubject) {
                 try {
                     Mail::raw(
-                        "Halo {$user->name},\n\n"
-                        . "Kami menerima permintaan reset password untuk akun FinTrack Anda.\n"
-                        . "Silakan klik tautan di bawah ini untuk mereset kata sandi Anda:\n\n"
-                        . $resetUrl . "\n\n"
-                        . "Jika Anda tidak meminta reset kata sandi, abaikan email ini.",
-                        function ($message) use ($email) {
+                        $emailBody,
+                        function ($message) use ($email, $emailSubject) {
                             $message->to($email)
-                                ->subject('Reset Password - FinTrack Financial Management');
+                                ->subject($emailSubject);
                         }
                     );
                 } catch (\Throwable $e) {
@@ -254,7 +275,7 @@ class AuthController extends Controller
                 'required', 'email', 'max:150',
                 function (string $attribute, mixed $value, \Closure $fail) use ($user) {
                     if (User::where('id', '!=', $user->id)->where('email', strtolower((string) $value))->exists()) {
-                        $fail('The email has already been taken.');
+                        $fail(ApiMessages::get('email_taken'));
                     }
                 },
             ],
@@ -268,11 +289,12 @@ class AuthController extends Controller
         $emailChanged = $newEmail !== strtolower((string) $user->email);
 
         if ($emailChanged) {
-            if (empty($data['current_password']) || ! Hash::check($data['current_password'], $user->password)) {
-                throw ValidationException::withMessages([
-                    'current_password' => ['Kata sandi saat ini tidak cocok atau belum diisi untuk mengubah email.'],
-                ]);
-            }
+            $this->verifyCurrentPasswordOrFail(
+                $user,
+                $data['current_password'] ?? null,
+                'current_password',
+                ApiMessages::get('email_change_password_required')
+            );
         }
 
         $mergedPreferences = $user->preferences ?? [];
@@ -292,7 +314,7 @@ class AuthController extends Controller
             ]);
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages([
-                'email' => ['The email has already been taken.'],
+                'email' => [ApiMessages::get('email_taken')],
             ]);
         }
 
@@ -308,11 +330,12 @@ class AuthController extends Controller
             'password' => ['required', 'confirmed', Password::min(8)],
         ]);
 
-        if (! Hash::check($data['current_password'], $user->password)) {
-            throw ValidationException::withMessages([
-                'current_password' => [ApiMessages::get('password_mismatch')],
-            ]);
-        }
+        $this->verifyCurrentPasswordOrFail(
+            $user,
+            $data['current_password'],
+            'current_password',
+            ApiMessages::get('password_mismatch')
+        );
 
         $user->update(['password' => $data['password']]);
 
@@ -321,7 +344,7 @@ class AuthController extends Controller
             $user->tokens()->where('id', '!=', $request->user()->currentAccessToken()->id)->delete();
         }
 
-        return response()->json(['message' => 'Kata sandi berhasil diperbarui.']);
+        return response()->json(['message' => ApiMessages::get('password_updated')]);
     }
 
     public function updatePreferences(Request $request): JsonResponse
@@ -329,7 +352,7 @@ class AuthController extends Controller
         $user = $request->user();
 
         $data = $request->validate([
-            'currency' => ['sometimes', 'string', Rule::in(['IDR'])],
+            'currency' => ['sometimes', 'string', Rule::in(MoneyAmount::SUPPORTED_CURRENCIES)],
             'payday_cycle' => ['sometimes', 'integer', 'between:1,31'],
             'privacy_mode' => ['sometimes', 'boolean'],
             'pin' => ['nullable', 'string', 'regex:/^\d{6}$/'],
@@ -344,23 +367,8 @@ class AuthController extends Controller
 
         $mergedPreferences = array_merge($user->preferences ?? [], $data['preferences'] ?? []);
 
-        if (
-            isset($data['preferences'])
-            && (
-                array_key_exists('ratio_needs', $data['preferences'])
-                || array_key_exists('ratio_wants', $data['preferences'])
-                || array_key_exists('ratio_savings', $data['preferences'])
-            )
-        ) {
-            $needs = (int) ($mergedPreferences['ratio_needs'] ?? 50);
-            $wants = (int) ($mergedPreferences['ratio_wants'] ?? 30);
-            $savings = (int) ($mergedPreferences['ratio_savings'] ?? 20);
-
-            if ($needs + $wants + $savings !== 100) {
-                throw ValidationException::withMessages([
-                    'preferences.ratio_needs' => [ApiMessages::get('ratio_total_100')],
-                ]);
-            }
+        if (isset($data['preferences'])) {
+            $this->validatePreferencesRatio($mergedPreferences, $data['preferences']);
         }
 
         if (
@@ -406,11 +414,12 @@ class AuthController extends Controller
             'pin' => ['required', 'confirmed', 'digits:6'],
         ]);
 
-        if (! Hash::check($data['current_password'], $user->password)) {
-            throw ValidationException::withMessages([
-                'current_password' => [ApiMessages::get('password_mismatch')],
-            ]);
-        }
+        $this->verifyCurrentPasswordOrFail(
+            $user,
+            $data['current_password'],
+            'current_password',
+            ApiMessages::get('password_mismatch')
+        );
 
         $user->update(['pin' => $data['pin']]);
 
@@ -425,11 +434,12 @@ class AuthController extends Controller
             'current_password' => ['required', 'string'],
         ]);
 
-        if (! Hash::check($data['current_password'], $user->password)) {
-            throw ValidationException::withMessages([
-                'current_password' => [ApiMessages::get('password_mismatch')],
-            ]);
-        }
+        $this->verifyCurrentPasswordOrFail(
+            $user,
+            $data['current_password'],
+            'current_password',
+            ApiMessages::get('password_mismatch')
+        );
 
         $user->forceFill(['pin' => null])->save();
 
@@ -467,11 +477,12 @@ class AuthController extends Controller
             'pin' => ['nullable', 'string', 'regex:/^\d{6}$/'],
         ]);
 
-        if (! Hash::check($data['password'], $user->password)) {
-            throw ValidationException::withMessages([
-                'password' => [ApiMessages::get('account_password_mismatch')],
-            ]);
-        }
+        $this->verifyCurrentPasswordOrFail(
+            $user,
+            $data['password'],
+            'password',
+            ApiMessages::get('account_password_mismatch')
+        );
 
         if (! empty($user->pin)) {
             PinRateLimiter::verifyOrFail(
@@ -508,5 +519,58 @@ class AuthController extends Controller
             'privacy_mode' => (bool) $user->privacy_mode,
             'preferences' => $user->preferences ?? [],
         ];
+    }
+
+    private function verifyCurrentPasswordOrFail(User $user, ?string $password, string $field, string $errorMessage): void
+    {
+        $key = 'password-attempt:' . $user->id;
+
+        if (RateLimiter::tooManyAttempts($key, self::PASSWORD_MAX_ATTEMPTS)) {
+            $seconds = RateLimiter::availableIn($key);
+
+            throw new HttpResponseException(response()->json([
+                'message' => ApiMessages::get('password_throttled', ['seconds' => $seconds]),
+                'retry_after' => $seconds,
+            ], 429));
+        }
+
+        if (empty($password) || ! Hash::check($password, $user->password)) {
+            if (! empty($password)) {
+                RateLimiter::hit($key, self::PASSWORD_DECAY_SECONDS);
+            }
+
+            throw ValidationException::withMessages([
+                $field => [$errorMessage],
+            ]);
+        }
+
+        RateLimiter::clear($key);
+    }
+
+    private static function dummyPasswordHash(): string
+    {
+        return self::$dummyPasswordHash ??= Hash::make('fintrack-dummy-password');
+    }
+
+    private function validatePreferencesRatio(array $mergedPreferences, ?array $incomingPreferences = null): void
+    {
+        $source = $incomingPreferences ?? $mergedPreferences;
+        if (
+            ! array_key_exists('ratio_needs', $source)
+            && ! array_key_exists('ratio_wants', $source)
+            && ! array_key_exists('ratio_savings', $source)
+        ) {
+            return;
+        }
+
+        $needs = (int) ($mergedPreferences['ratio_needs'] ?? 50);
+        $wants = (int) ($mergedPreferences['ratio_wants'] ?? 30);
+        $savings = (int) ($mergedPreferences['ratio_savings'] ?? 20);
+
+        if ($needs + $wants + $savings !== 100) {
+            throw ValidationException::withMessages([
+                'preferences.ratio_needs' => [ApiMessages::get('ratio_total_100')],
+            ]);
+        }
     }
 }

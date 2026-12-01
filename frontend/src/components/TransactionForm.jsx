@@ -1,18 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { X, ArrowDownLeft, ArrowUpRight, Calendar, Tag, CreditCard, AlignLeft, Sparkles } from 'lucide-react';
-import { categoryOptions } from '../utils/constants';
+import { X, ArrowDownLeft, ArrowUpRight, Tag, CreditCard, AlignLeft, Sparkles } from 'lucide-react';
 import { localTodayStr, getCurrencySymbol, getCurrencyStep } from '../utils/helpers';
 import { useI18n } from '../i18n/I18nContext';
 
 export default function TransactionForm({ initial, wallets, onSave, onClose }) {
-  const { appT, translateCategory } = useI18n();
-  const initialDate = localTodayStr();
+  const { appT, timezone } = useI18n();
+  const initialDate = localTodayStr(new Date(), timezone);
   const [initialYear, initialMonth, initialDay] = initialDate.split('-');
 
   const [formData, setFormData] = useState({
     title: '',
     type: 'expense',
-    category: 'Makanan',
+    category: '',
     amount: '',
     wallet: wallets[0]?.name || appT.txForm.defaultCash,
     date: initialDate,
@@ -75,11 +74,14 @@ export default function TransactionForm({ initial, wallets, onSave, onClose }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (saving) return;
+    const cleanCategory = String(formData.category || '').trim();
+    if (!cleanCategory) return;
     setFormError('');
     setSaving(true);
     try {
       await onSave({
         ...formData,
+        category: cleanCategory,
         amount: Number(formData.amount),
       });
     } catch (err) {
@@ -129,7 +131,7 @@ export default function TransactionForm({ initial, wallets, onSave, onClose }) {
           <div className="mt-5 grid grid-cols-2 gap-2 rounded-2xl bg-white/[0.04] p-1.5 backdrop-blur-md border border-white/12">
             <button
               type="button"
-              onClick={() => setFormData({ ...formData, type: 'income', category: categoryOptions.income[0] })}
+              onClick={() => setFormData(prev => ({ ...prev, type: 'income' }))}
               className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold transition-all duration-300 ${
                 isIncome
                   ? 'bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 shadow-lg shadow-emerald-500/25 scale-[1.01]'
@@ -142,7 +144,7 @@ export default function TransactionForm({ initial, wallets, onSave, onClose }) {
 
             <button
               type="button"
-              onClick={() => setFormData({ ...formData, type: 'expense', category: categoryOptions.expense[0] })}
+              onClick={() => setFormData(prev => ({ ...prev, type: 'expense' }))}
               className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold transition-all duration-300 ${
                 !isIncome
                   ? 'bg-gradient-to-r from-rose-500 to-pink-500 text-white shadow-lg shadow-rose-500/25 scale-[1.01]'
@@ -210,23 +212,16 @@ export default function TransactionForm({ initial, wallets, onSave, onClose }) {
               </label>
               <div className="relative flex items-center">
                 <Tag size={15} className="absolute left-4 text-slate-400" aria-hidden="true" />
-                <select
+                <input
                   id="tx-category"
+                  type="text"
+                  maxLength={80}
+                  required
                   value={formData.category}
                   onChange={e => setFormData({ ...formData, category: e.target.value })}
-                  className="w-full rounded-xl border border-white/12 bg-white/[0.06] pl-11 pr-4 py-3 font-medium text-white hover:border-white/25 focus:border-cyan-400 focus:bg-white/[0.1] focus:outline-none focus:ring-[3px] focus:ring-cyan-400/20 transition-all"
-                >
-                  {(categoryOptions[formData.type] || []).map(cat => (
-                    <option key={cat} value={cat} className="bg-[#081026] text-white">
-                      {translateCategory(cat)}
-                    </option>
-                  ))}
-                  {formData.category && !(categoryOptions[formData.type] || []).includes(formData.category) && (
-                    <option value={formData.category} className="bg-[#081026] text-white">
-                      {translateCategory(formData.category)}
-                    </option>
-                  )}
-                </select>
+                  placeholder={appT.txForm.categoryLabel}
+                  className="w-full rounded-xl border border-white/12 bg-white/[0.06] pl-11 pr-4 py-3 font-medium text-white placeholder-slate-400 hover:border-white/25 focus:border-cyan-400 focus:bg-white/[0.1] focus:outline-none focus:ring-[3px] focus:ring-cyan-400/20 transition-all"
+                />
               </div>
             </div>
 

@@ -20,8 +20,8 @@ Route::middleware(['auth:sanctum', 'throttle:60,1,auth-api'])->group(function ()
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
     Route::put('/profile', [AuthController::class, 'updateProfile']);
-    Route::put('/password', [AuthController::class, 'updatePassword']);
-    Route::put('/pin', [AuthController::class, 'updatePin']);
+    Route::put('/password', [AuthController::class, 'updatePassword'])->middleware('throttle:10,1,update-password');
+    Route::put('/pin', [AuthController::class, 'updatePin'])->middleware('throttle:10,1,update-pin');
     Route::delete('/pin', [AuthController::class, 'destroyPin'])->middleware('throttle:10,1,destroy-pin');
     Route::post('/verify-pin', [AuthController::class, 'verifyPin'])->middleware('throttle:10,1,verify-pin');
     Route::put('/preferences', [AuthController::class, 'updatePreferences']);

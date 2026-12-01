@@ -4,7 +4,6 @@ import {
   Search,
   ArrowDownLeft,
   ArrowUpRight,
-  Sparkles,
   ReceiptText,
   ChevronLeft,
   ChevronRight,

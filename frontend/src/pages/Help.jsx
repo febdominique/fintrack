@@ -141,7 +141,7 @@ export default function Help({ setActive }) {
                 return (
                   <div
                     key={faq.id}
-                    className="rounded-2xl border border-white/[0.11] bg-[#081026]/78 backdrop-blur-2xl overflow-hidden transition-all duration-300 hover:border-cyan-400/35"
+                    className="rounded-2xl border border-white/[0.11] bg-[#081026]/90 overflow-hidden transition-colors duration-200 hover:border-cyan-400/35"
                   >
                     <button
                       type="button"
@@ -204,7 +204,7 @@ export default function Help({ setActive }) {
               };
 
               return (
-                <div className="rounded-3xl border border-white/[0.11] bg-[#081026]/78 p-6 sm:p-8 backdrop-blur-2xl shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.1)] space-y-6">
+                <div className="rounded-3xl border border-white/[0.11] bg-[#081026]/90 p-6 sm:p-8 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.1)] space-y-6">
                   <div>
                     {currentGuide.tag && (
                       <span className="rounded-lg bg-cyan-400/15 px-2.5 py-1 text-[11px] font-bold text-cyan-200 border border-cyan-400/30">

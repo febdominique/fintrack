@@ -1,7 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { parseTransactionsCsv } from '../src/utils/csvImport.js';
-import { getActiveCycleRange, normalizeAmountInput, isValidIsoDate, isTransferTx } from '../src/utils/helpers.js';
+import { COUNTRY_WALLET_PRESETS, EWALLET_KEYWORDS, getWalletLogo } from '../src/utils/constants.js';
+import {
+  getActiveCycleRange,
+  localTodayStr,
+  normalizeAmountInput,
+  isValidIsoDate,
+  isTransferTx,
+  aggregateCategorySpending,
+  computeWalletStats,
+  money,
+  setMoneyConfig,
+} from '../src/utils/helpers.js';
 import { validateBackupPayload } from '../src/utils/backupValidation.js';
 
 const EN_CATEGORIES = {
@@ -117,9 +129,18 @@ test('getActiveCycleRange clamps day 31 safely in February (common & leap year)'
 
 test('normalizeAmountInput rounds by currency fraction digits', () => {
   assert.equal(normalizeAmountInput(12345.6, 'IDR'), 12346);
+  assert.equal(normalizeAmountInput(12345.6, 'JPY'), 12346);
   assert.equal(normalizeAmountInput(12.345, 'USD'), 12.35);
+  assert.equal(normalizeAmountInput(12.345, 'CNY'), 12.35);
   assert.equal(normalizeAmountInput(12.344, 'EUR'), 12.34);
   assert.equal(normalizeAmountInput('not-a-number', 'IDR'), 0);
+
+  const jpyCsv = [
+    'Date,Title,Category,Type,Amount,Wallet',
+    '2026-11-27,Ramen,Food,Expense,1.250,MUFG',
+  ].join('\n');
+  const jpyRes = parseTransactionsCsv(jpyCsv, { wallets: [{ id: 1, name: 'MUFG', balance: 0 }], transactions: [] }, 'JPY');
+  assert.equal(jpyRes.normalizedData.transactions[0].amount, 1250);
 });
 
 test('parseTransactionsCsv rejects unknown or typo transaction types with row number', () => {
@@ -186,4 +207,266 @@ test('backupValidation and csvImport enforce 5000 max transactions limit', () =>
     () => parseTransactionsCsv(csv, { wallets: [{ name: 'Utama', balance: 0 }], transactions: Array.from({ length: 5000 }, () => tx) }, 'IDR'),
     /5\.000/
   );
+});
+
+test('parseTransactionsCsv handles Rp. prefix cleanly and supports localized csvErrors', () => {
+  const csv = [
+    'Tanggal,Judul,Kategori,Tipe,Nominal,Dompet',
+    '2026-11-27,Belanja,Belanja,Pengeluaran,"Rp. 50000",Utama',
+    '2026-11-27,Makan,Makanan,Pengeluaran,"Rp. 75.000",Utama',
+  ].join('\n');
+
+  const res = parseTransactionsCsv(csv, { wallets: [{ id: 1, name: 'Utama', balance: 0 }], transactions: [] }, 'IDR');
+  assert.equal(res.normalizedData.transactions[0].amount, 50000);
+  assert.equal(res.normalizedData.transactions[1].amount, 75000);
+
+  const negativeCsv = [
+    'Date,Title,Category,Type,Amount,Wallet',
+    '2026-11-27,Invalid,Food,Expense,"-Rp. 50000",Main',
+  ].join('\n');
+  assert.throws(
+    () => parseTransactionsCsv(
+      negativeCsv,
+      { wallets: [{ name: 'Main', balance: 0 }], transactions: [] },
+      'IDR',
+      null,
+      { invalidAmount: 'Row {row}: invalid amount "{value}" (min {min}).' }
+    ),
+    /Row 2: invalid amount "-Rp\. 50000" \(min 1\)\./
+  );
+});
+
+test('localTodayStr and getActiveCycleRange respect explicit timeZone', () => {
+  // 2026-11-27 02:00 UTC = 2026-11-26 21:00 America/New_York & 2026-11-27 09:00 Asia/Jakarta
+  const utcInstant = new Date('2026-11-27T02:00:00Z');
+  assert.equal(localTodayStr(utcInstant, 'America/New_York'), '2026-11-26');
+  assert.equal(localTodayStr(utcInstant, 'Asia/Jakarta'), '2026-11-27');
+
+  // Cycle day 27: NY is still Nov 26 (cycle Oct 27 -> Nov 27), Jakarta is Nov 27 (cycle Nov 27 -> Dec 27)
+  const nyRange = getActiveCycleRange(27, utcInstant, 'America/New_York');
+  const idRange = getActiveCycleRange(27, utcInstant, 'Asia/Jakarta');
+  assert.equal(nyRange.start, '2026-10-27');
+  assert.equal(idRange.start, '2026-11-27');
+});
+
+test('aggregateCategorySpending merges categories case-insensitively and excludes transfers', () => {
+  const { spentByKey, categories } = aggregateCategorySpending([
+    { type: 'expense', category: 'Makanan', amount: 10000, date: '2026-11-27' },
+    { type: 'expense', category: 'makanan', amount: 15000, date: '2026-11-27' },
+    { type: 'expense', category: ' MAKANAN ', amount: 5000, date: '2026-11-27' },
+    { type: 'expense', category: 'Transfer', amount: 99999, date: '2026-11-27' },
+    { type: 'income', category: 'Gaji', amount: 500000, date: '2026-11-27' },
+  ]);
+
+  assert.equal(spentByKey.get('makanan'), 30000);
+  assert.equal(categories.length, 1);
+  assert.equal(categories[0].key, 'Makanan');
+  assert.equal(categories[0].value, 30000);
+});
+
+test('computeWalletStats and money() formatting work with privacy mode and separators', () => {
+  const stats = computeWalletStats(
+    [{ id: 1, name: 'BCA', balance: 100000 }, { id: 2, name: 'Cash', balance: 50000 }],
+    [
+      { wallet_id: 1, type: 'income', amount: 25000 },
+      { wallet_id: 1, type: 'expense', amount: 10000 },
+      { wallet: 'cash', type: 'expense', amount: 5000 },
+    ]
+  );
+  assert.equal(stats[0].currentBalance, 115000);
+  assert.equal(stats[1].currentBalance, 45000);
+
+  setMoneyConfig({ currency: 'IDR', numberFormat: 'comma', privacyMode: false });
+  assert.match(money(-15000), /15,000/);
+
+  setMoneyConfig({ currency: 'IDR', numberFormat: 'dot', privacyMode: true });
+  assert.equal(money(-15000), '-Rp •••••••');
+  assert.match(money(15000, { ignorePrivacy: true }), /15\.000/);
+
+  assert.match(money(15500.5, { currency: 'USD', numberFormat: 'comma', ignorePrivacy: true }), /15,500\.50/);
+  assert.match(money(15500, { currency: 'CNY', numberFormat: 'comma', ignorePrivacy: true }), /15,500/);
+  assert.match(money(155000.6, { currency: 'JPY', numberFormat: 'comma', ignorePrivacy: true }), /155,001/);
+  assert.match(money(15500.25, { currency: 'EUR', numberFormat: 'dot', ignorePrivacy: true }), /15\.500,25/);
+
+  setMoneyConfig({ currency: 'IDR', numberFormat: 'dot', privacyMode: false });
+});
+
+test('COUNTRY_WALLET_PRESETS covers all locations, keeps ID, US, CN, JP, FR, ES & DE logos intact, and classifies non-ID banks vs e-wallets', () => {
+  const locations = JSON.parse(
+    fs.readFileSync(new URL('../src/i18n/locationOptions.json', import.meta.url), 'utf8')
+  );
+
+  assert.deepEqual(COUNTRY_WALLET_PRESETS.ID, [
+    { key: 'BCA', label: 'BCA', category: 'bank', logo: '/logos/bca.png' },
+    { key: 'Mandiri', label: 'Mandiri', category: 'bank', logo: '/logos/mandiri.png' },
+    { key: 'BRI', label: 'BRI', category: 'bank', logo: '/logos/bri.png' },
+    { key: 'BNI', label: 'BNI', category: 'bank', logo: '/logos/bni.jpg' },
+    { key: 'BSI', label: 'BSI', category: 'bank', logo: '/logos/bsi.jpg' },
+    { key: 'GoPay', label: 'GoPay', category: 'ewallet', logo: '/logos/gopay.png' },
+    { key: 'OVO', label: 'OVO', category: 'ewallet', logo: '/logos/ovo.png' },
+    { key: 'DANA', label: 'DANA', category: 'ewallet', logo: '/logos/dana.png' },
+  ]);
+
+  assert.deepEqual(COUNTRY_WALLET_PRESETS.US, [
+    { key: 'Chase', label: 'Chase', category: 'bank', logo: '/logos/chase.png' },
+    { key: 'Bank of America', label: 'Bank of America', category: 'bank', logo: '/logos/bank-of-america.png' },
+    { key: 'Wells Fargo', label: 'Wells Fargo', category: 'bank', logo: '/logos/wells-fargo.webp' },
+    { key: 'Citibank', label: 'Citibank', category: 'bank', logo: '/logos/citibank.png' },
+    { key: 'Capital One', label: 'Capital One', category: 'bank', logo: '/logos/capital-one.png' },
+    { key: 'Venmo', label: 'Venmo', category: 'ewallet', logo: '/logos/venmo.png' },
+    { key: 'PayPal', label: 'PayPal', category: 'ewallet', logo: '/logos/paypal.png' },
+    { key: 'Cash App', label: 'Cash App', category: 'ewallet', logo: '/logos/cash-app.png' },
+  ]);
+
+  assert.deepEqual(COUNTRY_WALLET_PRESETS.CN, [
+    { key: 'ICBC', label: 'ICBC (工商银行)', category: 'bank', logo: '/logos/icbc.png' },
+    { key: 'CCB', label: 'CCB (建设银行)', category: 'bank', logo: '/logos/ccb.png' },
+    { key: 'BOC', label: 'BOC (中国银行)', category: 'bank', logo: '/logos/boc.png' },
+    { key: 'ABC', label: 'ABC (农业银行)', category: 'bank', logo: '/logos/abc.png' },
+    { key: 'CMB', label: 'CMB (招商银行)', category: 'bank', logo: '/logos/cmb.png' },
+    { key: 'Alipay', label: 'Alipay (支付宝)', category: 'ewallet', logo: '/logos/alipay.png' },
+    { key: 'WeChat Pay', label: 'WeChat Pay (微信支付)', category: 'ewallet', logo: '/logos/wechat-pay.png' },
+    { key: 'UnionPay', label: 'UnionPay (云闪付)', category: 'ewallet', logo: '/logos/unionpay.webp' },
+  ]);
+
+  assert.deepEqual(COUNTRY_WALLET_PRESETS.JP, [
+    { key: 'MUFG', label: 'MUFG (三菱UFJ銀行)', category: 'bank', logo: '/logos/mufg.png' },
+    { key: 'SMBC', label: 'SMBC (三井住友銀行)', category: 'bank', logo: '/logos/smbc.png' },
+    { key: 'Mizuho', label: 'Mizuho (みずほ銀行)', category: 'bank', logo: '/logos/mizuho.png' },
+    { key: 'Rakuten Bank', label: 'Rakuten Bank (楽天銀行)', category: 'bank', logo: '/logos/rakuten.png' },
+    { key: 'Japan Post Bank', label: 'Japan Post Bank (ゆうちょ銀行)', category: 'bank', logo: '/logos/japan-post-bank.png' },
+    { key: 'PayPay', label: 'PayPay', category: 'ewallet', logo: '/logos/paypay.png' },
+    { key: 'Suica', label: 'Suica', category: 'ewallet', logo: '/logos/suica.svg' },
+    { key: 'Rakuten Pay', label: 'Rakuten Pay (楽天ペイ)', category: 'ewallet', logo: '/logos/rakuten.png' },
+  ]);
+
+  assert.deepEqual(COUNTRY_WALLET_PRESETS.FR, [
+    { key: 'BNP Paribas', label: 'BNP Paribas', category: 'bank', logo: '/logos/bnp-paribas.png' },
+    { key: 'Crédit Agricole', label: 'Crédit Agricole', category: 'bank', logo: '/logos/credit-agricole.png' },
+    { key: 'Société Générale', label: 'Société Générale', category: 'bank', logo: '/logos/societe-generale.png' },
+    { key: 'BoursoBank', label: 'BoursoBank', category: 'bank', logo: '/logos/boursobank.png' },
+    { key: 'La Banque Postale', label: 'La Banque Postale', category: 'bank', logo: '/logos/la-banque-postale.png' },
+    { key: 'Lydia', label: 'Lydia', category: 'ewallet', logo: '/logos/lydia.png' },
+    { key: 'PayPal', label: 'PayPal', category: 'ewallet', logo: '/logos/paypal.png' },
+    { key: 'Revolut', label: 'Revolut', category: 'ewallet', logo: '/logos/revolut.png' },
+  ]);
+
+  assert.deepEqual(COUNTRY_WALLET_PRESETS.ES, [
+    { key: 'Santander', label: 'Santander', category: 'bank', logo: '/logos/santander.png' },
+    { key: 'BBVA', label: 'BBVA', category: 'bank', logo: '/logos/bbva.png' },
+    { key: 'CaixaBank', label: 'CaixaBank', category: 'bank', logo: '/logos/caixabank.png' },
+    { key: 'Sabadell', label: 'Sabadell', category: 'bank', logo: '/logos/sabadell.png' },
+    { key: 'Bankinter', label: 'Bankinter', category: 'bank', logo: '/logos/bankinter.png' },
+    { key: 'Bizum', label: 'Bizum', category: 'ewallet', logo: '/logos/bizum.png' },
+    { key: 'Revolut', label: 'Revolut', category: 'ewallet', logo: '/logos/revolut.png' },
+    { key: 'PayPal', label: 'PayPal', category: 'ewallet', logo: '/logos/paypal.png' },
+  ]);
+
+  assert.deepEqual(COUNTRY_WALLET_PRESETS.DE, [
+    { key: 'Sparkasse', label: 'Sparkasse', category: 'bank', logo: '/logos/sparkasse.png' },
+    { key: 'Deutsche Bank', label: 'Deutsche Bank', category: 'bank', logo: '/logos/deutsche-bank.png' },
+    { key: 'Commerzbank', label: 'Commerzbank', category: 'bank', logo: '/logos/commerzbank.png' },
+    { key: 'ING', label: 'ING', category: 'bank', logo: '/logos/ing.png' },
+    { key: 'N26', label: 'N26', category: 'bank', logo: '/logos/n26.png' },
+    { key: 'PayPal', label: 'PayPal', category: 'ewallet', logo: '/logos/paypal.png' },
+    { key: 'Klarna', label: 'Klarna', category: 'ewallet', logo: '/logos/klarna.png' },
+    { key: 'Revolut', label: 'Revolut', category: 'ewallet', logo: '/logos/revolut.png' },
+  ]);
+
+  for (const loc of locations) {
+    const presets = COUNTRY_WALLET_PRESETS[loc.code];
+    assert.ok(Array.isArray(presets) && presets.length > 0, `Missing presets for ${loc.code}`);
+    const banks = presets.filter((p) => p.category === 'bank');
+    const ewallets = presets.filter((p) => p.category === 'ewallet');
+    assert.ok(banks.length > 0 && ewallets.length > 0, `Expected bank & ewallet presets for ${loc.code}`);
+
+    for (const item of presets) {
+      assert.ok(item.logo, `Missing logo on ${loc.code} preset ${item.key}`);
+      const logoFile = new URL(`../public${item.logo}`, import.meta.url);
+      assert.equal(fs.existsSync(logoFile), true, `Missing logo file ${item.logo} for ${loc.code}:${item.key}`);
+      assert.equal(getWalletLogo(item.key), item.logo, `Preset ${item.key} did not resolve to ${item.logo}`);
+      assert.equal(getWalletLogo(item.label), item.logo, `Preset ${item.label} did not resolve to ${item.logo}`);
+
+      if (loc.code !== 'ID') {
+        const text = `${item.key} ${item.label}`.toLowerCase();
+        const isEwalletMatch = EWALLET_KEYWORDS.some((kw) => text.includes(kw));
+        if (item.category === 'ewallet') {
+          assert.equal(isEwalletMatch, true, `E-wallet ${item.key} did not match EWALLET_KEYWORDS`);
+        } else {
+          assert.equal(isEwalletMatch, false, `Bank ${item.key} falsely matched EWALLET_KEYWORDS`);
+        }
+      }
+    }
+  }
+
+  assert.equal(getWalletLogo('Chase Bank'), '/logos/chase.png');
+  assert.equal(getWalletLogo('BofA'), '/logos/bank-of-america.png');
+  assert.equal(getWalletLogo('WellsFargo'), '/logos/wells-fargo.webp');
+  assert.equal(getWalletLogo('Citi Checking'), '/logos/citibank.png');
+  assert.equal(getWalletLogo('CapitalOne'), '/logos/capital-one.png');
+  assert.equal(getWalletLogo('Venmo Balance'), '/logos/venmo.png');
+  assert.equal(getWalletLogo('PayPal USD'), '/logos/paypal.png');
+  assert.equal(getWalletLogo('CashApp'), '/logos/cash-app.png');
+  assert.equal(getWalletLogo('Industrial and Commercial Bank of China'), '/logos/icbc.png');
+  assert.equal(getWalletLogo('中国工商银行'), '/logos/icbc.png');
+  assert.equal(getWalletLogo('China Construction Bank'), '/logos/ccb.png');
+  assert.equal(getWalletLogo('建设银行'), '/logos/ccb.png');
+  assert.equal(getWalletLogo('Bank of China'), '/logos/boc.png');
+  assert.equal(getWalletLogo('中国银行'), '/logos/boc.png');
+  assert.equal(getWalletLogo('Agricultural Bank of China'), '/logos/abc.png');
+  assert.equal(getWalletLogo('农业银行'), '/logos/abc.png');
+  assert.equal(getWalletLogo('China Merchants Bank'), '/logos/cmb.png');
+  assert.equal(getWalletLogo('招商银行'), '/logos/cmb.png');
+  assert.equal(getWalletLogo('Alipay Wallet'), '/logos/alipay.png');
+  assert.equal(getWalletLogo('支付宝'), '/logos/alipay.png');
+  assert.equal(getWalletLogo('WeChatPay'), '/logos/wechat-pay.png');
+  assert.equal(getWalletLogo('微信支付'), '/logos/wechat-pay.png');
+  assert.equal(getWalletLogo('Union Pay'), '/logos/unionpay.webp');
+  assert.equal(getWalletLogo('云闪付'), '/logos/unionpay.webp');
+  assert.equal(getWalletLogo('Mitsubishi UFJ'), '/logos/mufg.png');
+  assert.equal(getWalletLogo('三菱UFJ銀行'), '/logos/mufg.png');
+  assert.equal(getWalletLogo('Sumitomo Mitsui'), '/logos/smbc.png');
+  assert.equal(getWalletLogo('三井住友銀行'), '/logos/smbc.png');
+  assert.equal(getWalletLogo('Mizuho Bank'), '/logos/mizuho.png');
+  assert.equal(getWalletLogo('みずほ銀行'), '/logos/mizuho.png');
+  assert.equal(getWalletLogo('Rakuten Bank'), '/logos/rakuten.png');
+  assert.equal(getWalletLogo('楽天銀行'), '/logos/rakuten.png');
+  assert.equal(getWalletLogo('Yucho Bank'), '/logos/japan-post-bank.png');
+  assert.equal(getWalletLogo('ゆうちょ銀行'), '/logos/japan-post-bank.png');
+  assert.equal(getWalletLogo('PayPay Balance'), '/logos/paypay.png');
+  assert.equal(getWalletLogo('Mobile Suica'), '/logos/suica.svg');
+  assert.equal(getWalletLogo('モバイルSuica'), '/logos/suica.svg');
+  assert.equal(getWalletLogo('Rakuten Pay'), '/logos/rakuten.png');
+  assert.equal(getWalletLogo('楽天ペイ'), '/logos/rakuten.png');
+  assert.equal(getWalletLogo('BNP'), '/logos/bnp-paribas.png');
+  assert.equal(getWalletLogo('BNP Paribas'), '/logos/bnp-paribas.png');
+  assert.equal(getWalletLogo('Credit Agricole'), '/logos/credit-agricole.png');
+  assert.equal(getWalletLogo('Crédit Agricole'), '/logos/credit-agricole.png');
+  assert.equal(getWalletLogo('Societe Generale'), '/logos/societe-generale.png');
+  assert.equal(getWalletLogo('Société Générale'), '/logos/societe-generale.png');
+  assert.equal(getWalletLogo('BoursoBank'), '/logos/boursobank.png');
+  assert.equal(getWalletLogo('Boursorama'), '/logos/boursobank.png');
+  assert.equal(getWalletLogo('Banque Postale'), '/logos/la-banque-postale.png');
+  assert.equal(getWalletLogo('La Banque Postale'), '/logos/la-banque-postale.png');
+  assert.equal(getWalletLogo('Lydia Pay'), '/logos/lydia.png');
+  assert.equal(getWalletLogo('Revolut EUR'), '/logos/revolut.png');
+  assert.equal(getWalletLogo('Banco Santander'), '/logos/santander.png');
+  assert.equal(getWalletLogo('BBVA España'), '/logos/bbva.png');
+  assert.equal(getWalletLogo('La Caixa'), '/logos/caixabank.png');
+  assert.equal(getWalletLogo('Banco Sabadell'), '/logos/sabadell.png');
+  assert.equal(getWalletLogo('Bankinter'), '/logos/bankinter.png');
+  assert.equal(getWalletLogo('Bizum'), '/logos/bizum.png');
+  assert.equal(getWalletLogo('Sparkasse Girokonto'), '/logos/sparkasse.png');
+  assert.equal(getWalletLogo('Deutsche Bank'), '/logos/deutsche-bank.png');
+  assert.equal(getWalletLogo('Commerzbank'), '/logos/commerzbank.png');
+  assert.equal(getWalletLogo('ING-DiBa'), '/logos/ing.png');
+  assert.equal(getWalletLogo('ING Bank'), '/logos/ing.png');
+  assert.equal(getWalletLogo('N26 Metal'), '/logos/n26.png');
+  assert.equal(getWalletLogo('Klarna Pay'), '/logos/klarna.png');
+
+  assert.equal(getWalletLogo('Purchase'), null);
+  assert.equal(getWalletLogo('Citizen Bank'), null);
+  assert.equal(getWalletLogo('Cash'), null);
+  assert.equal(getWalletLogo('Checking'), null);
+  assert.equal(getWalletLogo('Banking'), null);
 });

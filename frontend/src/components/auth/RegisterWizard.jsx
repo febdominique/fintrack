@@ -1,10 +1,18 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Eye, EyeOff, Check, AlertCircle, CheckCircle2, ArrowRight, ArrowLeft,
-  Wallet, KeyRound, RefreshCw
+  Wallet, KeyRound, RefreshCw, Sliders, Bell
 } from 'lucide-react';
 import { authService } from '../../services/authService';
 import { apiErrorMessage } from '../../services/api';
+import { COUNTRY_WALLET_PRESETS } from '../../utils/constants';
+import {
+  CURRENCY_OPTIONS,
+  getCurrencyForCountry,
+  getCurrencySampleAmount,
+  getCurrencyStep,
+  money,
+} from '../../utils/helpers';
 
 const USERNAME_PATTERN = /^[a-zA-Z0-9_-]{3,50}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -12,27 +20,22 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_COUNTRIES = [
   { code: 'ID', dial: '+62', label: 'Indonesia', placeholder: '812-0000-0000' },
   { code: 'US', dial: '+1', label: 'United States', placeholder: '(555) 000-0000' },
-  { code: 'UK', dial: '+44', label: 'United Kingdom', placeholder: '7700 900000' },
-  { code: 'SG', dial: '+65', label: 'Singapore', placeholder: '8123 4567' },
-  { code: 'MY', dial: '+60', label: 'Malaysia', placeholder: '12-345 6789' },
-  { code: 'AU', dial: '+61', label: 'Australia', placeholder: '412 345 678' },
-  { code: 'JP', dial: '+81', label: 'Japan', placeholder: '90-1234-5678' },
-  { code: 'KR', dial: '+82', label: 'South Korea', placeholder: '10-1234-5678' },
   { code: 'CN', dial: '+86', label: 'China', placeholder: '138 0013 8000' },
-  { code: 'IN', dial: '+91', label: 'India', placeholder: '98765 43210' },
-  { code: 'DE', dial: '+49', label: 'Germany', placeholder: '151 23456789' },
+  { code: 'JP', dial: '+81', label: 'Japan', placeholder: '90-1234-5678' },
   { code: 'FR', dial: '+33', label: 'France', placeholder: '6 12 34 56 78' },
   { code: 'ES', dial: '+34', label: 'Spain', placeholder: '612 34 56 78' },
-  { code: 'NL', dial: '+31', label: 'Netherlands', placeholder: '6 12345678' },
-  { code: 'BR', dial: '+55', label: 'Brazil', placeholder: '(11) 91234-5678' },
-  { code: 'MX', dial: '+52', label: 'Mexico', placeholder: '55 1234 5678' },
-  { code: 'CO', dial: '+57', label: 'Colombia', placeholder: '300 1234567' },
-  { code: 'AR', dial: '+54', label: 'Argentina', placeholder: '11 1234-5678' },
-  { code: 'CL', dial: '+56', label: 'Chile', placeholder: '9 1234 5678' },
+  { code: 'DE', dial: '+49', label: 'Germany', placeholder: '151 23456789' },
 ];
+
+const COMMA_COUNTRIES = new Set(['US', 'CN', 'JP']);
 
 function resolvePhoneCountry(code) {
   return PHONE_COUNTRIES.find((c) => c.code === code) || PHONE_COUNTRIES[0];
+}
+
+function getCountryWalletOptions(code, cashLabel) {
+  const list = COUNTRY_WALLET_PRESETS[code] || COUNTRY_WALLET_PRESETS.ID;
+  return [...list, { key: 'Cash', label: cashLabel }];
 }
 
 const LABEL_CLS = 'mb-1 block text-xs font-semibold text-slate-200';
@@ -62,6 +65,7 @@ export default function RegisterWizard({
   }, [currentLocation?.code, regPhoneCountryCustom]);
 
   const selectedPhoneCountry = resolvePhoneCountry(regPhoneCountry);
+  const activeCountryCode = currentLocation?.code || selectedPhoneCountry.code;
   const [regFullName, setRegFullName] = useState('');
   const [regUsername, setRegUsername] = useState('');
   const [regEmail, setRegEmail] = useState('');
@@ -69,31 +73,53 @@ export default function RegisterWizard({
   const [regConfirmPassword, setRegConfirmPassword] = useState('');
   const [regShowPassword, setRegShowPassword] = useState(false);
   const [regPayday, setRegPayday] = useState('25');
+  const [regCurrency, setRegCurrency] = useState(() => getCurrencyForCountry(activeCountryCode));
+  const [regCurrencyCustom, setRegCurrencyCustom] = useState(false);
+  const [regNumberFormat, setRegNumberFormat] = useState(() => (COMMA_COUNTRIES.has(activeCountryCode) ? 'comma' : 'dot'));
+  const [regNumberFormatCustom, setRegNumberFormatCustom] = useState(false);
+  const [regRatioNeeds, setRegRatioNeeds] = useState(50);
+  const [regRatioWants, setRegRatioWants] = useState(30);
+  const [regRatioSavings, setRegRatioSavings] = useState(20);
+  const [regNotifyBudget80, setRegNotifyBudget80] = useState(true);
+  const [regNotifyLowBalance, setRegNotifyLowBalance] = useState(true);
 
-  const walletTypeOptions = [
-    { key: 'BCA', label: t.walletTypes.bca },
-    { key: 'Mandiri', label: t.walletTypes.mandiri },
-    { key: 'GoPay', label: t.walletTypes.gopay },
-    { key: 'OVO', label: t.walletTypes.ovo },
-    { key: 'Tunai', label: t.walletTypes.cash },
-  ];
+  const walletTypeOptions = useMemo(
+    () => getCountryWalletOptions(activeCountryCode, t.walletTypes.cash),
+    [activeCountryCode, t.walletTypes.cash]
+  );
 
-  const getPrimaryWalletName = (typeKey) => {
-    const opt = walletTypeOptions.find((item) => item.key === typeKey);
-    const label = opt ? opt.label : typeKey;
-    return tr(t.walletPrimaryTemplate || '{wallet} Main', { wallet: label });
+  const getPrimaryWalletName = (typeKey, opts = walletTypeOptions) => {
+    const opt = opts.find((item) => item.key === typeKey);
+    return opt ? (opt.key === 'Cash' ? opt.label : opt.key) : typeKey;
   };
 
-  const [regWalletType, setRegWalletType] = useState('BCA');
-  const [regWalletName, setRegWalletName] = useState(() => getPrimaryWalletName('BCA'));
+  const [regWalletType, setRegWalletType] = useState(() => walletTypeOptions[0]?.key || 'BCA');
+  const [regWalletName, setRegWalletName] = useState(() => getPrimaryWalletName(walletTypeOptions[0]?.key || 'BCA', walletTypeOptions));
   const [regWalletNameCustom, setRegWalletNameCustom] = useState(false);
   const [regInitialBalance, setRegInitialBalance] = useState('');
 
   useEffect(() => {
-    if (!regWalletNameCustom) {
-      setRegWalletName(getPrimaryWalletName(regWalletType));
+    if (!regCurrencyCustom) {
+      setRegCurrency(getCurrencyForCountry(activeCountryCode));
     }
-  }, [t, regWalletType, regWalletNameCustom]);
+  }, [activeCountryCode, regCurrencyCustom]);
+
+  useEffect(() => {
+    if (!regNumberFormatCustom) {
+      setRegNumberFormat(COMMA_COUNTRIES.has(activeCountryCode) ? 'comma' : 'dot');
+    }
+  }, [activeCountryCode, regNumberFormatCustom]);
+
+  useEffect(() => {
+    const existsInCountry = walletTypeOptions.some((w) => w.key === regWalletType);
+    const nextType = existsInCountry ? regWalletType : (walletTypeOptions[0]?.key || 'Cash');
+    if (nextType !== regWalletType) {
+      setRegWalletType(nextType);
+    }
+    if (!regWalletNameCustom) {
+      setRegWalletName(getPrimaryWalletName(nextType, walletTypeOptions));
+    }
+  }, [t, walletTypeOptions, regWalletType, regWalletNameCustom]);
 
   const [regPin, setRegPin] = useState('');
   const [regPrivacyMode, setRegPrivacyMode] = useState(false);
@@ -151,6 +177,15 @@ export default function RegisterWizard({
       }
       setRegStep(2);
     } else if (regStep === 2) {
+      const paydayNum = Number(regPayday);
+      if (!Number.isInteger(paydayNum) || paydayNum < 1 || paydayNum > 31) {
+        setRegError(appT?.settings?.preferences?.paydayHint || 'Siklus gajian harus antara tanggal 1 hingga 31.');
+        return;
+      }
+      if (Number(regRatioNeeds) + Number(regRatioWants) + Number(regRatioSavings) !== 100) {
+        setRegError(appT?.settings?.preferences?.ratioError || 'Total pembagian Needs + Wants + Savings harus tepat 100%.');
+        return;
+      }
       if (!regWalletName.trim()) {
         setRegError(t.errWalletReq);
         return;
@@ -190,12 +225,20 @@ export default function RegisterWizard({
         phone: formattedPhone,
         password: regPassword,
         password_confirmation: regConfirmPassword,
-        currency: 'IDR',
+        currency: regCurrency,
         payday_cycle: Number(regPayday),
         wallet_name: regWalletName.trim(),
         initial_balance: Number(regInitialBalance) || 0,
         pin: regPin,
         privacy_mode: regPrivacyMode,
+        preferences: {
+          number_format: regNumberFormat,
+          ratio_needs: Number(regRatioNeeds),
+          ratio_wants: Number(regRatioWants),
+          ratio_savings: Number(regRatioSavings),
+          notify_budget_80: regNotifyBudget80,
+          notify_low_balance: regNotifyLowBalance,
+        },
       });
       onLogin(user);
     } catch (err) {
@@ -435,118 +478,305 @@ export default function RegisterWizard({
       )}
 
       {/* STEP 2: PREFERENSI FINANSIAL & DOMPET PERDANA */}
-      {regStep === 2 && (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            handleNextRegStep();
-          }}
-          noValidate
-          className="space-y-4"
-        >
-          <div>
-            <span id="reg-payday-label" className="mb-1.5 block text-xs font-semibold text-slate-200">
-              {t.paydayCycleLabel}
-            </span>
-            <div role="group" aria-labelledby="reg-payday-label" className="grid grid-cols-3 gap-2">
-              {[
-                { val: '25', label: t.paydayOptions.end },
-                { val: '1', label: t.paydayOptions.start },
-                { val: '15', label: t.paydayOptions.mid },
-              ].map((cycle) => (
-                <button
-                  key={cycle.val}
-                  type="button"
-                  onClick={() => setRegPayday(cycle.val)}
-                  className={`rounded-xl p-2 text-center text-xs font-bold transition-all border cursor-pointer ${
-                    regPayday === cycle.val
-                      ? 'border-cyan-400/70 bg-cyan-400/15 text-cyan-200'
-                      : 'border-white/12 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]'
-                  }`}
-                >
-                  {cycle.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-white/12 bg-white/[0.04] p-3.5 space-y-3">
-            <div className="flex items-center gap-2">
-              <Wallet size={16} className="text-cyan-300" />
-              <span className="text-xs font-bold text-white">{t.initialWalletSetup}</span>
+      {regStep === 2 && (() => {
+        const prefT = appT?.settings?.preferences || {};
+        const notifT = appT?.settings?.notifications || {};
+        const ratioTotal = Number(regRatioNeeds) + Number(regRatioWants) + Number(regRatioSavings);
+        return (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleNextRegStep();
+            }}
+            noValidate
+            className="space-y-3.5"
+          >
+            {/* Mata Uang Utama */}
+            <div>
+              <label htmlFor="reg-currency" className="block text-xs font-semibold text-slate-200 mb-1.5">
+                {prefT.mainCurrencyLabel || 'Mata Uang Utama'}
+              </label>
+              <select
+                id="reg-currency"
+                name="currency"
+                value={regCurrency}
+                onChange={(e) => {
+                  setRegCurrency(e.target.value);
+                  setRegCurrencyCustom(true);
+                }}
+                className="w-full rounded-xl border border-white/12 bg-[#081026]/90 px-3.5 py-2 text-xs font-semibold text-white focus:border-cyan-400 focus:outline-none cursor-pointer"
+              >
+                {CURRENCY_OPTIONS.map((opt) => (
+                  <option key={opt.code} value={opt.code} className="bg-[#081026] text-white">
+                    {opt.flag} {opt.label}
+                  </option>
+                ))}
+              </select>
             </div>
 
-            <div className="flex flex-wrap gap-1.5">
-              {walletTypeOptions.map((w) => (
-                <button
-                  key={w.key}
-                  type="button"
-                  onClick={() => {
-                    setRegWalletType(w.key);
-                    setRegWalletNameCustom(false);
-                    setRegWalletName(getPrimaryWalletName(w.key));
-                  }}
-                  className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-all border cursor-pointer ${
-                    regWalletType === w.key
-                      ? 'border-cyan-400 bg-cyan-400 text-slate-950'
-                      : 'border-white/12 bg-white/[0.05] text-slate-300 hover:bg-white/[0.1]'
-                  }`}
-                >
-                  {w.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label htmlFor="reg-wallet-name" className="block text-[11px] font-semibold mb-1 text-slate-300">
-                  {t.walletNameLabel}
+            {/* Siklus Gajian + Tanggal Custom */}
+            <div>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <span id="reg-payday-label" className="text-xs font-semibold text-slate-200">
+                  {t.paydayCycleLabel}
+                </span>
+                <label className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                  <span>#</span>
+                  <input
+                    id="reg-payday-custom"
+                    type="number"
+                    min={1}
+                    max={31}
+                    aria-label={t.paydayCycleLabel}
+                    value={regPayday}
+                    onChange={(e) => setRegPayday(e.target.value)}
+                    className="w-12 rounded-lg border border-white/15 bg-white/[0.06] px-1.5 py-0.5 text-center text-xs font-bold text-cyan-200 focus:border-cyan-400 focus:outline-none"
+                  />
                 </label>
-                <input
-                  id="reg-wallet-name"
-                  name="wallet_name"
-                  type="text"
-                  value={regWalletName}
-                  onChange={(e) => {
-                    setRegWalletName(e.target.value);
-                    setRegWalletNameCustom(true);
-                  }}
-                  className="w-full rounded-xl border border-white/12 bg-white/[0.06] px-3 py-2 text-xs font-medium text-white placeholder-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition-all"
-                  placeholder={t.walletNamePlaceholder}
-                />
               </div>
-              <div>
-                <label htmlFor="reg-initial-balance" className="block text-[11px] font-semibold mb-1 text-slate-300">
-                  {t.initialBalanceLabel}
-                </label>
-                <input
-                  id="reg-initial-balance"
-                  name="initial_balance"
-                  type="number"
-                  step="1"
-                  min={0}
-                  max={999999999999}
-                  value={regInitialBalance}
-                  onChange={(e) => setRegInitialBalance(e.target.value)}
-                  className="w-full rounded-xl border border-white/12 bg-white/[0.06] px-3 py-2 text-xs font-medium text-white placeholder-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition-all"
-                  placeholder="0"
-                />
+              <div role="group" aria-labelledby="reg-payday-label" className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                {[
+                  { val: '1', label: t.paydayOptions.start },
+                  { val: '15', label: t.paydayOptions.mid },
+                  { val: '25', label: t.paydayOptions.end },
+                  { val: '28', label: prefT.payday28 || 'Tanggal 28' },
+                ].map((cycle) => (
+                  <button
+                    key={cycle.val}
+                    type="button"
+                    onClick={() => setRegPayday(cycle.val)}
+                    className={`rounded-xl px-2 py-1.5 text-center text-[11px] font-bold transition-all border cursor-pointer ${
+                      String(regPayday) === cycle.val
+                        ? 'border-cyan-400/70 bg-cyan-400/15 text-cyan-200'
+                        : 'border-white/12 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]'
+                    }`}
+                  >
+                    {cycle.label}
+                  </button>
+                ))}
               </div>
             </div>
-          </div>
 
-          <div className="flex items-center gap-2 pt-1">
-            <button type="button" onClick={() => setRegStep(1)} className={BACK_BTN_CLS}>
-              <ArrowLeft size={14} aria-hidden="true" />
-              <span>{t.backBtn}</span>
-            </button>
-            <button type="submit" className={`flex-1 ${PRIMARY_BTN_CLS}`}>
-              <span>{t.nextSecurity}</span>
-              <ArrowRight size={14} aria-hidden="true" />
-            </button>
-          </div>
-        </form>
-      )}
+            {/* Pengaturan Dompet / Bank per Negara */}
+            <div className="rounded-2xl border border-white/12 bg-white/[0.04] p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Wallet size={15} className="text-cyan-300 shrink-0" />
+                  <span className="text-xs font-bold text-white truncate">{t.initialWalletSetup}</span>
+                </div>
+                {currentLocation && (
+                  <span className="shrink-0 inline-flex items-center gap-1 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2 py-0.5 text-[10px] font-semibold text-cyan-200">
+                    <span>{currentLocation.flag}</span>
+                    <span>{currentLocation.code}</span>
+                  </span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {walletTypeOptions.map((w) => (
+                  <button
+                    key={w.key}
+                    type="button"
+                    onClick={() => {
+                      setRegWalletType(w.key);
+                      setRegWalletNameCustom(false);
+                      setRegWalletName(getPrimaryWalletName(w.key));
+                    }}
+                    className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-all border cursor-pointer ${
+                      regWalletType === w.key
+                        ? 'border-cyan-400 bg-cyan-400 text-slate-950'
+                        : 'border-white/12 bg-white/[0.05] text-slate-300 hover:bg-white/[0.1]'
+                    }`}
+                  >
+                    {w.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label htmlFor="reg-wallet-name" className="block text-[11px] font-semibold mb-1 text-slate-300">
+                    {t.walletNameLabel}
+                  </label>
+                  <input
+                    id="reg-wallet-name"
+                    name="wallet_name"
+                    type="text"
+                    value={regWalletName}
+                    onChange={(e) => {
+                      setRegWalletName(e.target.value);
+                      setRegWalletNameCustom(true);
+                    }}
+                    className="w-full rounded-xl border border-white/12 bg-white/[0.06] px-3 py-2 text-xs font-medium text-white placeholder-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition-all"
+                    placeholder={t.walletNamePlaceholder}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="reg-initial-balance" className="block text-[11px] font-semibold mb-1 text-slate-300">
+                    {t.initialBalanceLabel}
+                  </label>
+                  <input
+                    id="reg-initial-balance"
+                    name="initial_balance"
+                    type="number"
+                    step={getCurrencyStep(regCurrency)}
+                    min={0}
+                    max={999999999999}
+                    value={regInitialBalance}
+                    onChange={(e) => setRegInitialBalance(e.target.value)}
+                    className="w-full rounded-xl border border-white/12 bg-white/[0.06] px-3 py-2 text-xs font-medium text-white placeholder-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition-all"
+                    placeholder="0"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Alokasi Anggaran 50/30/20 */}
+            <div className="rounded-2xl border border-white/12 bg-white/[0.04] p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Sliders size={15} className="text-cyan-300 shrink-0" />
+                  <span className="text-xs font-bold text-white truncate">
+                    {prefT.allocatorTitle || 'Alokasi Anggaran (50/30/20)'}
+                  </span>
+                </div>
+                <span className={`shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                  ratioTotal === 100
+                    ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-300'
+                    : 'border-rose-400/35 bg-rose-500/15 text-rose-300'
+                }`}>
+                  {ratioTotal}%
+                </span>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { label: '50 / 30 / 20', n: 50, w: 30, s: 20 },
+                  { label: '60 / 20 / 20', n: 60, w: 20, s: 20 },
+                  { label: '70 / 20 / 10', n: 70, w: 20, s: 10 },
+                ].map((preset) => {
+                  const active = Number(regRatioNeeds) === preset.n && Number(regRatioWants) === preset.w && Number(regRatioSavings) === preset.s;
+                  return (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => {
+                        setRegRatioNeeds(preset.n);
+                        setRegRatioWants(preset.w);
+                        setRegRatioSavings(preset.s);
+                      }}
+                      className={`rounded-lg px-2 py-0.5 text-[10px] font-bold border transition-all cursor-pointer ${
+                        active
+                          ? 'border-cyan-400/70 bg-cyan-400/20 text-cyan-200'
+                          : 'border-white/12 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { id: 'reg-ratio-needs', label: tr(prefT.needsShort || 'Needs ({pct}%)', { pct: regRatioNeeds }), val: regRatioNeeds, set: setRegRatioNeeds },
+                  { id: 'reg-ratio-wants', label: tr(prefT.wantsShort || 'Wants ({pct}%)', { pct: regRatioWants }), val: regRatioWants, set: setRegRatioWants },
+                  { id: 'reg-ratio-savings', label: tr(prefT.savingsShort || 'Savings ({pct}%)', { pct: regRatioSavings }), val: regRatioSavings, set: setRegRatioSavings },
+                ].map((item) => (
+                  <div key={item.id}>
+                    <label htmlFor={item.id} className="block text-[10px] font-semibold text-slate-300 mb-1 truncate">
+                      {item.label}
+                    </label>
+                    <input
+                      id={item.id}
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={item.val}
+                      onChange={(e) => item.set(Math.max(0, Math.min(100, Number(e.target.value) || 0)))}
+                      className="w-full rounded-lg border border-white/12 bg-white/[0.06] px-2.5 py-1.5 text-center text-xs font-bold text-white focus:border-cyan-400 focus:outline-none"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Format Pemisah Ribuan & Peringatan */}
+            <div className="rounded-2xl border border-white/12 bg-white/[0.04] p-3.5 space-y-2.5">
+              <div>
+                <span className="block text-[11px] font-bold text-white mb-1.5">
+                  {prefT.separatorLabel || 'Format Pemisah Ribuan'}
+                </span>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    {
+                      key: 'dot',
+                      title: prefT.dotTitle || 'Titik (ID)',
+                      ex: money(getCurrencySampleAmount(regCurrency), { currency: regCurrency, numberFormat: 'dot', ignorePrivacy: true }),
+                    },
+                    {
+                      key: 'comma',
+                      title: prefT.commaTitle || 'Koma (US)',
+                      ex: money(getCurrencySampleAmount(regCurrency), { currency: regCurrency, numberFormat: 'comma', ignorePrivacy: true }),
+                    },
+                  ].map((fmt) => (
+                    <button
+                      key={fmt.key}
+                      type="button"
+                      onClick={() => {
+                        setRegNumberFormat(fmt.key);
+                        setRegNumberFormatCustom(true);
+                      }}
+                      className={`rounded-xl border px-2.5 py-1.5 text-left transition-all cursor-pointer ${
+                        regNumberFormat === fmt.key
+                          ? 'border-cyan-400/70 bg-cyan-400/15 text-white'
+                          : 'border-white/10 bg-white/[0.04] text-slate-400 hover:bg-white/[0.08]'
+                      }`}
+                    >
+                      <p className="text-[11px] font-bold leading-tight">{fmt.title}</p>
+                      <p className="text-[10px] text-slate-400 truncate">{fmt.ex}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="pt-1 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label className="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={regNotifyBudget80}
+                    onChange={(e) => setRegNotifyBudget80(e.target.checked)}
+                    className="h-3.5 w-3.5 rounded accent-cyan-400"
+                  />
+                  <Bell size={12} className="text-cyan-300 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{notifT.quota80Title || 'Alert >80%'}</span>
+                </label>
+                <label className="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={regNotifyLowBalance}
+                    onChange={(e) => setRegNotifyLowBalance(e.target.checked)}
+                    className="h-3.5 w-3.5 rounded accent-cyan-400"
+                  />
+                  <Bell size={12} className="text-amber-300 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{notifT.lowBalanceTitle || 'Saldo Rendah'}</span>
+                </label>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 pt-1">
+              <button type="button" onClick={() => setRegStep(1)} className={BACK_BTN_CLS}>
+                <ArrowLeft size={14} aria-hidden="true" />
+                <span>{t.backBtn}</span>
+              </button>
+              <button type="submit" className={`flex-1 ${PRIMARY_BTN_CLS}`}>
+                <span>{t.nextSecurity}</span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </button>
+            </div>
+          </form>
+        );
+      })()}
 
       {/* STEP 3: KEAMANAN & FINALISASI */}
       {regStep === 3 && (
@@ -598,7 +828,10 @@ export default function RegisterWizard({
               {t.summaryName} <span className="font-semibold">{regFullName || appT?.common?.userFallback || 'User'}</span> ({regEmail})
             </p>
             <p className="text-[11px]">
-              {t.summaryWallet} <span className="font-semibold">{regWalletName}</span> (IDR {Number(regInitialBalance || 0).toLocaleString(currentLocation?.id || 'id-ID')})
+              {t.summaryWallet} <span className="font-semibold">{regWalletName}</span> ({money(Number(regInitialBalance || 0), { currency: regCurrency, numberFormat: regNumberFormat, ignorePrivacy: true })})
+            </p>
+            <p className="text-[11px] text-cyan-200/90">
+              {regCurrency} • {tr(appT?.settings?.cards?.preferences?.detail || 'Siklus: {day}', { day: regPayday })} • {regRatioNeeds}/{regRatioWants}/{regRatioSavings}
             </p>
           </div>
 

@@ -9,7 +9,7 @@ import {
   ArrowUpRight,
   ShieldCheck,
 } from 'lucide-react';
-import { getActiveCycleRange, isDateInCycleRange, isTransferTx, money, normalizeAmountInput } from '../utils/helpers';
+import { getActiveCycleRange, isDateInCycleRange, isTransferTx, money, normalizeAmountInput, normalizeCategoryKey } from '../utils/helpers';
 import { useI18n } from '../i18n/I18nContext';
 import CinemaHeroBanner, { CINEMA_PRIMARY_BTN } from '../components/CinemaHeroBanner';
 
@@ -17,9 +17,9 @@ import CinemaHeroBanner, { CINEMA_PRIMARY_BTN } from '../components/CinemaHeroBa
  * Halaman Anggaran Belanja per kategori dengan pemantauan siklus gajian aktif.
  */
 export default function Budgets({ data, paydayCycle = 25, notifyBudget80 = true, ratios = { needs: 50, wants: 30, savings: 20 }, onOpenBudgetModal, onApplySuggestion, onEditBudget, onDeleteBudget }) {
-  const { appT, tr, translateCategory } = useI18n();
+  const { appT, tr, translateCategory, timezone } = useI18n();
 
-  const activeCycleRange = useMemo(() => getActiveCycleRange(paydayCycle), [paydayCycle]);
+  const activeCycleRange = useMemo(() => getActiveCycleRange(paydayCycle, new Date(), timezone), [paydayCycle, timezone]);
 
   const { spentByCategory, cycleIncome } = useMemo(() => {
     const byCat = new Map();
@@ -28,7 +28,8 @@ export default function Budgets({ data, paydayCycle = 25, notifyBudget80 = true,
       if (!t || isTransferTx(t) || !isDateInCycleRange(t.date, activeCycleRange)) continue;
       const amount = Number(t.amount || 0);
       if (t.type === 'expense') {
-        byCat.set(t.category, (byCat.get(t.category) || 0) + amount);
+        const key = normalizeCategoryKey(t.category);
+        if (key) byCat.set(key, (byCat.get(key) || 0) + amount);
       } else if (t.type === 'income') {
         income += amount;
       }
@@ -37,7 +38,7 @@ export default function Budgets({ data, paydayCycle = 25, notifyBudget80 = true,
   }, [data.transactions, activeCycleRange]);
 
   const totalBudgetLimit = (data.budgets || []).reduce((s, b) => s + Number(b.limit || 0), 0);
-  const totalBudgetSpent = (data.budgets || []).reduce((s, b) => s + (spentByCategory.get(b.category) || 0), 0);
+  const totalBudgetSpent = (data.budgets || []).reduce((s, b) => s + (spentByCategory.get(normalizeCategoryKey(b.category)) || 0), 0);
 
   const ratioNeeds = Number(ratios?.needs ?? 50);
   const ratioWants = Number(ratios?.wants ?? 30);
@@ -108,21 +109,21 @@ export default function Budgets({ data, paydayCycle = 25, notifyBudget80 = true,
             <div>
               <h2 className="text-sm font-bold text-white flex items-center gap-2">
                 <Sparkles size={15} className="text-cyan-300" />
-                <span>Saran Plafon Otomatis ({ratioNeeds}/{ratioWants}/{ratioSavings})</span>
+                <span>{tr(appT.budgets.autoSuggestTitle || 'Saran Plafon Otomatis ({needs}/{wants}/{savings})', { needs: ratioNeeds, wants: ratioWants, savings: ratioSavings })}</span>
               </h2>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                Berdasarkan pemasukan siklus aktif ({activeCycleRange.label}): <strong className="text-slate-200">{money(cycleIncome)}</strong>
+                {tr(appT.budgets.autoSuggestSub || 'Berdasarkan pemasukan siklus aktif ({period}):', { period: activeCycleRange.label })} <strong className="text-slate-200">{money(cycleIncome)}</strong>
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-[11px]">
               <span className="rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-cyan-200 font-semibold">
-                Needs {ratioNeeds}%: {money(needsBudget)}
+                {tr(appT.budgets.needsTag || 'Needs {pct}%: {amount}', { pct: ratioNeeds, amount: money(needsBudget) })}
               </span>
               <span className="rounded-lg border border-amber-400/30 bg-amber-500/10 px-2.5 py-1 text-amber-300 font-semibold">
-                Wants {ratioWants}%: {money(wantsBudget)}
+                {tr(appT.budgets.wantsTag || 'Wants {pct}%: {amount}', { pct: ratioWants, amount: money(wantsBudget) })}
               </span>
               <span className="rounded-lg border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-1 text-emerald-300 font-semibold">
-                Savings {ratioSavings}%: {money(savingsTarget)}
+                {tr(appT.budgets.savingsTag || 'Savings {pct}%: {amount}', { pct: ratioSavings, amount: money(savingsTarget) })}
               </span>
             </div>
           </div>
@@ -162,7 +163,7 @@ export default function Budgets({ data, paydayCycle = 25, notifyBudget80 = true,
       ) : (
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {(data.budgets || []).map((b) => {
-          const spent = spentByCategory.get(b.category) || 0;
+          const spent = spentByCategory.get(normalizeCategoryKey(b.category)) || 0;
           const rawPercent = b.limit ? Math.round((spent / b.limit) * 100) : 0;
           const barPercent = Math.min(rawPercent, 100);
           const isOver = spent > b.limit;
@@ -171,7 +172,7 @@ export default function Budgets({ data, paydayCycle = 25, notifyBudget80 = true,
           return (
             <div
               key={b.id}
-              className="group relative overflow-hidden rounded-3xl border border-white/[0.11] bg-[#081026]/78 p-6 backdrop-blur-2xl shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.1)] transition-all duration-300 hover:border-cyan-400/35 hover:-translate-y-1 hover:shadow-2xl flex flex-col justify-between min-h-[190px]"
+              className="group relative overflow-hidden rounded-3xl border border-white/[0.11] bg-[#081026]/90 p-6 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.1)] transition-[transform,border-color,box-shadow] duration-250 hover:border-cyan-400/35 hover:-translate-y-1 hover:shadow-2xl flex flex-col justify-between min-h-[190px]"
             >
               <div>
                 <div className="flex items-center justify-between">

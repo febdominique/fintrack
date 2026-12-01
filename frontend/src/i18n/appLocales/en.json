@@ -36,8 +36,18 @@
     "networkError": "Unable to connect to the server. Please check your connection.",
     "rateLimited": "Too many attempts. Please wait a moment and try again.",
     "saveServerFailed": "Failed to save data to the server.",
+    "loadServerFailed": "Failed to load data from server. Please check your internet connection and try again.",
+    "loadFailedTitle": "Failed to Load Data",
+    "retryBtn": "Try Again",
+    "walletNotFound": "Selected wallet was not found. Please pick an available wallet.",
     "serverUpdated": "Data was updated on another device or session.",
     "serverUpdatedRetry": "Server data was updated by another session while saving."
+  },
+  "resetLinkModal": {
+    "title": "Password Reset Link Detected",
+    "desc": "You are currently signed in as {email}. To continue resetting your password from the email link, your current session will be signed out first.",
+    "dismiss": "Dismiss",
+    "proceed": "Continue Password Reset"
   },
   "nav": {
     "financeGroup": "FINANCE",
@@ -203,7 +213,7 @@
     },
     "initialBalanceLabel": "Initial Wallet Balance",
     "walletNameLabel": "Wallet / Bank / Account Name",
-    "walletNamePlaceholder": "E.g., Main Checking / Mandiri / GoPay",
+    "walletNamePlaceholder": "E.g., Chase / Bank of America / Venmo",
     "saveEdit": "Update Wallet",
     "saveCreate": "Save Wallet",
     "transfer": {
@@ -286,7 +296,12 @@
     "duplicateAlert": "A budget for this category already exists. Please choose another category or edit the existing budget.",
     "confirmDelete": "Delete this category budget?",
     "emptyTitle": "No Category Budgets Yet",
-    "emptyDesc": "Set monthly spending limits per category to keep your cash flow under control."
+    "emptyDesc": "Set monthly spending limits per category to keep your cash flow under control.",
+    "autoSuggestTitle": "Auto Cap Suggestions ({needs}/{wants}/{savings})",
+    "autoSuggestSub": "Based on active cycle income ({period}):",
+    "needsTag": "Needs {pct}%: {amount}",
+    "wantsTag": "Wants {pct}%: {amount}",
+    "savingsTag": "Savings {pct}%: {amount}"
   },
   "goals": {
     "exceedAlert": "Saved amount cannot exceed the target amount.",
@@ -395,7 +410,12 @@
       "ownerRole": "Financial Portfolio Owner"
     },
     "emptyTitle": "No Expenses Recorded Yet",
-    "emptyDesc": "Category expense breakdown and percentages will appear here once you record expense transactions."
+    "emptyDesc": "Category expense breakdown and percentages will appear here once you record expense transactions.",
+    "periodAll": "All Periods",
+    "periodAllBtn": "All",
+    "periodCycleBtn": "Active Cycle",
+    "periodMonthBtn": "By Month",
+    "selectMonthAria": "Select report month"
   },
   "settings": {
     "heroBadge": "Account, Security & Preferences",
@@ -461,8 +481,9 @@
       "languageTitle": "Display Language & Region",
       "languageSubtitle": "Adjust language and date formatting across FinTrack",
       "languageLabel": "Active Language & Region",
-      "currencyTitle": "Number Format & Payday Cycle",
-      "currencySubtitle": "Portfolio amount presentation (IDR)",
+      "mainCurrencyLabel": "Primary Currency",
+      "currencyTitle": "Currency, Number Format & Payday",
+      "currencySubtitle": "Portfolio currency and amount presentation",
       "paydayLabel": "Monthly Payday Cycle",
       "payday1": "Day 1 (Start of Calendar Month)",
       "payday15": "15th (Mid-Month)",
@@ -531,6 +552,9 @@
       "importSubtitle": "Restore dataset from a JSON file",
       "importDesc": "Select a previously downloaded FinTrack JSON backup file to restore all transactions, wallets, and budgets.",
       "importBtn": "Choose & Upload JSON Backup File",
+      "importCsvBtn": "Import CSV Transactions",
+      "conflictCsvRebased": "Server data changed in another session. Your CSV rows were re-merged with the latest server data—click confirm once more to save.",
+      "conflictJsonRetry": "Server data changed ({wallets} wallets, {transactions} transactions). Click confirm once more to overwrite with this JSON backup.",
       "fileTooLargeAlert": "Backup file size exceeds the 10 MB limit.",
       "invalidFileAlert": "Invalid backup file: {msg}",
       "importSuccessAlert": "Data restored from JSON backup and will sync to the server.",
@@ -587,7 +611,17 @@
       "pinVerifyRequired": "Please enter your 6-digit security PIN.",
       "pinMismatch": "Security PIN does not match.",
       "pinLabel": "Verify Security PIN (6-Digit)",
-      "pinVerifying": "Verifying..."
+      "pinVerifying": "Verifying...",
+      "csvErrors": {
+        "minRows": "CSV file must contain a header row and at least 1 transaction row.",
+        "incompleteCols": "Row {row}: incomplete CSV columns (at least 5 columns required: Date, Title, Category, Type, Amount, Wallet).",
+        "invalidDate": "Row {row}: invalid date \"{value}\" (use YYYY-MM-DD or DD/MM/YYYY).",
+        "invalidType": "Row {row}: invalid type \"{value}\".",
+        "emptyTitle": "Row {row}: transaction title cannot be empty.",
+        "invalidAmount": "Row {row}: invalid amount \"{value}\" (minimum {min}).",
+        "maxWallets": "Total wallets exceed the maximum limit (500).",
+        "maxTransactions": "Total transactions exceed the maximum limit (5,000)."
+      }
     }
   },
   "help": {

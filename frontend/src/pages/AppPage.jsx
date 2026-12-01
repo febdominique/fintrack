@@ -1,17 +1,17 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { pageLoaders, prefetchAllPages } from '../utils/pageLoaders';
 
-const Dashboard = lazy(() => import('./Dashboard'));
-const Transactions = lazy(() => import('./Transactions'));
-const Wallets = lazy(() => import('./Wallets'));
-const Budgets = lazy(() => import('./Budgets'));
-const Goals = lazy(() => import('./Goals'));
-const Reports = lazy(() => import('./Reports'));
-const Settings = lazy(() => import('./Settings'));
-const Help = lazy(() => import('./Help'));
+const Dashboard = lazy(pageLoaders.Dashboard);
+const Transactions = lazy(pageLoaders.Transaksi);
+const Wallets = lazy(pageLoaders.Dompet);
+const Budgets = lazy(pageLoaders.Anggaran);
+const Goals = lazy(pageLoaders['Target Tabungan']);
+const Reports = lazy(pageLoaders.Laporan);
+const Settings = lazy(pageLoaders.Pengaturan);
+const Help = lazy(pageLoaders.Bantuan);
 import { AlertCircle, Target, SlidersHorizontal, X, Tag } from 'lucide-react';
 import { getCurrencySymbol, getCurrencyStep, normalizeAmountInput } from '../utils/helpers';
-import { categoryOptions } from '../utils/constants';
 import { stateService } from '../services/stateService';
 import { apiErrorMessage } from '../services/api';
 import { useI18n } from '../i18n/I18nContext';
@@ -23,7 +23,7 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
   const [showBudgetModal, setShowBudgetModal] = useState(false);
   const [showGoalModal, setShowGoalModal] = useState(false);
 
-  const [budgetForm, setBudgetForm] = useState({ category: 'Makanan', limit: '' });
+  const [budgetForm, setBudgetForm] = useState({ category: '', limit: '' });
   const [editingBudgetId, setEditingBudgetId] = useState(null);
   const [budgetSaving, setBudgetSaving] = useState(false);
   const [budgetError, setBudgetError] = useState('');
@@ -37,6 +37,10 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
   // Modal konfirmasi hapus Anggaran / Target Tabungan
   const [pendingDelete, setPendingDelete] = useState(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
+
+  useEffect(() => {
+    return prefetchAllPages();
+  }, []);
 
   useEffect(() => {
     if (!showBudgetModal && !showGoalModal && !pendingDelete) return undefined;
@@ -54,10 +58,12 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
   const handleAddBudget = async (e) => {
     e.preventDefault();
     if (budgetSaving) return;
+    const cleanCategory = String(budgetForm.category || '').trim();
+    if (!cleanCategory) return;
     setBudgetError('');
     const limitNum = normalizeAmountInput(budgetForm.limit, user?.currency);
     const existingList = data.budgets || [];
-    const targetLower = (budgetForm.category || '').trim().toLowerCase();
+    const targetLower = cleanCategory.toLowerCase();
 
     const otherSameCat = editingBudgetId !== null
       ? existingList.find((b) => String(b.id) !== String(editingBudgetId) && (b.category || '').trim().toLowerCase() === targetLower)
@@ -79,11 +85,11 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
       await runGranularAction(async () => {
         const res = targetUpdate
           ? await stateService.updateBudget(targetUpdate.id, {
-              category: budgetForm.category,
+              category: cleanCategory,
               limit: limitNum,
             })
           : await stateService.createBudget({
-              category: budgetForm.category,
+              category: cleanCategory,
               limit: limitNum,
             });
         savedBudget = res.item;
@@ -96,7 +102,7 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
           : [...list, savedBudget];
         return { ...d, budgets: updated };
       }, nextVersion);
-      setBudgetForm({ category: 'Makanan', limit: '' });
+      setBudgetForm({ category: '', limit: '' });
       setEditingBudgetId(null);
       setBudgetError('');
       setShowBudgetModal(false);
@@ -205,127 +211,115 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
   };
 
   return (
-    <div className="space-y-6 transition-all duration-500 ease-out">
-      {/* 📊 DASHBOARD */}
-      {active === 'Dashboard' && (
-        <Suspense fallback={<div className="py-12 text-center text-xs text-slate-400">{appT.common.loadingDashboard}</div>}>
-          <Dashboard
-            data={data}
-            onAdd={onAdd}
-            setActive={setActive}
-            paydayCycle={user?.payday_cycle || 25}
-            notifyBudget80={user?.preferences?.notify_budget_80 ?? true}
-            notifyLowBalance={user?.preferences?.notify_low_balance ?? true}
-          />
-        </Suspense>
-      )}
+    <>
+      <Suspense fallback={<div className="py-12 text-center text-xs text-slate-400">{appT.common.loadingPage}</div>}>
+        <div key={active} className="page-enter space-y-6">
+          {/* 📊 DASHBOARD */}
+          {active === 'Dashboard' && (
+            <Dashboard
+              data={data}
+              onAdd={onAdd}
+              setActive={setActive}
+              paydayCycle={user?.payday_cycle || 25}
+              notifyBudget80={user?.preferences?.notify_budget_80 ?? true}
+              notifyLowBalance={user?.preferences?.notify_low_balance ?? true}
+            />
+          )}
 
-      {/* 📝 TRANSAKSI */}
-      {active === 'Transaksi' && (
-        <Suspense fallback={<div className="py-12 text-center text-xs text-slate-400">{appT.common.loadingPage}</div>}>
-          <Transactions
-            data={data}
-            totals={totals}
-            onOpenAddModal={onAdd}
-            onEdit={onEdit}
-            onDelete={onDelete}
-          />
-        </Suspense>
-      )}
+          {/* 📝 TRANSAKSI */}
+          {active === 'Transaksi' && (
+            <Transactions
+              data={data}
+              totals={totals}
+              onOpenAddModal={onAdd}
+              onEdit={onEdit}
+              onDelete={onDelete}
+            />
+          )}
 
-      {/* 💳 DOMPET */}
-      {active === 'Dompet' && (
-        <Suspense fallback={<div className="py-12 text-center text-xs text-slate-400">{appT.common.loadingWallets}</div>}>
-          <Wallets
-            data={data}
-            commitGranularState={commitGranularState}
-            runGranularAction={runGranularAction}
-          />
-        </Suspense>
-      )}
+          {/* 💳 DOMPET */}
+          {active === 'Dompet' && (
+            <Wallets
+              data={data}
+              commitGranularState={commitGranularState}
+              runGranularAction={runGranularAction}
+            />
+          )}
 
-      {/* 🎯 ANGGARAN */}
-      {active === 'Anggaran' && (
-        <Suspense fallback={<div className="py-12 text-center text-xs text-slate-400">{appT.common.loadingPage}</div>}>
-          <Budgets
-            data={data}
-            paydayCycle={String(user?.payday_cycle || 25)}
-            notifyBudget80={user?.preferences?.notify_budget_80 ?? true}
-            ratios={{
-              needs: user?.preferences?.ratio_needs ?? 50,
-              wants: user?.preferences?.ratio_wants ?? 30,
-              savings: user?.preferences?.ratio_savings ?? 20,
-            }}
-            onOpenBudgetModal={() => {
-              setEditingBudgetId(null);
-              setBudgetForm({ category: categoryOptions.expense[0], limit: '' });
-              setBudgetError('');
-              setShowBudgetModal(true);
-            }}
-            onApplySuggestion={(category, limit) => {
-              const existing = (data.budgets || []).find(
-                (b) => String(b.category || '').trim().toLowerCase() === String(category).trim().toLowerCase()
-              );
-              setEditingBudgetId(existing?.id ?? null);
-              setBudgetForm({ category, limit: String(limit) });
-              setBudgetError('');
-              setShowBudgetModal(true);
-            }}
-            onEditBudget={(b) => {
-              setEditingBudgetId(b.id ?? null);
-              setBudgetForm({ category: b.category, limit: b.limit });
-              setBudgetError('');
-              setShowBudgetModal(true);
-            }}
-            onDeleteBudget={handleDeleteBudget}
-          />
-        </Suspense>
-      )}
+          {/* 🎯 ANGGARAN */}
+          {active === 'Anggaran' && (
+            <Budgets
+              data={data}
+              paydayCycle={String(user?.payday_cycle || 25)}
+              notifyBudget80={user?.preferences?.notify_budget_80 ?? true}
+              ratios={{
+                needs: user?.preferences?.ratio_needs ?? 50,
+                wants: user?.preferences?.ratio_wants ?? 30,
+                savings: user?.preferences?.ratio_savings ?? 20,
+              }}
+              onOpenBudgetModal={() => {
+                setEditingBudgetId(null);
+                setBudgetForm({ category: '', limit: '' });
+                setBudgetError('');
+                setShowBudgetModal(true);
+              }}
+              onApplySuggestion={(category, limit) => {
+                const existing = (data.budgets || []).find(
+                  (b) => String(b.category || '').trim().toLowerCase() === String(category).trim().toLowerCase()
+                );
+                setEditingBudgetId(existing?.id ?? null);
+                setBudgetForm({ category, limit: String(limit) });
+                setBudgetError('');
+                setShowBudgetModal(true);
+              }}
+              onEditBudget={(b) => {
+                setEditingBudgetId(b.id ?? null);
+                setBudgetForm({ category: b.category, limit: b.limit });
+                setBudgetError('');
+                setShowBudgetModal(true);
+              }}
+              onDeleteBudget={handleDeleteBudget}
+            />
+          )}
 
-      {/* 🚀 TARGET TABUNGAN */}
-      {active === 'Target Tabungan' && (
-        <Suspense fallback={<div className="py-12 text-center text-xs text-slate-400">{appT.common.loadingPage}</div>}>
-          <Goals
-            data={data}
-            onOpenCreateGoal={() => {
-              setEditingGoalId(null);
-              setGoalForm({ title: '', target: '', current: '' });
-              setGoalError('');
-              setShowGoalModal(true);
-            }}
-            onOpenEditGoal={handleOpenEditGoal}
-            onDeleteGoal={handleDeleteGoal}
-          />
-        </Suspense>
-      )}
+          {/* 🚀 TARGET TABUNGAN */}
+          {active === 'Target Tabungan' && (
+            <Goals
+              data={data}
+              onOpenCreateGoal={() => {
+                setEditingGoalId(null);
+                setGoalForm({ title: '', target: '', current: '' });
+                setGoalError('');
+                setShowGoalModal(true);
+              }}
+              onOpenEditGoal={handleOpenEditGoal}
+              onDeleteGoal={handleDeleteGoal}
+            />
+          )}
 
-      {/* 📈 LAPORAN KEUANGAN */}
-      {active === 'Laporan' && (
-        <Suspense fallback={<div className="py-12 text-center text-xs text-slate-400">{appT.common.loadingPage}</div>}>
-          <Reports data={data} user={user} paydayCycle={user?.payday_cycle || 25} />
-        </Suspense>
-      )}
+          {/* 📈 LAPORAN KEUANGAN */}
+          {active === 'Laporan' && (
+            <Reports data={data} user={user} paydayCycle={user?.payday_cycle || 25} />
+          )}
 
-      {/* ⚙️ PENGATURAN */}
-      {active === 'Pengaturan' && (
-        <Suspense fallback={<div className="py-12 text-center text-xs text-slate-400">{appT.common.loadingPage}</div>}>
-          <Settings
-            data={data}
-            stateVersion={stateVersion}
-            user={user}
-            setUser={setUser}
-            onStateReplaced={onStateReplaced}
-            onAccountDeleted={onAccountDeleted}
-          />
-        </Suspense>
-      )}
+          {/* ⚙️ PENGATURAN */}
+          {active === 'Pengaturan' && (
+            <Settings
+              data={data}
+              stateVersion={stateVersion}
+              user={user}
+              setUser={setUser}
+              onStateReplaced={onStateReplaced}
+              onAccountDeleted={onAccountDeleted}
+            />
+          )}
 
-      {/* ❓ BANTUAN */}
-      {active === 'Bantuan' && (
-        <Suspense fallback={<div className="py-12 text-center text-xs text-slate-400">{appT.common.loadingPage}</div>}>
-          <Help setActive={setActive} />
-        </Suspense>
-      )}
+          {/* ❓ BANTUAN */}
+          {active === 'Bantuan' && (
+            <Help setActive={setActive} />
+          )}
+        </div>
+      </Suspense>
 
       {/* MODAL ANGGARAN */}
       {showBudgetModal && typeof document !== 'undefined' && createPortal(
@@ -419,23 +413,16 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
                 </label>
                 <div className="relative flex items-center">
                   <Tag size={16} className="absolute left-4 text-slate-400 pointer-events-none" aria-hidden="true" />
-                  <select
+                  <input
                     id="budget-category"
+                    type="text"
+                    maxLength={80}
+                    required
                     value={budgetForm.category}
                     onChange={e => setBudgetForm({ ...budgetForm, category: e.target.value })}
-                    className="w-full rounded-xl border border-white/12 bg-white/[0.06] pl-11 pr-4 py-3 font-medium text-white hover:border-white/25 focus:border-cyan-400 focus:bg-white/[0.1] focus:outline-none focus:ring-[3px] focus:ring-cyan-400/20 transition-all"
-                  >
-                    {categoryOptions.expense.map(c => (
-                      <option key={c} value={c} className="bg-[#081026] text-white">
-                        {translateCategory(c)}
-                      </option>
-                    ))}
-                    {budgetForm.category && !categoryOptions.expense.includes(budgetForm.category) && (
-                      <option value={budgetForm.category} className="bg-[#081026] text-white">
-                        {translateCategory(budgetForm.category)}
-                      </option>
-                    )}
-                  </select>
+                    placeholder={appT.budgets.categoryFieldLabel}
+                    className="w-full rounded-xl border border-white/12 bg-white/[0.06] pl-11 pr-4 py-3 font-medium text-white placeholder-slate-400 hover:border-white/25 focus:border-cyan-400 focus:bg-white/[0.1] focus:outline-none focus:ring-[3px] focus:ring-cyan-400/20 transition-all"
+                  />
                 </div>
               </div>
 
@@ -654,6 +641,6 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
         </div>,
         document.body
       )}
-    </div>
+    </>
   );
 }

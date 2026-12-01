@@ -1,14 +1,7 @@
-import { isValidIsoDate } from './helpers.js';
+import { isValidIsoDate, formatMessage } from './helpers.js';
 
 const MAX_AMOUNT = 999999999999;
 const MAX_TRANSACTIONS = 5000;
-
-function fmt(template, vars = {}) {
-  if (typeof template !== 'string') return '';
-  return template.replace(/\{([a-zA-Z0-9_]+)\}/g, (_, key) =>
-    vars[key] !== undefined && vars[key] !== null ? String(vars[key]) : `{${key}}`
-  );
-}
 
 export function validateBackupPayload(parsed, v = {}) {
   const raw = parsed && typeof parsed === 'object' && !Array.isArray(parsed) && parsed.data && typeof parsed.data === 'object'
@@ -26,21 +19,21 @@ export function validateBackupPayload(parsed, v = {}) {
   const checkFinite = (val, label, min = 0) => {
     const num = Number(val);
     if (!Number.isFinite(num) || num < min || num > MAX_AMOUNT) {
-      throw new Error(fmt(v.finiteRange || '{label} harus di antara {min} dan {max}.', { label, min, max: MAX_AMOUNT }));
+      throw new Error(formatMessage(v.finiteRange || '{label} harus di antara {min} dan {max}.', { label, min, max: MAX_AMOUNT }));
     }
     return Math.round(num * 100) / 100;
   };
 
   const wallets = raw.wallets.map((w, idx) => {
     if (!w || typeof w !== 'object' || typeof w.name !== 'string' || !w.name.trim()) {
-      throw new Error(fmt(v.walletName || 'Nama dompet #{idx} tidak valid.', { idx: idx + 1 }));
+      throw new Error(formatMessage(v.walletName || 'Nama dompet #{idx} tidak valid.', { idx: idx + 1 }));
     }
     return {
       ...(w.id !== undefined ? { id: w.id } : {}),
       name: w.name.trim().slice(0, 100),
       balance: w.balance === undefined || w.balance === null
         ? 0
-        : checkFinite(w.balance, fmt(v.walletBalanceLabel || 'Saldo dompet #{idx}', { idx: idx + 1 }), -MAX_AMOUNT),
+        : checkFinite(w.balance, formatMessage(v.walletBalanceLabel || 'Saldo dompet #{idx}', { idx: idx + 1 }), -MAX_AMOUNT),
     };
   });
 
@@ -49,13 +42,13 @@ export function validateBackupPayload(parsed, v = {}) {
     throw new Error(v.txArray || 'Daftar transaksi tidak valid.');
   }
   const transactions = txSource.map((t, idx) => {
-    if (!t || typeof t !== 'object') throw new Error(fmt(v.txObject || 'Transaksi #{idx} tidak valid.', { idx: idx + 1 }));
-    if (typeof t.title !== 'string' || !t.title.trim()) throw new Error(fmt(v.txTitle || 'Judul transaksi #{idx} tidak valid.', { idx: idx + 1 }));
-    if (t.type !== 'income' && t.type !== 'expense') throw new Error(fmt(v.txType || 'Tipe transaksi #{idx} tidak valid.', { idx: idx + 1 }));
-    if (typeof t.category !== 'string' || !t.category.trim()) throw new Error(fmt(v.txCategory || 'Kategori transaksi #{idx} tidak valid.', { idx: idx + 1 }));
+    if (!t || typeof t !== 'object') throw new Error(formatMessage(v.txObject || 'Transaksi #{idx} tidak valid.', { idx: idx + 1 }));
+    if (typeof t.title !== 'string' || !t.title.trim()) throw new Error(formatMessage(v.txTitle || 'Judul transaksi #{idx} tidak valid.', { idx: idx + 1 }));
+    if (t.type !== 'income' && t.type !== 'expense') throw new Error(formatMessage(v.txType || 'Tipe transaksi #{idx} tidak valid.', { idx: idx + 1 }));
+    if (typeof t.category !== 'string' || !t.category.trim()) throw new Error(formatMessage(v.txCategory || 'Kategori transaksi #{idx} tidak valid.', { idx: idx + 1 }));
     if (t.date !== undefined && t.date !== null) {
       if (!isValidIsoDate(t.date)) {
-        throw new Error(fmt(v.txDate || 'Tanggal transaksi #{idx} tidak valid.', { idx: idx + 1 }));
+        throw new Error(formatMessage(v.txDate || 'Tanggal transaksi #{idx} tidak valid.', { idx: idx + 1 }));
       }
     }
     return {
@@ -63,7 +56,7 @@ export function validateBackupPayload(parsed, v = {}) {
       title: t.title.trim().slice(0, 150),
       type: t.type,
       category: t.category.trim().slice(0, 80),
-      amount: checkFinite(t.amount, fmt(v.txAmountLabel || 'Nominal transaksi #{idx}', { idx: idx + 1 }), 0.01),
+      amount: checkFinite(t.amount, formatMessage(v.txAmountLabel || 'Nominal transaksi #{idx}', { idx: idx + 1 }), 0.01),
       ...(typeof t.wallet === 'string' && t.wallet.trim() ? { wallet: t.wallet.trim().slice(0, 100) } : {}),
       ...(Number.isInteger(t.wallet_id) ? { wallet_id: t.wallet_id } : {}),
       ...(t.date ? { date: t.date } : {}),
@@ -79,13 +72,13 @@ export function validateBackupPayload(parsed, v = {}) {
   }
   const budgets = budgetSource.map((b, idx) => {
     if (!b || typeof b !== 'object' || typeof b.category !== 'string' || !b.category.trim()) {
-      throw new Error(fmt(v.budgetCategory || 'Kategori anggaran #{idx} tidak valid.', { idx: idx + 1 }));
+      throw new Error(formatMessage(v.budgetCategory || 'Kategori anggaran #{idx} tidak valid.', { idx: idx + 1 }));
     }
     const rawLimit = b.limit ?? b.limit_amount ?? 0;
     return {
       ...(b.id !== undefined ? { id: b.id } : {}),
       category: b.category.trim().slice(0, 80),
-      limit: checkFinite(rawLimit, fmt(v.budgetLimitLabel || 'Limit anggaran #{idx}', { idx: idx + 1 }), 0.01),
+      limit: checkFinite(rawLimit, formatMessage(v.budgetLimitLabel || 'Limit anggaran #{idx}', { idx: idx + 1 }), 0.01),
     };
   });
 
@@ -95,12 +88,12 @@ export function validateBackupPayload(parsed, v = {}) {
   }
   const goals = goalSource.map((g, idx) => {
     if (!g || typeof g !== 'object' || typeof g.title !== 'string' || !g.title.trim()) {
-      throw new Error(fmt(v.goalTitle || 'Judul target #{idx} tidak valid.', { idx: idx + 1 }));
+      throw new Error(formatMessage(v.goalTitle || 'Judul target #{idx} tidak valid.', { idx: idx + 1 }));
     }
-    const target = checkFinite(g.target ?? 0, fmt(v.goalTargetLabel || 'Target #{idx}', { idx: idx + 1 }), 0.01);
-    const current = checkFinite(g.current ?? 0, fmt(v.goalCurrentLabel || 'Saldo target #{idx}', { idx: idx + 1 }), 0);
+    const target = checkFinite(g.target ?? 0, formatMessage(v.goalTargetLabel || 'Target #{idx}', { idx: idx + 1 }), 0.01);
+    const current = checkFinite(g.current ?? 0, formatMessage(v.goalCurrentLabel || 'Saldo target #{idx}', { idx: idx + 1 }), 0);
     if (current > target) {
-      throw new Error(fmt(v.goalExceed || 'Saldo target #{idx} melebihi target.', { idx: idx + 1 }));
+      throw new Error(formatMessage(v.goalExceed || 'Saldo target #{idx} melebihi target.', { idx: idx + 1 }));
     }
     return {
       ...(g.id !== undefined ? { id: g.id } : {}),

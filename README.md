@@ -26,7 +26,7 @@ Dari fondasi awal hingga kondisi siap hosting saat ini, pengembangan FinTrack me
 - **Laporan Keuangan & Mode Cetak PDF**: Ringkasan laporan periodik dengan tampilan cetak bersih melalui `window.print()` / ekspor PDF peramban.
 - **Pengaturan (4 Tab)**:
   1. Profil & Akun
-  2. Preferensi Finansial (bahasa & wilayah, siklus gajian, format pemisah ribuan, alokasi 50/30/20, peringatan kuota anggaran ≥80% dan saldo rendah). Mata uang dikunci ke **IDR**.
+  2. Preferensi Finansial (bahasa & wilayah, mata uang utama `IDR`/`USD`/`CNY`/`JPY`/`EUR`, siklus gajian, format pemisah ribuan, alokasi 50/30/20, peringatan kuota anggaran ≥80% dan saldo rendah).
   3. Keamanan & Privasi (ubah password, PIN 6-digit, Mode Privasi Saldo)
   4. Cadangkan & Pulihkan (ekspor/impor JSON, impor transaksi CSV, Reset Data, serta Hapus Akun permanen)
 - **Pusat Bantuan (2 Tab)**: FAQ interaktif dan panduan alur kerja sistem.
@@ -37,10 +37,9 @@ Dari fondasi awal hingga kondisi siap hosting saat ini, pengembangan FinTrack me
 - Aturan validasi transaksi (termasuk nominal minimum `0.01`) dipusatkan di `backend/app/Support/TransactionValidation.php` dan dipakai bersama oleh `StateController` serta `TransactionController`.
 - Apabila terjadi pembaruan paralel dari dua sesi berbeda (`409 Conflict`), aplikasi menampilkan dialog resolusi konflik sehingga pengguna dapat memilih versi data yang dipertahankan.
 
-### 4. Multi-Bahasa (2 Bahasa / 3 Wilayah)
+### 4. Multi-Bahasa (7 Bahasa / 7 Wilayah)
 - Antarmuka **Pra-Login** (`frontend/src/i18n/locales/*.json`) dan **Pasca-Login** (`frontend/src/i18n/appLocales/*.json`) tersedia dalam:
-  - Bahasa Indonesia (`id`) — bawaan
-  - English (`en` — US & UK)
+  - Bahasa Indonesia (`id` — bawaan), English US (`en`), 简体中文 (`zh`), Français (`fr`), Español (`es`), Deutsch (`de`), dan 日本語 (`ja`).
 - Dikelola melalui `I18nContext.jsx` dengan pemuatan chunk bahasa secara *lazy-loading*, sinkronisasi atribut `<html lang>`, pemformatan tanggal sesuai zona waktu/lokal pengguna, serta pemisahan label UI dari *canonical key* database.
 
 ### 5. Optimasi Build & Font Lokal
@@ -82,10 +81,10 @@ fintrack/
 │   │   ├── Models/ (User, Wallet, Transaction, Budget, Goal)
 │   │   └── Support/ (ApiMessages, MoneyAmount, PinRateLimiter, TransactionValidation)
 │   ├── database/
-│   │   ├── migrations/ (14 file migrasi: users, cache, jobs, wallets, transactions,
+│   │   ├── migrations/ (15 file migrasi: users, cache, jobs, wallets, transactions,
 │   │   │                budgets, goals, state_version, personal_access_tokens,
 │   │   │                ekspansi pin, preferences, kolom moneter desimal,
-│   │   │                transfer_group_id, drop two_factor)
+│   │   │                transfer_group_id, drop two_factor, index wallet_id transaksi)
 │   │   └── seeders/DatabaseSeeder.php
 │   ├── public/ (hasil build produksi frontend + logo dompet + robots.txt + llms.txt)
 │   ├── routes/
@@ -179,9 +178,9 @@ node --test scripts/test.mjs
 npm run build
 ```
 Hasil verifikasi terakhir:
-- **PHPUnit**: `84 passed` (`577 assertions`).
-- **Frontend**: `check.mjs` lulus, `test.mjs` 9/9 lulus.
-- **Build Produksi (`npm run build`)**: Sukses (`2092 modules transformed`, output di `backend/public/`).
+- **PHPUnit**: `94 passed` (`662 assertions`).
+- **Frontend**: `check.mjs` lulus (`7 locales + 7 appLocales`), `test.mjs` `13/13` lulus.
+- **Build Produksi (`npm run build`)**: Sukses (`2103 modules transformed`, output di `backend/public/`).
 
 ---
 

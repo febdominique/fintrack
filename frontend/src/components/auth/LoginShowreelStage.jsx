@@ -248,13 +248,48 @@ const Scene2Telemetry = memo(function Scene2Telemetry({
   );
 });
 
+const SHOWREEL_CARDS = {
+  US: {
+    left: { label: 'Venmo', color: '#008CFF' },
+    right: { label: 'PayPal', color: '#003087' },
+    center: { label: 'Chase', color: '#117ACA' },
+  },
+  CN: {
+    left: { label: '支付宝', color: '#1677FF' },
+    right: { label: '微信支付', color: '#07C160' },
+    center: { label: 'ICBC 工商银行', color: '#C8102E' },
+  },
+  JP: {
+    left: { label: 'PayPay', color: '#FF0033' },
+    right: { label: 'Suica', color: '#009944' },
+    center: { label: 'MUFG 三菱UFJ', color: '#E60012' },
+  },
+  FR: {
+    left: { label: 'Lydia', color: '#0180FF' },
+    right: { label: 'PayPal', color: '#003087' },
+    center: { label: 'BNP Paribas', color: '#00915A' },
+  },
+  ES: {
+    left: { label: 'Bizum', color: '#05C3DD' },
+    right: { label: 'Revolut', color: '#191C1F' },
+    center: { label: 'Santander', color: '#EC0000' },
+  },
+  DE: {
+    left: { label: 'PayPal', color: '#003087' },
+    right: { label: 'Klarna', color: '#0A0B09' },
+    center: { label: 'Sparkasse', color: '#FF0000' },
+  },
+};
+
 // Isolated Scene 03: purely visual tactile bank cards with official logos (no fake balances/card numbers)
 const Scene3Portfolio = memo(function Scene3Portfolio({
   isActive,
   prefersReducedMotion,
   sr,
   step1Title,
+  countryCode = 'ID',
 }) {
+  const customCards = SHOWREEL_CARDS[countryCode];
   const [ringsReady, setRingsReady] = useState(prefersReducedMotion);
 
   useEffect(() => {
@@ -288,9 +323,18 @@ const Scene3Portfolio = memo(function Scene3Portfolio({
         >
           <div aria-hidden="true" className="pointer-events-none absolute -right-8 -bottom-8 h-24 w-24 rounded-full bg-fuchsia-400/20 blur-xl" />
           <div className="relative flex items-center justify-between gap-2">
-            <div className="flex h-6 w-11 items-center justify-center rounded-lg bg-white/95 px-1.5 py-0.5 shadow-sm border border-white/70 overflow-hidden">
-              <img src="/logos/ovo.png" alt="OVO" className="h-full w-full object-contain" />
-            </div>
+            {customCards ? (
+              <div
+                className="flex h-6 w-auto items-center justify-center rounded-lg bg-white/95 px-2 py-0.5 text-[10px] font-extrabold tracking-tight whitespace-nowrap shadow-sm border border-white/70 overflow-hidden"
+                style={{ color: customCards.left.color }}
+              >
+                {customCards.left.label}
+              </div>
+            ) : (
+              <div className="flex h-6 w-11 items-center justify-center rounded-lg bg-white/95 px-1.5 py-0.5 shadow-sm border border-white/70 overflow-hidden">
+                <img src="/logos/ovo.png" alt="OVO" className="h-full w-full object-contain" />
+              </div>
+            )}
             <ContactlessIcon className="h-4 w-4 text-violet-200/60" />
           </div>
           <div className="relative space-y-2">
@@ -312,9 +356,18 @@ const Scene3Portfolio = memo(function Scene3Portfolio({
           <div aria-hidden="true" className="pointer-events-none absolute -left-8 -bottom-8 h-24 w-24 rounded-full bg-cyan-300/20 blur-xl" />
           <div className="relative flex items-center justify-between gap-2">
             <ContactlessIcon className="h-4 w-4 text-emerald-100/60 rotate-180" />
-            <div className="flex h-6 w-12 items-center justify-center rounded-lg bg-white/95 px-1.5 py-0.5 shadow-sm border border-white/70 overflow-hidden">
-              <img src="/logos/gopay.png" alt="GoPay" className="h-full w-full object-contain" />
-            </div>
+            {customCards ? (
+              <div
+                className="flex h-6 w-auto items-center justify-center rounded-lg bg-white/95 px-2 py-0.5 text-[10px] font-extrabold tracking-tight whitespace-nowrap shadow-sm border border-white/70 overflow-hidden"
+                style={{ color: customCards.right.color }}
+              >
+                {customCards.right.label}
+              </div>
+            ) : (
+              <div className="flex h-6 w-12 items-center justify-center rounded-lg bg-white/95 px-1.5 py-0.5 shadow-sm border border-white/70 overflow-hidden">
+                <img src="/logos/gopay.png" alt="GoPay" className="h-full w-full object-contain" />
+              </div>
+            )}
           </div>
           <div className="relative flex flex-col items-end space-y-2">
             <div className="h-5 w-7 rounded-md border border-emerald-100/40 bg-gradient-to-br from-cyan-100/70 via-white/50 to-emerald-300/60" />
@@ -340,9 +393,18 @@ const Scene3Portfolio = memo(function Scene3Portfolio({
           </svg>
 
           <div className="relative flex items-center justify-between gap-2">
-            <div className="flex h-7 w-13 shrink-0 items-center justify-center rounded-xl bg-white/95 px-2 py-1 shadow-md border border-white/70 overflow-hidden">
-              <img src="/logos/bca.png" alt="BCA" className="h-full w-full object-contain" />
-            </div>
+            {customCards ? (
+              <div
+                className="flex h-7 w-auto shrink-0 items-center justify-center rounded-xl bg-white/95 px-2.5 py-1 text-[11px] font-extrabold tracking-tight whitespace-nowrap shadow-md border border-white/70 overflow-hidden"
+                style={{ color: customCards.center.color }}
+              >
+                {customCards.center.label}
+              </div>
+            ) : (
+              <div className="flex h-7 w-13 shrink-0 items-center justify-center rounded-xl bg-white/95 px-2 py-1 shadow-md border border-white/70 overflow-hidden">
+                <img src="/logos/bca.png" alt="BCA" className="h-full w-full object-contain" />
+              </div>
+            )}
             <ContactlessIcon className="h-5 w-5 text-blue-100/75" />
           </div>
 
@@ -494,7 +556,7 @@ const Scene4Finale = memo(function Scene4Finale({
   );
 });
 
-export default function LoginShowreelStage({ t, tr, prefersReducedMotion, headerRight, children }) {
+export default function LoginShowreelStage({ t, tr, prefersReducedMotion, countryCode = 'ID', headerRight, children }) {
   // Only updates once every 5 seconds — zero 60fps parent re-renders!
   const [activeScene, setActiveScene] = useState(0);
   const [sceneTick, setSceneTick] = useState(0);
@@ -693,6 +755,7 @@ export default function LoginShowreelStage({ t, tr, prefersReducedMotion, header
                   prefersReducedMotion={prefersReducedMotion}
                   sr={sr}
                   step1Title={step1.title}
+                  countryCode={countryCode}
                 />
               </div>
 

@@ -27,10 +27,6 @@ export const authService = {
     localStorage.removeItem('fintrack_user');
   },
 
-  isAuthenticated() {
-    return Boolean(localStorage.getItem(TOKEN_KEY));
-  },
-
   async me() {
     const res = await api.get('/me');
     localStorage.setItem('fintrack_user', JSON.stringify(res.data));

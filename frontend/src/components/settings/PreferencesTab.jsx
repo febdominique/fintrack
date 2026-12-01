@@ -1,14 +1,23 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Bell, DollarSign, Globe, PieChart } from 'lucide-react';
-import { getActiveCycleRange, getLowBalanceThreshold, isDateInCycleRange, isTransferTx, money } from '../../utils/helpers';
+import {
+  CURRENCY_OPTIONS,
+  getActiveCycleRange,
+  getCurrencySampleAmount,
+  getLowBalanceThreshold,
+  isDateInCycleRange,
+  isTransferTx,
+  money,
+} from '../../utils/helpers';
 import { authService } from '../../services/authService';
 import { apiErrorMessage } from '../../services/api';
 import { useI18n } from '../../i18n/I18nContext';
 
 export default function PreferencesTab({ user, setUser, data }) {
-  const { appT, tr, locationId, locationOptions, setLocationById } = useI18n();
+  const { appT, tr, locationId, locationOptions, setLocationById, timezone } = useI18n();
   const userPrefs = user?.preferences || {};
 
+  const [currency, setCurrency] = useState(user?.currency || 'IDR');
   const [numberFormat, setNumberFormat] = useState(userPrefs.number_format === 'comma' ? 'en-US' : 'id-ID');
   const [paydayCycle, setPaydayCycle] = useState(String(user?.payday_cycle || 25));
   const [ratioNeeds, setRatioNeeds] = useState(userPrefs.ratio_needs ?? 50);
@@ -23,6 +32,7 @@ export default function PreferencesTab({ user, setUser, data }) {
   useEffect(() => {
     if (!user) return;
     const prefs = user.preferences || {};
+    setCurrency(user.currency || 'IDR');
     setPaydayCycle(String(user.payday_cycle || 25));
     setNumberFormat(prefs.number_format === 'comma' ? 'en-US' : 'id-ID');
     setRatioNeeds(prefs.ratio_needs ?? 50);
@@ -32,6 +42,7 @@ export default function PreferencesTab({ user, setUser, data }) {
     setNotifyLowBalance(prefs.notify_low_balance ?? true);
   }, [
     user?.id,
+    user?.currency,
     user?.payday_cycle,
     user?.preferences?.number_format,
     user?.preferences?.ratio_needs,
@@ -41,8 +52,13 @@ export default function PreferencesTab({ user, setUser, data }) {
     user?.preferences?.notify_low_balance,
   ]);
 
+  const previewFormat = numberFormat === 'en-US' ? 'comma' : 'dot';
+  const sampleAmount = getCurrencySampleAmount(currency);
+  const dotPreview = money(sampleAmount, { currency, numberFormat: 'dot', ignorePrivacy: true });
+  const commaPreview = money(sampleAmount, { currency, numberFormat: 'comma', ignorePrivacy: true });
+
   const ratioTotal = Number(ratioNeeds) + Number(ratioWants) + Number(ratioSavings);
-  const activeCycleRange = useMemo(() => getActiveCycleRange(paydayCycle), [paydayCycle]);
+  const activeCycleRange = useMemo(() => getActiveCycleRange(paydayCycle, new Date(), timezone), [paydayCycle, timezone]);
   const monthlyCycleIncome = useMemo(() => (
     (data.transactions || [])
       .filter((t) => t.type === 'income' && !isTransferTx(t) && isDateInCycleRange(t.date, activeCycleRange))
@@ -59,7 +75,7 @@ export default function PreferencesTab({ user, setUser, data }) {
     setPrefsMsg('');
     try {
       const updated = await authService.updatePreferences({
-        currency: 'IDR',
+        currency,
         payday_cycle: Number(paydayCycle),
         preferences: {
           number_format: numberFormat === 'en-US' ? 'comma' : 'dot',
@@ -126,6 +142,24 @@ export default function PreferencesTab({ user, setUser, data }) {
 
         <div className="space-y-4 text-xs">
           <div>
+            <label htmlFor="settings-currency-select" className="text-slate-400 block mb-1.5 font-semibold">
+              {appT.settings.preferences.mainCurrencyLabel}
+            </label>
+            <select
+              id="settings-currency-select"
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value)}
+              className="w-full rounded-xl border border-white/10 bg-white/[0.06] px-4 py-2.5 text-xs font-semibold text-white focus:border-cyan-400 focus:outline-none cursor-pointer"
+            >
+              {CURRENCY_OPTIONS.map((opt) => (
+                <option key={opt.code} value={opt.code} className="bg-[#081026] text-white">
+                  {opt.flag} {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
             <label htmlFor="settings-payday-select" className="text-slate-400 block mb-1.5 font-semibold">{appT.settings.preferences.paydayLabel}</label>
             <select
               id="settings-payday-select"
@@ -154,7 +188,7 @@ export default function PreferencesTab({ user, setUser, data }) {
                 }`}
               >
                 <span className="block font-bold">{appT.settings.preferences.dotTitle}</span>
-                <span className="text-[10px] text-slate-400">{appT.settings.preferences.dotExample}</span>
+                <span className="text-[10px] text-slate-400 tabular-nums">{dotPreview}</span>
               </button>
               <button
                 type="button"
@@ -166,7 +200,7 @@ export default function PreferencesTab({ user, setUser, data }) {
                 }`}
               >
                 <span className="block font-bold">{appT.settings.preferences.commaTitle}</span>
-                <span className="text-[10px] text-slate-400">{appT.settings.preferences.commaExample}</span>
+                <span className="text-[10px] text-slate-400 tabular-nums">{commaPreview}</span>
               </button>
             </div>
           </div>
@@ -211,14 +245,14 @@ export default function PreferencesTab({ user, setUser, data }) {
 
           <div className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.06] px-3 py-2 text-[11px] text-slate-300">
             <span>{activeCycleRange.label}</span>
-            <span className="font-bold text-white">{money(monthlyCycleIncome)}</span>
+            <span className="font-bold text-white">{money(monthlyCycleIncome, { currency, numberFormat: previewFormat })}</span>
           </div>
 
           <div className="space-y-3 pt-2">
             <div>
               <div className="flex justify-between text-slate-300 mb-1">
                 <label htmlFor="pref-ratio-needs">{appT.settings.preferences.needsLabel}</label>
-                <span className="font-bold text-blue-400">{ratioNeeds}% ({money(monthlyCycleIncome * (ratioNeeds / 100))})</span>
+                <span className="font-bold text-blue-400">{ratioNeeds}% ({money(monthlyCycleIncome * (ratioNeeds / 100), { currency, numberFormat: previewFormat })})</span>
               </div>
               <input
                 id="pref-ratio-needs"
@@ -234,7 +268,7 @@ export default function PreferencesTab({ user, setUser, data }) {
             <div>
               <div className="flex justify-between text-slate-300 mb-1">
                 <label htmlFor="pref-ratio-wants">{appT.settings.preferences.wantsLabel}</label>
-                <span className="font-bold text-amber-400">{ratioWants}% ({money(monthlyCycleIncome * (ratioWants / 100))})</span>
+                <span className="font-bold text-amber-400">{ratioWants}% ({money(monthlyCycleIncome * (ratioWants / 100), { currency, numberFormat: previewFormat })})</span>
               </div>
               <input
                 id="pref-ratio-wants"
@@ -250,7 +284,7 @@ export default function PreferencesTab({ user, setUser, data }) {
             <div>
               <div className="flex justify-between text-slate-300 mb-1">
                 <label htmlFor="pref-ratio-savings">{appT.settings.preferences.savingsLabel}</label>
-                <span className="font-bold text-emerald-400">{ratioSavings}% ({money(monthlyCycleIncome * (ratioSavings / 100))})</span>
+                <span className="font-bold text-emerald-400">{ratioSavings}% ({money(monthlyCycleIncome * (ratioSavings / 100), { currency, numberFormat: previewFormat })})</span>
               </div>
               <input
                 id="pref-ratio-savings"
@@ -296,7 +330,7 @@ export default function PreferencesTab({ user, setUser, data }) {
             <label htmlFor="setting-notify-low-balance" className="cursor-pointer pr-3">
               <span className="font-semibold text-white block">{appT.settings.notifications.lowBalanceTitle}</span>
               <span className="text-[10px] text-slate-400">
-                {tr(appT.settings.notifications.lowBalanceDesc, { amount: money(getLowBalanceThreshold('IDR'), { ignorePrivacy: true }) })}
+                {tr(appT.settings.notifications.lowBalanceDesc, { amount: money(getLowBalanceThreshold(currency), { currency, numberFormat: previewFormat, ignorePrivacy: true }) })}
               </span>
             </label>
             <input

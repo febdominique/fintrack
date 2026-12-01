@@ -55,6 +55,13 @@ export default class ErrorBoundary extends React.Component {
       return this.props.children;
     }
 
+    let isEn = false;
+    try {
+      isEn = localStorage.getItem('fintrack_language') === 'en';
+    } catch {
+      isEn = false;
+    }
+
     return (
       <div className="min-h-screen w-full bg-[#040714] text-slate-100 flex items-center justify-center p-6">
         <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/[0.14] bg-[#081026]/92 p-7 text-center backdrop-blur-2xl shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.14)] space-y-4">
@@ -64,20 +71,24 @@ export default class ErrorBoundary extends React.Component {
           </div>
           <h1 className="text-lg font-bold text-white">
             {this.state.isChunkError
-              ? 'Pembaruan Aplikasi Tersedia'
-              : 'Terjadi Kesalahan Tampilan'}
+              ? (isEn ? 'Application Update Available' : 'Pembaruan Aplikasi Tersedia')
+              : (isEn ? 'Display Error Occurred' : 'Terjadi Kesalahan Tampilan')}
           </h1>
           <p className="text-xs text-slate-300/80 leading-relaxed">
             {this.state.isChunkError
-              ? 'Versi baru FinTrack baru saja diterapkan. Muat ulang halaman untuk mengambil aset terbaru.'
-              : 'Aplikasi mengalami kendala tak terduga. Muat ulang halaman untuk melanjutkan sesi Anda.'}
+              ? (isEn
+                  ? 'A new version of FinTrack was just deployed. Reload the page to fetch the latest assets.'
+                  : 'Versi baru FinTrack baru saja diterapkan. Muat ulang halaman untuk mengambil aset terbaru.')
+              : (isEn
+                  ? 'The application encountered an unexpected error. Reload the page to continue your session.'
+                  : 'Aplikasi mengalami kendala tak terduga. Muat ulang halaman untuk melanjutkan sesi Anda.')}
           </p>
           <button
             type="button"
             onClick={this.handleReload}
             className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 px-5 py-2.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-cyan-500/25 hover:brightness-110 transition-all cursor-pointer"
           >
-            Muat Ulang Halaman
+            {isEn ? 'Reload Page' : 'Muat Ulang Halaman'}
           </button>
         </div>
       </div>

@@ -303,6 +303,7 @@ export default function Login({ onLogin }) {
         t={t}
         tr={tr}
         prefersReducedMotion={prefersReducedMotion}
+        countryCode={currentLocation?.code || 'ID'}
         headerRight={languageButton}
       >
         {/* Unified Floating Dark-Glass Auth Card (no white right panel!) */}
@@ -630,7 +631,7 @@ export default function Login({ onLogin }) {
                           setLoginError('');
                           setLoginErrorKey('');
                         }}
-                        className="inline-flex min-h-[44px] items-center rounded-sm px-1 -my-2.5 text-sm font-medium leading-snug text-cyan-300 hover:text-cyan-200 hover:underline transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                        className="inline-flex min-h-[44px] items-center rounded-sm px-1 -my-2.5 text-xs font-medium leading-snug text-cyan-300 hover:text-cyan-200 hover:underline transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
                       >
                         {t.forgotPassword}
                       </button>

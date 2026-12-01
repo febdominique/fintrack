@@ -20,13 +20,53 @@
     "timezone": "America/New_York"
   },
   {
-    "id": "en-GB",
-    "country": "United Kingdom",
-    "name": "English (UK)",
-    "flag": "🇬🇧",
+    "id": "zh-CN",
+    "country": "中国大陆 (Mainland China)",
+    "name": "简体中文",
+    "flag": "🇨🇳",
+    "region": "Asia",
+    "code": "CN",
+    "lang": "zh",
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "id": "ja-JP",
+    "country": "日本 (Japan)",
+    "name": "日本語",
+    "flag": "🇯🇵",
+    "region": "Asia",
+    "code": "JP",
+    "lang": "ja",
+    "timezone": "Asia/Tokyo"
+  },
+  {
+    "id": "fr-FR",
+    "country": "France",
+    "name": "Français",
+    "flag": "🇫🇷",
     "region": "Europe",
-    "code": "UK",
-    "lang": "en",
-    "timezone": "Europe/London"
+    "code": "FR",
+    "lang": "fr",
+    "timezone": "Europe/Paris"
+  },
+  {
+    "id": "es-ES",
+    "country": "España",
+    "name": "Español",
+    "flag": "🇪🇸",
+    "region": "Europe",
+    "code": "ES",
+    "lang": "es",
+    "timezone": "Europe/Madrid"
+  },
+  {
+    "id": "de-DE",
+    "country": "Germany",
+    "name": "Deutsch",
+    "flag": "🇩🇪",
+    "region": "Europe",
+    "code": "DE",
+    "lang": "de",
+    "timezone": "Europe/Berlin"
   }
 ]

@@ -208,16 +208,17 @@ class StateController extends Controller
             ->delete();
 
         if (! empty($walletsToRename)) {
-            $renameLowerNames = array_map(fn ($w) => mb_strtolower($w['name']), $walletsToRename);
-            $upsertLowerNames = array_map(fn ($n) => mb_strtolower($n), $upsertNames);
+            $retainedIdSet = array_flip($retainedById);
+            $renameLowerSet = array_flip(array_map(fn ($w) => mb_strtolower($w['name']), $walletsToRename));
+            $upsertLowerSet = array_flip(array_map(fn ($n) => mb_strtolower($n), $upsertNames));
 
             // Beri nama sementara pada dompet non-retained yang bertabrakan dengan target rename
             foreach ($existingWallets as $existing) {
                 $lowerExisting = mb_strtolower($existing->name);
                 if (
-                    ! in_array($existing->id, $retainedById, true)
-                    && ! in_array($lowerExisting, $upsertLowerNames, true)
-                    && in_array($lowerExisting, $renameLowerNames, true)
+                    ! isset($retainedIdSet[$existing->id])
+                    && ! isset($upsertLowerSet[$lowerExisting])
+                    && isset($renameLowerSet[$lowerExisting])
                 ) {
                     $user->wallets()->where('id', $existing->id)->update([
                         'name' => '__tmp_orphan_' . $existing->id . '_' . uniqid(),
@@ -225,17 +226,25 @@ class StateController extends Controller
                 }
             }
 
-            // Hindari bentrok UNIQUE(user_id, name) saat rename/tukar nama antar-dompet
+            // Hindari bentrok UNIQUE(user_id, name) saat rename/tukar nama berantai antar-dompet
             $temporarilyRenamed = [];
             foreach ($walletsToRename as $w) {
                 $existing = $existingWallets->get($w['id']);
-                if ($existing && $existing->name !== $w['name']) {
+                if (! $existing) {
+                    continue;
+                }
+                $currentLower = mb_strtolower($existing->name);
+                $targetLower = mb_strtolower($w['name']);
+                if ($currentLower !== $targetLower && isset($renameLowerSet[$currentLower])) {
                     $user->wallets()->where('id', $w['id'])->update([
                         'name' => '__tmp_rename_' . $w['id'] . '_' . uniqid(),
                     ]);
                     $temporarilyRenamed[$w['id']] = true;
                 }
             }
+
+            $now = now();
+            $toUpdateWallets = [];
             foreach ($walletsToRename as $w) {
                 $existing = $existingWallets->get($w['id']);
                 // Lewati UPDATE bila nama dan saldo tidak berubah
@@ -247,11 +256,19 @@ class StateController extends Controller
                 ) {
                     continue;
                 }
-                $user->wallets()->where('id', $w['id'])->update([
+                $toUpdateWallets[] = [
+                    'id' => $w['id'],
+                    'user_id' => $user->id,
                     'name' => $w['name'],
                     'balance' => $w['balance'],
-                    'updated_at' => now(),
-                ]);
+                    'created_at' => $existing?->created_at ?? $now,
+                    'updated_at' => $now,
+                ];
+            }
+            if (! empty($toUpdateWallets)) {
+                foreach (array_chunk($toUpdateWallets, 500) as $chunk) {
+                    Wallet::upsert($chunk, ['id'], ['name', 'balance', 'updated_at']);
+                }
             }
         }
 
@@ -276,9 +293,9 @@ class StateController extends Controller
                 $payloadIdMap[$oldPayloadId] = $activeByLower[$lName];
             }
         }
-        $incomingLowerNames = array_map(fn ($n) => mb_strtolower($n), $incomingWalletNames);
+        $incomingLowerSet = array_flip(array_map(fn ($n) => mb_strtolower($n), $incomingWalletNames));
         $retainedDbIds = $userWallets
-            ->filter(fn ($uw) => in_array(mb_strtolower($uw->name), $incomingLowerNames, true))
+            ->filter(fn ($uw) => isset($incomingLowerSet[mb_strtolower($uw->name)]))
             ->pluck('id')
             ->values()
             ->toArray();
@@ -299,7 +316,7 @@ class StateController extends Controller
         $activeWalletIdsByLowerName = $walletContext['activeByLower'];
         $payloadWalletIdMap = $walletContext['payloadIdMap'];
         $retainedWalletDbIds = $walletContext['retainedDbIds'];
-        $validUserWalletIds = $walletContext['validIds'];
+        $validUserWalletSet = array_flip($walletContext['validIds']);
         $fallbackWalletId = $walletContext['fallbackId'];
 
         // Pre-query seluruh wallet_id tak dikenal sekali di luar loop untuk mencegah N+1 IDOR check
@@ -311,7 +328,7 @@ class StateController extends Controller
             }
             if (! empty($t['wallet_id'])) {
                 $requestedId = (int) $t['wallet_id'];
-                if (! isset($payloadWalletIdMap[$requestedId]) && ! in_array($requestedId, $validUserWalletIds, true)) {
+                if (! isset($payloadWalletIdMap[$requestedId]) && ! isset($validUserWalletSet[$requestedId])) {
                     $unknownWalletIds[$requestedId] = true;
                 }
             }
@@ -340,7 +357,7 @@ class StateController extends Controller
                 $requestedId = (int) $t['wallet_id'];
                 if (isset($payloadWalletIdMap[$requestedId])) {
                     $targetWalletId = $payloadWalletIdMap[$requestedId];
-                } elseif (in_array($requestedId, $validUserWalletIds, true)) {
+                } elseif (isset($validUserWalletSet[$requestedId])) {
                     $targetWalletId = $requestedId;
                 } elseif (isset($foreignWalletIds[$requestedId])) {
                     throw ValidationException::withMessages([

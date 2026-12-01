@@ -89,7 +89,7 @@ export default function Goals({ data, onOpenCreateGoal, onOpenEditGoal, onDelete
           return (
             <div
               key={g.id}
-              className="group relative overflow-hidden rounded-3xl border border-white/[0.11] bg-[#081026]/78 p-6 backdrop-blur-2xl shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.1)] transition-all duration-300 hover:border-cyan-400/35 hover:-translate-y-1 hover:shadow-2xl flex flex-col justify-between min-h-[210px]"
+              className="group relative overflow-hidden rounded-3xl border border-white/[0.11] bg-[#081026]/90 p-6 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.1)] transition-[transform,border-color,box-shadow] duration-250 hover:border-cyan-400/35 hover:-translate-y-1 hover:shadow-2xl flex flex-col justify-between min-h-[210px]"
             >
               <div>
                 <div className="flex items-center justify-between">

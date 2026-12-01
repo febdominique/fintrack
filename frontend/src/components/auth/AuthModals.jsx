@@ -86,62 +86,47 @@ export function LanguageModal({
           )}
         </div>
 
-        {/* Regions Grid */}
-        <div className="mt-5 flex-1 overflow-y-auto pr-1 space-y-6">
-          {[
-            { regionKey: 'The Americas', label: t.regions.americas },
-            { regionKey: 'Europe', label: t.regions.europe },
-            { regionKey: 'Asia', label: t.regions.asia },
-          ].map(({ regionKey, label }) => {
-            const regionLangs = locationOptions.filter(
-              (l) =>
-                l.region === regionKey &&
-                (l.name.toLowerCase().includes(langSearch.toLowerCase()) ||
-                  l.country.toLowerCase().includes(langSearch.toLowerCase()))
-            );
-            if (regionLangs.length === 0) return null;
-
-            return (
-              <div key={regionKey}>
-                <h4 className="text-xs font-bold uppercase tracking-wider mb-3 text-cyan-300/80">
-                  {label}
-                </h4>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
-                  {regionLangs.map((item) => {
-                    const isCurrent = selectedLocation === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => {
-                          setLocationById(item.id);
-                          onClose();
-                        }}
-                        className={`flex min-h-[44px] items-center justify-between rounded-xl border p-3 text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
-                          isCurrent
-                            ? 'border-cyan-400/70 bg-cyan-400/15 text-white shadow-sm ring-1 ring-cyan-400/40'
-                            : 'border-white/10 bg-white/[0.04] text-slate-200 hover:bg-white/[0.09] hover:border-white/25 hover:scale-[1.01]'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="text-xl leading-none shrink-0">{item.flag}</span>
-                          <div className="min-w-0">
-                            <p className="text-xs font-bold leading-tight truncate">{item.country}</p>
-                            <p className="text-[10px] truncate text-slate-400">
-                              {item.name}
-                            </p>
-                          </div>
-                        </div>
-                        {isCurrent && (
-                          <Check size={14} className="shrink-0 ml-1.5 text-cyan-300" />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
+        {/* Locations Grid */}
+        <div className="mt-5 flex-1 overflow-y-auto pr-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+            {locationOptions
+              .filter(
+                (l) =>
+                  l.name.toLowerCase().includes(langSearch.toLowerCase()) ||
+                  l.country.toLowerCase().includes(langSearch.toLowerCase())
+              )
+              .map((item) => {
+                const isCurrent = selectedLocation === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setLocationById(item.id);
+                      onClose();
+                    }}
+                    className={`flex min-h-[44px] items-center justify-between rounded-xl border p-3 text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
+                      isCurrent
+                        ? 'border-cyan-400/70 bg-cyan-400/15 text-white shadow-sm ring-1 ring-cyan-400/40'
+                        : 'border-white/10 bg-white/[0.04] text-slate-200 hover:bg-white/[0.09] hover:border-white/25 hover:scale-[1.01]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="text-xl leading-none shrink-0">{item.flag}</span>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold leading-tight truncate">{item.country}</p>
+                        <p className="text-[10px] truncate text-slate-400">
+                          {item.name}
+                        </p>
+                      </div>
+                    </div>
+                    {isCurrent && (
+                      <Check size={14} className="shrink-0 ml-1.5 text-cyan-300" />
+                    )}
+                  </button>
+                );
+              })}
+          </div>
         </div>
       </div>
     </div>

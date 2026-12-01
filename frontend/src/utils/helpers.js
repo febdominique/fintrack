@@ -4,25 +4,54 @@ let moneyConfig = {
   privacyMode: false,
 };
 
-const SUPPORTED_CURRENCIES = new Set(['IDR', 'USD', 'EUR', 'SGD']);
+export const CURRENCY_OPTIONS = [
+  { code: 'IDR', flag: '🇮🇩', symbol: 'Rp', decimals: 0, threshold: 500000, sample: 15500000, label: 'IDR — Rupiah (Indonesia)' },
+  { code: 'USD', flag: '🇺🇸', symbol: '$', decimals: 2, threshold: 50, sample: 15500, label: 'USD — US Dollar (United States)' },
+  { code: 'CNY', flag: '🇨🇳', symbol: '¥', decimals: 2, threshold: 350, sample: 15500, label: 'CNY — Chinese Yuan (中国大陆)' },
+  { code: 'JPY', flag: '🇯🇵', symbol: '¥', decimals: 0, threshold: 7500, sample: 155000, label: 'JPY — Japanese Yen (日本)' },
+  { code: 'EUR', flag: '🇪🇺', symbol: '€', decimals: 2, threshold: 50, sample: 15500, label: 'EUR — Euro (FR / ES / DE)' },
+];
 
-const CURRENCY_SYMBOLS = {
-  IDR: 'Rp',
-  USD: '$',
-  EUR: '€',
-  SGD: 'S$',
+export const COUNTRY_TO_CURRENCY = {
+  ID: 'IDR',
+  US: 'USD',
+  CN: 'CNY',
+  JP: 'JPY',
+  FR: 'EUR',
+  ES: 'EUR',
+  DE: 'EUR',
 };
 
-const LOW_BALANCE_THRESHOLDS = {
-  IDR: 500000,
-  USD: 50,
-  EUR: 50,
-  SGD: 50,
-};
+const SUPPORTED_CURRENCIES = new Set(CURRENCY_OPTIONS.map((c) => c.code));
+const ZERO_DECIMAL_CURRENCIES = new Set(CURRENCY_OPTIONS.filter((c) => c.decimals === 0).map((c) => c.code));
+const CURRENCY_SYMBOLS = Object.fromEntries(CURRENCY_OPTIONS.map((c) => [c.code, c.symbol]));
+const LOW_BALANCE_THRESHOLDS = Object.fromEntries(CURRENCY_OPTIONS.map((c) => [c.code, c.threshold]));
+
+export function getCurrencyForCountry(countryCode = 'ID') {
+  const code = String(countryCode || '').trim().toUpperCase();
+  return COUNTRY_TO_CURRENCY[code] || 'IDR';
+}
+
+export function getCurrencySampleAmount(currency = moneyConfig.currency) {
+  const code = resolveCurrency(currency);
+  return CURRENCY_OPTIONS.find((c) => c.code === code)?.sample ?? 15500000;
+}
 
 function resolveCurrency(currency) {
   const normalized = typeof currency === 'string' ? currency.trim().toUpperCase() : '';
   return SUPPORTED_CURRENCIES.has(normalized) ? normalized : 'IDR';
+}
+
+/** Format string template replacing `{key}` placeholders. */
+export function formatMessage(template, vars = {}) {
+  if (typeof template !== 'string') return '';
+  return template.replace(/\{([a-zA-Z0-9_]+)\}/g, (_, key) =>
+    vars[key] !== undefined && vars[key] !== null ? String(vars[key]) : `{${key}}`
+  );
+}
+
+export function normalizeCategoryKey(category) {
+  return String(category || '').trim().toLowerCase();
 }
 
 export function setMoneyConfig(config = {}) {
@@ -33,8 +62,8 @@ export function setMoneyConfig(config = {}) {
   };
 }
 
-export function getCurrencySymbol() {
-  return CURRENCY_SYMBOLS[resolveCurrency(moneyConfig.currency)] || 'Rp';
+export function getCurrencySymbol(currency = moneyConfig.currency) {
+  return CURRENCY_SYMBOLS[resolveCurrency(currency)] || 'Rp';
 }
 
 export function isPrivacyMode() {
@@ -46,7 +75,7 @@ export function getLowBalanceThreshold(currency = moneyConfig.currency) {
 }
 
 export function getCurrencyFractionDigits(currency = moneyConfig.currency) {
-  return resolveCurrency(currency) === 'IDR' ? 0 : 2;
+  return ZERO_DECIMAL_CURRENCIES.has(resolveCurrency(currency)) ? 0 : 2;
 }
 
 export function getCurrencyStep(currency = moneyConfig.currency) {
@@ -72,19 +101,42 @@ export function isValidIsoDate(iso) {
   return dt.getUTCFullYear() === y && dt.getUTCMonth() + 1 === m && dt.getUTCDate() === d;
 }
 
-export function localTodayStr(d = new Date()) {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
+function getDatePartsInTimeZone(d = new Date(), timeZone = null) {
+  if (typeof timeZone === 'string' && timeZone.trim()) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: timeZone.trim(),
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).formatToParts(d);
+      const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+      const year = Number(map.year);
+      const month = Number(map.month);
+      const day = Number(map.day);
+      if (Number.isFinite(year) && Number.isFinite(month) && Number.isFinite(day)) {
+        return { year, month, day };
+      }
+    } catch {
+      // Fallback ke jam lokal browser bila zona waktu tidak valid
+    }
+  }
+  return {
+    year: d.getFullYear(),
+    month: d.getMonth() + 1,
+    day: d.getDate(),
+  };
 }
 
-export function getActiveCycleRange(paydayCycle = 25, now = new Date()) {
+export function localTodayStr(d = new Date(), timeZone = null) {
+  const { year, month, day } = getDatePartsInTimeZone(d, timeZone);
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+export function getActiveCycleRange(paydayCycle = 25, now = new Date(), timeZone = null) {
   const parsed = parseInt(paydayCycle, 10);
   const cycleDay = Math.min(Math.max(Number.isFinite(parsed) ? parsed : 1, 1), 31);
-  const curY = now.getFullYear();
-  const curM = now.getMonth() + 1;
-  const curD = now.getDate();
+  const { year: curY, month: curM, day: curD } = getDatePartsInTimeZone(now, timeZone);
 
   const formatYmd = (y, m, d) => {
     const lastDay = new Date(y, m, 0).getDate();
@@ -119,14 +171,75 @@ export function isDateInCycleRange(dateStr, range) {
   return dateStr >= range.start && dateStr < range.nextStart;
 }
 
+export function computeWalletStats(wallets = [], transactions = []) {
+  const statsById = new Map();
+  const statsByName = new Map();
+  const add = (map, key, type, amount) => {
+    let entry = map.get(key);
+    if (!entry) {
+      entry = { income: 0, expense: 0 };
+      map.set(key, entry);
+    }
+    if (type === 'income') entry.income += amount;
+    else if (type === 'expense') entry.expense += amount;
+  };
+
+  for (const t of transactions || []) {
+    if (!t) continue;
+    const amount = Number(t.amount || 0);
+    if (t.wallet_id !== undefined && t.wallet_id !== null) {
+      add(statsById, String(t.wallet_id), t.type, amount);
+    } else {
+      const nameKey = String(t.wallet || '').trim().toLowerCase();
+      if (nameKey) add(statsByName, nameKey, t.type, amount);
+    }
+  }
+
+  return (wallets || []).map((w) => {
+    const idStat = w.id !== undefined && w.id !== null ? statsById.get(String(w.id)) : null;
+    const nameKey = String(w.name || '').trim().toLowerCase();
+    const nameStat = nameKey ? statsByName.get(nameKey) : null;
+    const walletIncome = (idStat?.income || 0) + (nameStat?.income || 0);
+    const walletExpense = (idStat?.expense || 0) + (nameStat?.expense || 0);
+    return {
+      ...w,
+      walletIncome,
+      walletExpense,
+      currentBalance: Number(w.balance || 0) + walletIncome - walletExpense,
+    };
+  });
+}
+
+export function aggregateCategorySpending(transactions = [], cycleRange = null) {
+  const spentByKey = new Map();
+  const labelByKey = new Map();
+
+  for (const t of transactions || []) {
+    if (!t || t.type !== 'expense' || isTransferTx(t)) continue;
+    if (cycleRange && !isDateInCycleRange(t.date, cycleRange)) continue;
+    const rawLabel = String(t.category || '').trim() || 'Lainnya';
+    const key = normalizeCategoryKey(rawLabel) || 'lainnya';
+    if (!labelByKey.has(key)) labelByKey.set(key, rawLabel);
+    spentByKey.set(key, (spentByKey.get(key) || 0) + Number(t.amount || 0));
+  }
+
+  const categories = Array.from(spentByKey, ([normKey, value]) => ({
+    key: labelByKey.get(normKey) || normKey,
+    value,
+  }));
+
+  return { spentByKey, categories };
+}
+
 export function money(val, options = {}) {
   const num = Number(val) || 0;
+  const currency = resolveCurrency(options.currency ?? moneyConfig.currency);
+  const numberFormat = options.numberFormat ?? moneyConfig.numberFormat;
   if (moneyConfig.privacyMode && !options.ignorePrivacy) {
     const sign = num < 0 ? '-' : '';
-    return `${sign}${getCurrencySymbol()} •••••••`;
+    return `${sign}${getCurrencySymbol(currency)} •••••••`;
   }
-  const locale = moneyConfig.numberFormat === 'comma' ? 'en-US' : 'id-ID';
-  const currency = resolveCurrency(moneyConfig.currency);
+  const locale = numberFormat === 'comma' ? 'en-US' : 'id-ID';
   const maxDecimals = getCurrencyFractionDigits(currency);
   const rounded = maxDecimals === 0 ? Math.round(num) : Math.round(num * 100) / 100;
   const hasFraction = maxDecimals > 0 && Math.abs(rounded - Math.round(rounded)) > 1e-9;

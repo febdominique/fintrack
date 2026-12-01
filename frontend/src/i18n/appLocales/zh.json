@@ -581,6 +581,7 @@
         "walletsArray": "钱包列表必须是包含 1–500 项的数组。",
         "finiteRange": "{label} 必须是介于 {min} 和 {max} 之间的数字。",
         "walletName": "钱包 #{idx} 必须具有有效的文本名称。",
+        "walletDuplicate": "钱包名称“{name}”重复。请为每个钱包使用唯一名称。",
         "walletBalanceLabel": "钱包 #{idx} 余额",
         "txArray": "交易列表必须是最多包含 5,000 项的数组。",
         "txObject": "交易 #{idx} 不是有效对象。",

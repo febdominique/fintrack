@@ -1,8 +1,3 @@
-export const categoryOptions = {
-  expense: ['Makanan', 'Transportasi', 'Belanja', 'Tagihan', 'Hiburan', 'Kesehatan', 'Lainnya'],
-  income: ['Gaji', 'Freelance', 'Investasi', 'Hadiah', 'Pendapatan Lain']
-};
-
 export const COUNTRY_WALLET_PRESETS = {
   ID: [
     { key: 'BCA', label: 'BCA', category: 'bank', logo: '/logos/bca.png' },

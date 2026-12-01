@@ -24,29 +24,82 @@ const EXPENSE_KEYWORDS = new Set([
   '支出', '开销', 'व्यय', 'खर्च',
 ]);
 
-function splitCsvLine(line, delimiter) {
-  const result = [];
+function detectCsvDelimiter(text) {
+  let inQuotes = false;
+  let seenContent = false;
+  let commas = 0;
+  let semis = 0;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"') {
+      seenContent = true;
+      if (inQuotes && text[i + 1] === '"') {
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (!inQuotes && (ch === '\r' || ch === '\n')) {
+      if (seenContent) break;
+    } else {
+      if (ch.trim()) seenContent = true;
+      if (!inQuotes) {
+        if (ch === ',') commas++;
+        else if (ch === ';') semis++;
+      }
+    }
+  }
+  return semis > commas ? ';' : ',';
+}
+
+function parseCsvRows(text, delimiter) {
+  const rows = [];
+  let row = [];
   let current = '';
   let inQuotes = false;
 
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
     if (ch === '"') {
-      if (inQuotes && line[i + 1] === '"') {
+      if (inQuotes && text[i + 1] === '"') {
         current += '"';
         i++;
       } else {
         inQuotes = !inQuotes;
       }
-    } else if (ch === delimiter && !inQuotes) {
-      result.push(current.trim());
+    } else if (inQuotes) {
+      if (ch === '\r' && text[i + 1] === '\n') {
+        current += '\n';
+        i++;
+      } else if (ch === '\r') {
+        current += '\n';
+      } else {
+        current += ch;
+      }
+    } else if (ch === delimiter) {
+      row.push(current.trim());
+      current = '';
+    } else if (ch === '\r' || ch === '\n') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(current.trim());
+      if (row.some((cell) => cell.length > 0)) {
+        rows.push(row);
+      }
+      row = [];
       current = '';
     } else {
       current += ch;
     }
   }
-  result.push(current.trim());
-  return result;
+
+  if (current.length > 0 || row.length > 0) {
+    row.push(current.trim());
+    if (row.some((cell) => cell.length > 0)) {
+      rows.push(row);
+    }
+  }
+
+  return rows;
 }
 
 function normalizeDate(raw) {
@@ -113,19 +166,12 @@ function parseNumericAmount(raw, currency) {
  */
 export function parseTransactionsCsv(csvText, existingData = {}, currency = 'IDR', categoryMap = null, csvErrors = {}) {
   const cleanText = String(csvText || '').replace(/^\uFEFF/, '');
-  const rawLines = cleanText
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter((l) => l.length > 0);
+  const delimiter = detectCsvDelimiter(cleanText);
+  const rows = parseCsvRows(cleanText, delimiter);
 
-  if (rawLines.length < 2) {
+  if (rows.length < 2) {
     throw new Error(csvErrors.minRows || 'File CSV harus memiliki baris header dan minimal 1 baris transaksi.');
   }
-
-  const headerLine = rawLines[0];
-  const commaCols = splitCsvLine(headerLine, ',').length;
-  const semiCols = splitCsvLine(headerLine, ';').length;
-  const delimiter = semiCols > commaCols ? ';' : ',';
 
   const existingWallets = Array.isArray(existingData.wallets) ? [...existingData.wallets] : [];
   const walletMap = new Map();
@@ -149,8 +195,8 @@ export function parseTransactionsCsv(csvText, existingData = {}, currency = 'IDR
   const importedTransactions = [];
   let newWalletCount = 0;
 
-  for (let i = 1; i < rawLines.length; i++) {
-    const cols = splitCsvLine(rawLines[i], delimiter);
+  for (let i = 1; i < rows.length; i++) {
+    const cols = rows[i];
     if (cols.length < 5) {
       throw new Error(formatMessage(
         csvErrors.incompleteCols || 'Baris {row}: format kolom CSV tidak lengkap (minimal 5 kolom: Tanggal, Judul, Kategori, Tipe, Nominal, Dompet).',

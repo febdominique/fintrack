@@ -18,6 +18,7 @@ import {
   setMoneyConfig,
 } from '../src/utils/helpers.js';
 import { validateBackupPayload } from '../src/utils/backupValidation.js';
+import { apiErrorMessage, setActiveApiMessages } from '../src/services/api.js';
 
 const EN_CATEGORIES = {
   Makanan: 'Food',
@@ -493,4 +494,75 @@ test('editable decimal helpers preserve legacy decimal/sub-unit amounts after sw
   assert.equal(normalizeEditableAmount('50000', 12.5, 'IDR'), 50000);
   assert.equal(normalizeEditableAmount('12345.6', null, 'IDR'), 12346);
   assert.equal(normalizeEditableAmount('12.345', null, 'USD'), 12.35);
+});
+
+test('parseTransactionsCsv handles RFC-4180 newlines and escaped quotes inside quoted fields', () => {
+  const csv = [
+    'Tanggal,Judul,Kategori,Tipe,Nominal,Dompet',
+    '2026-11-28,"Transfer\nTagihan",Tagihan,Pengeluaran,150.000,BCA',
+    '2026-11-29,"Bayar ""VIP""\r\nListrik",Tagihan,Pengeluaran,"250.000",BCA',
+  ].join('\n');
+
+  const res = parseTransactionsCsv(csv, { wallets: [{ id: 1, name: 'BCA', balance: 0 }], transactions: [] }, 'IDR');
+  assert.equal(res.addedCount, 2);
+  assert.equal(res.normalizedData.transactions[0].title, 'Transfer\nTagihan');
+  assert.equal(res.normalizedData.transactions[0].amount, 150000);
+  assert.equal(res.normalizedData.transactions[1].title, 'Bayar "VIP"\nListrik');
+  assert.equal(res.normalizedData.transactions[1].amount, 250000);
+
+  const semiCsv = 'Tanggal;Judul;Kategori;Tipe;Nominal;Dompet\n2026-11-30;"Makan\nMalam";Makanan;Pengeluaran;45000;BCA';
+  const semiRes = parseTransactionsCsv(semiCsv, { wallets: [{ id: 1, name: 'BCA', balance: 0 }], transactions: [] }, 'IDR');
+  assert.equal(semiRes.addedCount, 1);
+  assert.equal(semiRes.normalizedData.transactions[0].title, 'Makan\nMalam');
+});
+
+test('validateBackupPayload rejects duplicate wallet names case-insensitively', () => {
+  assert.throws(
+    () => validateBackupPayload({
+      wallets: [
+        { name: 'BCA Utama', balance: 100000 },
+        { name: '  bca utama  ', balance: 50000 },
+      ],
+    }),
+    /duplikat/i
+  );
+
+  assert.throws(
+    () => validateBackupPayload(
+      {
+        wallets: [
+          { name: 'Cash', balance: 1000 },
+          { name: 'cash', balance: 2000 },
+        ],
+      },
+      { walletDuplicate: 'Duplicate wallet "{name}" at #{idx}.' }
+    ),
+    /Duplicate wallet "cash" at #2\./
+  );
+});
+
+test('apiErrorMessage preserves backend 429 countdown messages and falls back when generic', () => {
+  setActiveApiMessages({ rateLimited: 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.' });
+
+  const countdownMsg = 'Terlalu banyak percobaan PIN gagal. Coba lagi dalam 890 detik.';
+  assert.equal(
+    apiErrorMessage({ response: { status: 429, data: { message: countdownMsg, retry_after: 890 } } }),
+    countdownMsg
+  );
+
+  const loginThrottleMsg = 'Terlalu banyak percobaan login. Coba lagi dalam 45 detik.';
+  assert.equal(
+    apiErrorMessage({ response: { status: 429, data: { message: loginThrottleMsg } } }),
+    loginThrottleMsg
+  );
+
+  assert.equal(
+    apiErrorMessage({ response: { status: 429, data: { message: 'Too Many Attempts.' } } }),
+    'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.'
+  );
+
+  assert.equal(
+    apiErrorMessage({ response: { status: 429, data: {} } }),
+    'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.'
+  );
 });

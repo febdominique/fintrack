@@ -581,6 +581,7 @@
         "walletsArray": "ウォレット一覧は 1〜500 件の配列である必要があります。",
         "finiteRange": "{label} は {min} から {max} の間の数値である必要があります。",
         "walletName": "ウォレット #{idx} には有効なテキスト名が必要です。",
+        "walletDuplicate": "ウォレット名「{name}」が重複しています。一意の名前を指定してください。",
         "walletBalanceLabel": "ウォレット #{idx} 残高",
         "txArray": "取引リストは最大 5,000 件の配列である必要があります。",
         "txObject": "取引 #{idx} は有効なオブジェクトではありません。",

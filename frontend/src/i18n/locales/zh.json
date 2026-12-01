@@ -42,7 +42,7 @@
   "forgotPasswordPlaceholder": "输入电子邮箱",
   "forgotSuccessTitle": "说明已发送",
   "forgotSuccessDesc": "重置密码链接已发送至 {email}。请检查您的收件箱或垃圾邮件箱。",
-  "forgotErrorTitle": "未找到电子邮箱",
+  "forgotErrorTitle": "发送失败",
   "errEmailInvalid": "电子邮箱格式不正确。",
   "errEmailFailed": "发送重置密码邮件失败。",
   "resetPasswordTitle": "重置密码",

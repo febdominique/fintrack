@@ -42,7 +42,7 @@
   "forgotPasswordPlaceholder": "メールアドレスを入力",
   "forgotSuccessTitle": "送信完了",
   "forgotSuccessDesc": "{email} にパスワード再設定リンクを送信しました。受信トレイまたは迷惑メールフォルダをご確認ください。",
-  "forgotErrorTitle": "メールアドレスが見つかりません",
+  "forgotErrorTitle": "送信に失敗しました",
   "errEmailInvalid": "有効なメールアドレス形式ではありません。",
   "errEmailFailed": "パスワードリセットメールの送信に失敗しました。",
   "resetPasswordTitle": "パスワードのリセット",

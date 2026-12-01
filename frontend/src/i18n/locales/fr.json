@@ -42,7 +42,7 @@
   "forgotPasswordPlaceholder": "Entrez votre e-mail",
   "forgotSuccessTitle": "Instructions envoyées",
   "forgotSuccessDesc": "Un lien de réinitialisation a été envoyé à {email}. Vérifiez votre boîte de réception ou vos spams.",
-  "forgotErrorTitle": "E-mail introuvable",
+  "forgotErrorTitle": "Échec de l'envoi",
   "errEmailInvalid": "Format d'adresse e-mail invalide.",
   "errEmailFailed": "Échec de l'envoi de l'e-mail de réinitialisation.",
   "resetPasswordTitle": "Réinitialiser le mot de passe",

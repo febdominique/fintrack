@@ -24,13 +24,20 @@ export function validateBackupPayload(parsed, v = {}) {
     return Math.round(num * 100) / 100;
   };
 
+  const seenWalletNames = new Set();
   const wallets = raw.wallets.map((w, idx) => {
     if (!w || typeof w !== 'object' || typeof w.name !== 'string' || !w.name.trim()) {
       throw new Error(formatMessage(v.walletName || 'Nama dompet #{idx} tidak valid.', { idx: idx + 1 }));
     }
+    const name = w.name.trim().slice(0, 100);
+    const lowerName = name.toLowerCase();
+    if (seenWalletNames.has(lowerName)) {
+      throw new Error(formatMessage(v.walletDuplicate || 'Nama dompet "{name}" duplikat.', { idx: idx + 1, name }));
+    }
+    seenWalletNames.add(lowerName);
     return {
       ...(w.id !== undefined ? { id: w.id } : {}),
-      name: w.name.trim().slice(0, 100),
+      name,
       balance: w.balance === undefined || w.balance === null
         ? 0
         : checkFinite(w.balance, formatMessage(v.walletBalanceLabel || 'Saldo dompet #{idx}', { idx: idx + 1 }), -MAX_AMOUNT),

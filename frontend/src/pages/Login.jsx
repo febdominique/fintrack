@@ -166,8 +166,10 @@ export default function Login({ onLogin }) {
         setLoginErrorKey('network');
         setLoginError(appT?.api?.networkError || t.errorWrongCreds);
       } else if (err.response.status === 429) {
-        setLoginErrorKey('rateLimited');
-        setLoginError(appT?.api?.rateLimited || t.errorWrongCreds);
+        const serverMsg = typeof err.response.data?.message === 'string' ? err.response.data.message.trim() : '';
+        const hasSpecificMsg = Boolean(serverMsg) && (err.response.data?.retry_after !== undefined || serverMsg !== 'Too Many Attempts.');
+        setLoginErrorKey(hasSpecificMsg ? 'custom' : 'rateLimited');
+        setLoginError(apiErrorMessage(err, appT?.api?.rateLimited || t.errorWrongCreds));
       } else if (err.response.status === 401 || err.response.status === 422 || err.response.data?.errors?.login) {
         setLoginErrorKey('wrongCreds');
         setLoginError(t.errorWrongCreds);
@@ -200,7 +202,7 @@ export default function Login({ onLogin }) {
       if (!err?.response) {
         setResetError(appT?.api?.networkError || t.resetFailedMsg);
       } else if (err.response.status === 429) {
-        setResetError(appT?.api?.rateLimited || t.resetFailedMsg);
+        setResetError(apiErrorMessage(err, appT?.api?.rateLimited || t.resetFailedMsg));
       } else if (err.response.status === 422 && err.response.data?.errors?.token) {
         setResetError(t.resetFailedMsg);
       } else if (err.response.status === 422 && err.response.data?.errors?.password) {
@@ -240,7 +242,7 @@ export default function Login({ onLogin }) {
       if (!err?.response) {
         setForgotError(appT?.api?.networkError || t.errEmailFailed);
       } else if (err.response.status === 429) {
-        setForgotError(appT?.api?.rateLimited || t.errEmailFailed);
+        setForgotError(apiErrorMessage(err, appT?.api?.rateLimited || t.errEmailFailed));
       } else if (err.response.status === 422 && err.response.data?.errors?.email) {
         setForgotError(t.errEmailInvalid);
       } else {
@@ -439,7 +441,7 @@ export default function Login({ onLogin }) {
                 <div className="rounded-2xl border border-rose-400/35 bg-rose-500/15 p-4 text-xs font-semibold text-rose-200 flex items-start gap-2.5 animate-shake">
                   <AlertCircle size={18} className="text-rose-400 shrink-0 mt-0.5" />
                   <div className="flex-1">
-                    <p className="font-bold text-rose-100">{t.forgotErrorTitle || 'Email Tidak Ditemukan'}</p>
+                    <p className="font-bold text-rose-100">{t.forgotErrorTitle || 'Gagal Mengirim'}</p>
                     <p className="mt-0.5 text-[11px] font-normal leading-relaxed text-rose-200/90">{forgotError}</p>
                   </div>
                 </div>

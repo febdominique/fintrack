@@ -42,7 +42,7 @@
   "forgotPasswordPlaceholder": "Enter your email",
   "forgotSuccessTitle": "Instructions Sent",
   "forgotSuccessDesc": "A password reset link has been sent to {email}. Check your inbox or spam folder.",
-  "forgotErrorTitle": "Email Not Found",
+  "forgotErrorTitle": "Request Failed",
   "errEmailInvalid": "Invalid email address format.",
   "errEmailFailed": "Failed to send password reset email.",
   "resetPasswordTitle": "Reset Password",

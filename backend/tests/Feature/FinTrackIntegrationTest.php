@@ -1596,15 +1596,22 @@ class FinTrackIntegrationTest extends TestCase
         $this->assertTrue(\Illuminate\Support\Facades\Hash::check('654321', $freshPin));
         $this->assertFalse(\Illuminate\Support\Facades\Hash::check('123456', $freshPin));
 
-        $this->actingAs($user, 'sanctum')
-            ->postJson('/api/verify-pin', ['pin' => '000000'])
+        $user->update(['privacy_mode' => true]);
+
+        $this->actingAs($user->fresh(), 'sanctum')
+            ->putJson('/api/preferences', ['privacy_mode' => false, 'pin' => '000000'])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['pin']);
 
-        $this->actingAs($user, 'sanctum')
-            ->postJson('/api/verify-pin', ['pin' => '654321'])
+        $this->actingAs($user->fresh(), 'sanctum')
+            ->putJson('/api/preferences', ['privacy_mode' => false, 'pin' => '654321'])
             ->assertOk()
-            ->assertJsonPath('verified', true);
+            ->assertJsonPath('privacy_mode', false);
+
+        // Endpoint legacy /api/verify-pin sudah dihapus
+        $this->actingAs($user->fresh(), 'sanctum')
+            ->postJson('/api/verify-pin', ['pin' => '654321'])
+            ->assertNotFound();
     }
 
     public function test_verify_pin_is_rate_limited_after_5_attempts_across_pin_endpoints(): void
@@ -1614,19 +1621,79 @@ class FinTrackIntegrationTest extends TestCase
 
         for ($i = 0; $i < 5; $i++) {
             $this->actingAs($user, 'sanctum')
-                ->postJson('/api/verify-pin', ['pin' => '000000'])
+                ->putJson('/api/preferences', ['privacy_mode' => false, 'pin' => '000000'])
+                ->assertStatus(422)
+                ->assertJsonValidationErrors(['pin']);
+        }
+
+        // Percobaan ke-6 pada /api/preferences terkunci 429
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/preferences', ['privacy_mode' => false, 'pin' => '123456'])
+            ->assertStatus(429)
+            ->assertJsonStructure(['message', 'retry_after']);
+
+        // Kunci PIN terpusat juga berlaku pada /api/reset-data meski password & PIN benar
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/reset-data', ['password' => 'fintrack123', 'pin' => '123456'])
+            ->assertStatus(429)
+            ->assertJsonStructure(['message', 'retry_after']);
+    }
+
+    public function test_reset_password_revokes_tokens_and_clears_password_lockout(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $oldToken = $user->createToken('old-device')->plainTextToken;
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->actingAs($user, 'sanctum')
+                ->putJson('/api/pin', [
+                    'current_password' => 'salah123',
+                    'pin' => '654321',
+                    'pin_confirmation' => '654321',
+                ])
                 ->assertStatus(422);
         }
 
-        // Percobaan ke-6 pada /api/verify-pin terkunci 429
         $this->actingAs($user, 'sanctum')
-            ->postJson('/api/verify-pin', ['pin' => '123456'])
-            ->assertStatus(429);
+            ->putJson('/api/pin', [
+                'current_password' => 'fintrack123',
+                'pin' => '654321',
+                'pin_confirmation' => '654321',
+            ])
+            ->assertStatus(429)
+            ->assertJsonStructure(['message', 'retry_after']);
 
-        // Kunci PIN terpusat juga berlaku pada /api/preferences (nonaktifkan mode privasi)
-        $this->actingAs($user, 'sanctum')
-            ->putJson('/api/preferences', ['privacy_mode' => false, 'pin' => '123456'])
-            ->assertStatus(429);
+        $plainToken = 'reset-clears-lockout-token-1234567890';
+        \Illuminate\Support\Facades\DB::table('password_reset_tokens')->updateOrInsert(
+            ['email' => $user->email],
+            [
+                'token' => \Illuminate\Support\Facades\Hash::make($plainToken),
+                'created_at' => now(),
+            ]
+        );
+
+        $this->postJson('/api/reset-password', [
+            'token' => $plainToken,
+            'email' => $user->email,
+            'password' => 'passwordbaru123',
+            'password_confirmation' => 'passwordbaru123',
+        ])->assertOk();
+
+        // Token lama harus tercabut dan baris reset token terhapus
+        $this->assertSame(0, $user->tokens()->count());
+        $this->assertDatabaseMissing('password_reset_tokens', ['email' => $user->email]);
+        app('auth')->forgetGuards();
+        $this->withToken($oldToken)->getJson('/api/me')->assertStatus(401);
+
+        // Lockout password-attempt:{user_id} ikut dibersihkan setelah reset berhasil
+        $this->actingAs($user->fresh(), 'sanctum')
+            ->putJson('/api/pin', [
+                'current_password' => 'passwordbaru123',
+                'pin' => '654321',
+                'pin_confirmation' => '654321',
+            ])
+            ->assertOk()
+            ->assertJsonPath('has_pin', true);
     }
 
     public function test_wallet_crud_index_and_delete_rules_including_idor(): void

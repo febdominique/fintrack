@@ -581,6 +581,7 @@
         "walletsArray": "Die Kontenliste muss ein Array mit 1–500 Einträgen sein.",
         "finiteRange": "{label} muss eine Zahl zwischen {min} und {max} sein.",
         "walletName": "Konto #{idx} benötigt einen gültigen Textnamen.",
+        "walletDuplicate": "Doppelter Kontoname \"{name}\". Verwenden Sie einen eindeutigen Namen für jedes Konto.",
         "walletBalanceLabel": "Saldo von Konto #{idx}",
         "txArray": "Die Transaktionsliste muss ein Array mit bis zu 5.000 Einträgen sein.",
         "txObject": "Transaktion #{idx} ist kein gültiges Objekt.",

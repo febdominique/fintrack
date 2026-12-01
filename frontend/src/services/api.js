@@ -4,7 +4,7 @@ export const TOKEN_KEY = 'fintrack_token';
 
 // Produksi: frontend & backend satu domain -> '/api'. Dev: Vite proxy meneruskan '/api' ke Laravel.
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL: import.meta.env?.VITE_API_URL || '/api',
   timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
@@ -69,7 +69,13 @@ export function apiErrorMessage(error, fallback) {
     const first = Object.values(errors)[0];
     if (Array.isArray(first) && first[0]) return first[0];
   }
-  if (res.status === 429) return activeApiMessages.rateLimited;
+  if (res.status === 429) {
+    const msg = typeof res.data?.message === 'string' ? res.data.message.trim() : '';
+    if (msg && (res.data?.retry_after !== undefined || msg !== 'Too Many Attempts.')) {
+      return msg;
+    }
+    return activeApiMessages.rateLimited;
+  }
   return res.data?.message || resolvedFallback;
 }
 

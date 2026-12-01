@@ -259,14 +259,31 @@ class AuthController extends Controller
             ]);
         }
 
-        $user = User::where('email', $email)->first();
-        if ($user) {
-            $user->update(['password' => $data['password']]);
-            // Cabut seluruh token aktif saat password di-reset via email
-            $user->tokens()->delete();
-        }
+        $user = DB::transaction(function () use ($email, $record, $data) {
+            $deleted = DB::table('password_reset_tokens')
+                ->where('email', $email)
+                ->where('token', $record->token)
+                ->delete();
 
-        DB::table('password_reset_tokens')->where('email', $email)->delete();
+            if ($deleted !== 1) {
+                throw ValidationException::withMessages([
+                    'token' => [ApiMessages::get('reset_token_invalid')],
+                ]);
+            }
+
+            $user = User::where('email', $email)->first();
+            if ($user) {
+                $user->update(['password' => $data['password']]);
+                // Cabut seluruh token aktif saat password di-reset via email
+                $user->tokens()->delete();
+            }
+
+            return $user;
+        });
+
+        if ($user) {
+            RateLimiter::clear(PasswordRateLimiter::key($user));
+        }
 
         return response()->json(['message' => ApiMessages::get('password_updated_login')]);
     }
@@ -457,28 +474,6 @@ class AuthController extends Controller
         $user->forceFill(['pin' => null])->save();
 
         return response()->json($this->userPayload($user->fresh()));
-    }
-
-    public function verifyPin(Request $request): JsonResponse
-    {
-        $user = $request->user();
-
-        $data = $request->validate([
-            'pin' => ['required', 'digits:6'],
-        ]);
-
-        if (empty($user->pin)) {
-            throw ValidationException::withMessages([
-                'pin' => [ApiMessages::get('pin_mismatch')],
-            ]);
-        }
-
-        PinRateLimiter::verifyOrFail($user, $data['pin'], ApiMessages::get('pin_mismatch'));
-
-        return response()->json([
-            'verified' => true,
-            'message' => ApiMessages::get('pin_verified'),
-        ]);
     }
 
     public function destroyAccount(Request $request): JsonResponse

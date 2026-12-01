@@ -42,7 +42,7 @@
   "forgotPasswordPlaceholder": "E-Mail-Adresse eingeben",
   "forgotSuccessTitle": "Anweisungen gesendet",
   "forgotSuccessDesc": "Der Link zum Zurücksetzen des Passworts wurde an {email} gesendet. Prüfen Sie Ihren Posteingang oder Spam-Ordner.",
-  "forgotErrorTitle": "E-Mail nicht gefunden",
+  "forgotErrorTitle": "Anfrage fehlgeschlagen",
   "errEmailInvalid": "Ungültiges E-Mail-Adressformat.",
   "errEmailFailed": "Fehler beim Senden der E-Mail zum Zurücksetzen des Passworts.",
   "resetPasswordTitle": "Passwort zurücksetzen",

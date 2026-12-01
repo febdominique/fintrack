@@ -581,6 +581,7 @@
         "walletsArray": "La lista de carteras debe tener entre 1 y 500 elementos.",
         "finiteRange": "{label} debe ser un número entre {min} y {max}.",
         "walletName": "La cartera #{idx} debe tener un nombre válido.",
+        "walletDuplicate": "Nombre de billetera duplicado \"{name}\". Usa un nombre único para cada billetera.",
         "walletBalanceLabel": "Saldo de cartera #{idx}",
         "txArray": "La lista de transacciones debe ser un arreglo de hasta 5,000 elementos.",
         "txObject": "La transacción #{idx} no es un objeto válido.",

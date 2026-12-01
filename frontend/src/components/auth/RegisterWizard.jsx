@@ -245,7 +245,7 @@ export default function RegisterWizard({
       if (!err?.response) {
         setRegError(appT?.api?.networkError || t.errRegisterFailed);
       } else if (err.response.status === 429) {
-        setRegError(appT?.api?.rateLimited || t.errRegisterFailed);
+        setRegError(apiErrorMessage(err, appT?.api?.rateLimited || t.errRegisterFailed));
       } else {
         const errs = err.response.data?.errors || {};
         if (errs.username) { setRegStep(1); setRegError(t.errUserTaken); }

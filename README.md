@@ -156,7 +156,7 @@ Seluruh endpoint berada di bawah prefix `/api`:
   - `POST /api/register`, `POST /api/login`
   - `POST /api/forgot-password`, `POST /api/reset-password`
 - **Terproteksi (`auth:sanctum`)**:
-  - Sesi & Akun: `POST /api/logout`, `GET /api/me`, `PUT /api/profile`, `PUT /api/password`, `PUT /api/pin`, `DELETE /api/pin`, `POST /api/verify-pin`, `PUT /api/preferences`, `DELETE /api/account`
+  - Sesi & Akun: `POST /api/logout`, `GET /api/me`, `PUT /api/profile`, `PUT /api/password`, `PUT /api/pin`, `DELETE /api/pin`, `PUT /api/preferences`, `DELETE /api/account`
   - Sinkronisasi State & Reset: `GET /api/state`, `PUT /api/state`, `POST /api/reset-data`
   - Transfer: `POST /api/wallets/transfer`
   - Resource CRUD (`apiResource`): `/api/wallets`, `/api/transactions`, `/api/budgets`, `/api/goals`

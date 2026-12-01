@@ -7,9 +7,10 @@
 vendor/
 node_modules/
 
-# Frontend build outputs in backend/public
-backend/public/assets/
-backend/public/index.html
+# Frontend build outputs in backend/public (keep Laravel entrypoints only)
+backend/public/*
+!backend/public/.htaccess
+!backend/public/index.php
 
 # Storage and logs
 backend/storage/logs/*.log

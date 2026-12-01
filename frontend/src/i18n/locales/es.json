@@ -42,7 +42,7 @@
   "forgotPasswordPlaceholder": "Introduce tu correo electrónico",
   "forgotSuccessTitle": "Instrucciones enviadas",
   "forgotSuccessDesc": "Se ha enviado el enlace de restablecimiento a {email}. Revisa tu bandeja de entrada o spam.",
-  "forgotErrorTitle": "Correo no encontrado",
+  "forgotErrorTitle": "Error al enviar",
   "errEmailInvalid": "Formato de correo electrónico inválido.",
   "errEmailFailed": "Error al enviar el correo de restablecimiento de contraseña.",
   "resetPasswordTitle": "Restablecer contraseña",

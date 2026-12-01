@@ -42,7 +42,7 @@
   "forgotPasswordPlaceholder": "Masukkan alamat email",
   "forgotSuccessTitle": "Instruksi Terkirim",
   "forgotSuccessDesc": "Tautan atur ulang kata sandi telah dikirim ke {email}. Periksa kotak masuk atau folder spam.",
-  "forgotErrorTitle": "Email Tidak Ditemukan",
+  "forgotErrorTitle": "Gagal Mengirim",
   "errEmailInvalid": "Format alamat email tidak valid.",
   "errEmailFailed": "Gagal mengirim email atur ulang kata sandi.",
   "resetPasswordTitle": "Atur Ulang Kata Sandi",

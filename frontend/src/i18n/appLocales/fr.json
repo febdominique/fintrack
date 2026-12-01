@@ -581,6 +581,7 @@
         "walletsArray": "La liste des portefeuilles doit contenir 1 à 500 éléments.",
         "finiteRange": "{label} doit être un nombre entre {min} et {max}.",
         "walletName": "Le portefeuille #{idx} doit avoir un nom valide.",
+        "walletDuplicate": "Nom de portefeuille en double \"{name}\". Utilisez un nom unique pour chaque portefeuille.",
         "walletBalanceLabel": "Solde du portefeuille #{idx}",
         "txArray": "La liste des transactions doit être un tableau contenant au maximum 5 000 éléments.",
         "txObject": "La transaction #{idx} n'est pas un objet valide.",

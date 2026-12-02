@@ -11,7 +11,7 @@ Ketika `npm run build` dijalankan di folder `frontend`, aset bundle React langsu
 
 ## 1. Menjalankan di Lokal (Development)
 
-Di folder utama `c:\laragon\www\fintrack`:
+Di folder root proyek:
 
 ```bash
 # Opsi 1: Menjalankan Frontend & Backend bersamaan (Hot-Reload)

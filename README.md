@@ -79,7 +79,7 @@ fintrack/
 │   │   │   ├── Middleware/ (SecurityHeaders, SetApiLocale)
 │   │   │   └── Resources/ (BudgetResource, TransactionResource)
 │   │   ├── Models/ (User, Wallet, Transaction, Budget, Goal)
-│   │   └── Support/ (ApiMessages, MoneyAmount, PinRateLimiter, TransactionValidation)
+│   │   └── Support/ (ApiMessages, MoneyAmount, SecretRateLimiter, TransactionValidation)
 │   ├── database/
 │   │   ├── migrations/ (15 file migrasi: users, cache, jobs, wallets, transactions,
 │   │   │                budgets, goals, state_version, personal_access_tokens,
@@ -94,11 +94,11 @@ fintrack/
 ├── frontend/
 │   ├── scripts/ (check.mjs, test.mjs)
 │   └── src/
-│       ├── components/ (CinemaHeroBanner, Sidebar, TransactionForm, TransactionTable, auth/)
+│       ├── components/ (CinemaHeroBanner, ErrorBoundary, Sidebar, TransactionForm, TransactionTable, auth/, settings/)
 │       ├── i18n/ (I18nContext.jsx, locationOptions.json, locales/, appLocales/)
 │       ├── pages/ (Login, AppPage, Dashboard, Wallets, Transactions, Budgets, Goals, Reports, Settings, Help)
 │       ├── services/ (api.js, authService.js, stateService.js)
-│       └── utils/ (constants.js, helpers.js, backupValidation.js, csvImport.js)
+│       └── utils/ (constants.js, helpers.js, backupValidation.js, csvImport.js, pageLoaders.js)
 ├── dev.js
 ├── package.json
 └── DEPLOY.md

@@ -1,28 +1,45 @@
 # FinTrack Front-End
 
-FinTrack adalah prototipe aplikasi pengelolaan keuangan pribadi menggunakan React, Vite, Tailwind CSS, Lucide React, dan Recharts.
+Antarmuka SPA **FinTrack** yang dibangun dengan React 18, Vite 6, Tailwind CSS v4, Axios, Lucide React, Recharts, dan `@fontsource/inter`. Terhubung ke REST API backend Laravel 13 (Sanctum) dalam arsitektur Unified Monorepo.
 
-## Menjalankan aplikasi
+Untuk dokumentasi lengkap proyek, arsitektur, dan daftar endpoint API, lihat [README.md](../README.md) di root repositori.
+
+## Prasyarat & Instalasi
 
 ```bash
 npm install
-npm run dev
 ```
 
-Buka alamat lokal yang ditampilkan Vite (biasanya `http://localhost:5173`).
+Konfigurasi lingkungan opsional (salin dari `.env.example` jika API berada di domain terpisah):
 
-## Fitur prototipe
+- `VITE_API_URL`: kosongkan (default) agar memakai `/api` di domain yang sama dengan Laravel.
+- `VITE_BACKEND_URL`: target proxy dev Vite untuk `/api` (default `http://127.0.0.1:8000` di `vite.config.js`).
 
-- Login dan register simulasi, dengan halaman login sebelum dashboard.
-- Dashboard dengan saldo, ringkasan pemasukan/pengeluaran, arus kas, dan komposisi pengeluaran.
-- Transaksi: tambah, edit, hapus, pencarian, dan filter jenis transaksi.
-- Dompet: tambah dan hapus dompet.
-- Anggaran: tambah/hapus anggaran dan hitung realisasi per kategori.
-- Target tabungan: tambah target dan catat penambahan tabungan.
-- Laporan: ringkasan, grafik kategori, dan ekspor CSV.
-- Pengaturan profil dan reset data demo.
-- Data prototipe disimpan di localStorage browser.
+## Perintah
 
-## Catatan integrasi back-end
+```bash
+# Development server (Vite HMR di http://localhost:5173, proxy /api ke Laravel)
+npm run dev
 
-Aplikasi belum terhubung ke API. Saat back-end Laravel siap, ganti simulasi login dengan autentikasi API (misalnya Laravel Sanctum), lalu pindahkan operasi baca/tulis data dari `localStorage` ke endpoint REST API. Jangan menggunakan autentikasi demo untuk produksi.
+# Cek paritas key i18n (7 bahasa) & pemanggilan service
+npm run check
+
+# Jalankan unit test utilitas frontend
+npm test
+
+# Build produksi langsung ke ../backend/public/
+npm run build
+
+# Preview hasil build lokal
+npm run preview
+```
+
+> Untuk menjalankan frontend dan backend Laravel bersamaan saat pengembangan, gunakan `npm run dev` dari folder root proyek.
+
+## Struktur Utama (`src/`)
+
+- `pages/`: `Login`, `AppPage`, `Dashboard`, `Wallets`, `Transactions`, `Budgets`, `Goals`, `Reports`, `Settings`, `Help`
+- `components/`: `CinemaHeroBanner`, `ErrorBoundary`, `Sidebar`, `TransactionForm`, `TransactionTable`, `auth/`, `settings/`
+- `services/`: `api.js` (Axios + Bearer token Sanctum), `authService.js`, `stateService.js` (sinkronisasi state + optimistic locking `state_version`)
+- `i18n/`: `I18nContext.jsx`, `locationOptions.json`, `locales/` (pra-login), `appLocales/` (pasca-login) — 7 bahasa (`id`, `en`, `zh`, `fr`, `es`, `de`, `ja`)
+- `utils/`: `constants.js`, `helpers.js`, `backupValidation.js`, `csvImport.js`, `pageLoaders.js`

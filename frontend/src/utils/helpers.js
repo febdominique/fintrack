@@ -98,7 +98,7 @@ export function hasDecimalOrSubUnit(val) {
 
 export function getEditableAmountStep(currentVal, initialVal = null, currency = moneyConfig.currency) {
   if (getCurrencyFractionDigits(currency) > 0) return '0.01';
-  if (initialVal !== null && initialVal !== undefined && initialVal !== '' && (hasDecimalOrSubUnit(initialVal) || hasDecimalOrSubUnit(currentVal))) {
+  if (initialVal !== null && initialVal !== undefined && initialVal !== '' && hasDecimalOrSubUnit(initialVal)) {
     return '0.01';
   }
   return '1';

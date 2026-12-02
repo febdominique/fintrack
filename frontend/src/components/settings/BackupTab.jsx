@@ -407,7 +407,7 @@ export default function BackupTab({ data, stateVersion, user, onStateReplaced, o
       {importPreview && typeof document !== 'undefined' && createPortal(
         <div
           className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
-          onMouseDown={(e) => e.target === e.currentTarget && setImportPreview(null)}
+          onMouseDown={(e) => e.target === e.currentTarget && !importVerifying && setImportPreview(null)}
         >
           <div className="w-full max-w-md overflow-hidden rounded-3xl border border-amber-500/30 bg-[#081026]/92 backdrop-blur-2xl p-6 shadow-2xl space-y-4 text-xs">
             <div className="flex items-center justify-between">
@@ -418,6 +418,7 @@ export default function BackupTab({ data, stateVersion, user, onStateReplaced, o
               <button
                 type="button"
                 onClick={() => setImportPreview(null)}
+                disabled={importVerifying}
                 aria-label={appT.common.close}
                 className="rounded-full p-1.5 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
               >

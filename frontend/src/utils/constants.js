@@ -78,6 +78,16 @@ export const EWALLET_KEYWORDS = [
   'lydia', 'bizum', 'revolut', 'klarna', 'e-wallet', 'ewallet', 'dompet digital',
 ];
 
+export function classifyWalletCategory(walletName = '', extraCashTerms = []) {
+  const lower = String(walletName || '').trim().toLowerCase();
+  if (EWALLET_KEYWORDS.some((term) => lower.includes(term))) return 'ewallet';
+  const cashTerms = [...extraCashTerms, 'tunai', 'cash']
+    .filter(Boolean)
+    .map((term) => String(term).toLowerCase());
+  if (cashTerms.some((term) => lower.includes(term))) return 'cash';
+  return 'bank';
+}
+
 export function getWalletLogo(walletName = '') {
   const name = String(walletName || '').toLowerCase();
   if (name.includes('bca')) return '/logos/bca.png';

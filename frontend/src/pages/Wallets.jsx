@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertCircle, Plus, Trash2, CreditCard, Pencil, Wallet as WalletIcon, Building, Coins, X, ArrowLeftRight } from 'lucide-react';
 import { computeWalletStats, localTodayStr, money, getCurrencySymbol, getCurrencyStep, normalizeAmountInput, getEditableAmountStep, normalizeEditableAmount } from '../utils/helpers';
-import { COUNTRY_WALLET_PRESETS, EWALLET_KEYWORDS, getWalletLogo } from '../utils/constants';
+import { COUNTRY_WALLET_PRESETS, classifyWalletCategory, getWalletLogo } from '../utils/constants';
 import { stateService } from '../services/stateService';
 import { apiErrorMessage } from '../services/api';
 import { useI18n } from '../i18n/I18nContext';
@@ -324,22 +324,16 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
         {walletsWithStats.map((w, idx) => {
           const { walletIncome, walletExpense, currentBalance } = w;
           const walletLogo = getWalletLogo(w.name);
-          const cashTerms = [
+          const walletCategory = classifyWalletCategory(w.name, [
             appT.wallets?.presets?.cashDefault,
             appT.wallets?.presets?.cash,
             appT.txForm?.defaultCash,
-            'tunai',
-            'cash',
-          ]
-            .filter(Boolean)
-            .map((term) => term.toLowerCase());
-          const walletNameLower = (w.name || '').toLowerCase();
-          const isCash = cashTerms.some((term) => walletNameLower.includes(term));
-          const isEwallet = EWALLET_KEYWORDS.some((term) => walletNameLower.includes(term));
-          const walletCategoryLabel = isCash
-            ? appT.wallets.presets.cash
-            : isEwallet
-              ? appT.wallets.presets.ewallet
+          ]);
+          const isCash = walletCategory === 'cash';
+          const walletCategoryLabel = walletCategory === 'ewallet'
+            ? appT.wallets.presets.ewallet
+            : isCash
+              ? appT.wallets.presets.cash
               : appT.wallets.presets.bank;
 
           return (
@@ -461,6 +455,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
+                  disabled={loading}
                   aria-label={appT.common.close}
                   className="rounded-full p-2 text-slate-400 hover:bg-white/10 hover:text-white transition-all cursor-pointer"
                 >
@@ -563,6 +558,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
+                  disabled={loading}
                   className="rounded-xl border border-white/12 bg-white/[0.04] px-5 py-2.5 text-xs font-semibold text-slate-300 hover:bg-white/[0.1] hover:text-white transition-all cursor-pointer"
                 >
                   {appT.common.cancel}

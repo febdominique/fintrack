@@ -362,6 +362,7 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
                 <button
                   type="button"
                   onClick={() => setShowBudgetModal(false)}
+                  disabled={budgetSaving}
                   aria-label={appT.common.close}
                   className="rounded-full p-2 text-slate-400 hover:bg-white/10 hover:text-white transition-all cursor-pointer"
                 >
@@ -489,6 +490,7 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
                 <button
                   type="button"
                   onClick={() => setShowGoalModal(false)}
+                  disabled={goalSaving}
                   aria-label={appT.common.close}
                   className="rounded-full p-2 text-slate-400 hover:bg-white/10 hover:text-white transition-all cursor-pointer"
                 >

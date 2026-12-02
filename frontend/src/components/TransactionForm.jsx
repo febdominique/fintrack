@@ -121,6 +121,7 @@ export default function TransactionForm({ initial, wallets, onSave, onClose }) {
             <button
               type="button"
               onClick={onClose}
+              disabled={saving}
               aria-label={appT.common.close}
               className="rounded-full p-2 text-slate-400 hover:bg-white/10 hover:text-white transition-all"
             >

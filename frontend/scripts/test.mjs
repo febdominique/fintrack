@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { parseTransactionsCsv } from '../src/utils/csvImport.js';
-import { COUNTRY_WALLET_PRESETS, EWALLET_KEYWORDS, getWalletLogo } from '../src/utils/constants.js';
+import { COUNTRY_WALLET_PRESETS, EWALLET_KEYWORDS, classifyWalletCategory, getWalletLogo } from '../src/utils/constants.js';
 import {
   getActiveCycleRange,
   localTodayStr,
@@ -484,6 +484,8 @@ test('editable decimal helpers preserve legacy decimal/sub-unit amounts after sw
   assert.equal(getEditableAmountStep('12.5', 12.5, 'IDR'), '0.01');
   assert.equal(getEditableAmountStep('0.4', 0.4, 'JPY'), '0.01');
   assert.equal(getEditableAmountStep('15000', 12.5, 'IDR'), '0.01');
+  assert.equal(getEditableAmountStep('100.5', 100, 'IDR'), '1');
+  assert.equal(getEditableAmountStep('10.25', 10.5, 'IDR'), '0.01');
   assert.equal(getEditableAmountStep('15000', 15000, 'IDR'), '1');
   assert.equal(getEditableAmountStep('15000', null, 'IDR'), '1');
   assert.equal(getEditableAmountStep('10', null, 'USD'), '0.01');
@@ -565,4 +567,18 @@ test('apiErrorMessage preserves backend 429 countdown messages and falls back wh
     apiErrorMessage({ response: { status: 429, data: {} } }),
     'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.'
   );
+});
+
+test('classifyWalletCategory prioritizes e-wallet keywords over cash (Cash App)', () => {
+  assert.equal(classifyWalletCategory('Cash App'), 'ewallet');
+  assert.equal(classifyWalletCategory('Cash'), 'cash');
+  assert.equal(classifyWalletCategory('Uang Tunai', ['Uang Tunai']), 'cash');
+  assert.equal(classifyWalletCategory('BCA'), 'bank');
+
+  for (const presets of Object.values(COUNTRY_WALLET_PRESETS)) {
+    for (const item of presets) {
+      assert.equal(classifyWalletCategory(item.key), item.category);
+      assert.equal(classifyWalletCategory(item.label), item.category);
+    }
+  }
 });

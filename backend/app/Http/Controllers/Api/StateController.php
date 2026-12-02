@@ -10,7 +10,7 @@ use App\Models\User;
 use App\Models\Wallet;
 use App\Support\ApiMessages;
 use App\Support\MoneyAmount;
-use App\Support\PinRateLimiter;
+use App\Support\SecretRateLimiter;
 use App\Support\TransactionValidation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -79,7 +79,7 @@ class StateController extends Controller
 
         $authUser = $request->user();
         if (! empty($authUser->pin)) {
-            PinRateLimiter::verifyOrFail($authUser, $data['pin'] ?? null, ApiMessages::get('pin_required'));
+            SecretRateLimiter::verifyPinOrFail($authUser, $data['pin'] ?? null, ApiMessages::get('pin_required'));
         }
 
         $incomingTransactions = $data['transactions'] ?? [];

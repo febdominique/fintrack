@@ -6,8 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\ApiMessages;
 use App\Support\MoneyAmount;
-use App\Support\PasswordRateLimiter;
-use App\Support\PinRateLimiter;
+use App\Support\SecretRateLimiter;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -310,7 +309,7 @@ class AuthController extends Controller
             ]);
         }
 
-        RateLimiter::clear(PasswordRateLimiter::key($user));
+        RateLimiter::clear(SecretRateLimiter::passwordKey($user));
         RateLimiter::clear(self::loginAccountThrottleKey($user));
 
         return response()->json(['message' => ApiMessages::get('password_updated_login')]);
@@ -345,7 +344,7 @@ class AuthController extends Controller
         $emailChanged = $newEmail !== $oldEmail;
 
         if ($emailChanged) {
-            PasswordRateLimiter::verifyOrFail(
+            SecretRateLimiter::verifyPasswordOrFail(
                 $user,
                 $data['current_password'] ?? null,
                 'current_password',
@@ -391,7 +390,7 @@ class AuthController extends Controller
             'password' => ['required', 'confirmed', Password::min(8)],
         ]);
 
-        PasswordRateLimiter::verifyOrFail(
+        SecretRateLimiter::verifyPasswordOrFail(
             $user,
             $data['current_password'],
             'current_password',
@@ -441,7 +440,7 @@ class AuthController extends Controller
             && ! (bool) $data['privacy_mode']
             && ! empty($user->pin)
         ) {
-            PinRateLimiter::verifyOrFail(
+            SecretRateLimiter::verifyPinOrFail(
                 $user,
                 $data['pin'] ?? null,
                 ApiMessages::get('pin_required_privacy')
@@ -478,7 +477,7 @@ class AuthController extends Controller
             'pin' => ['required', 'confirmed', 'digits:6'],
         ]);
 
-        PasswordRateLimiter::verifyOrFail(
+        SecretRateLimiter::verifyPasswordOrFail(
             $user,
             $data['current_password'],
             'current_password',
@@ -498,7 +497,7 @@ class AuthController extends Controller
             'current_password' => ['required', 'string'],
         ]);
 
-        PasswordRateLimiter::verifyOrFail(
+        SecretRateLimiter::verifyPasswordOrFail(
             $user,
             $data['current_password'],
             'current_password',
@@ -519,7 +518,7 @@ class AuthController extends Controller
             'pin' => ['nullable', 'string', 'regex:/^\d{6}$/'],
         ]);
 
-        PasswordRateLimiter::verifyOrFail(
+        SecretRateLimiter::verifyPasswordOrFail(
             $user,
             $data['password'],
             'password',
@@ -527,7 +526,7 @@ class AuthController extends Controller
         );
 
         if (! empty($user->pin)) {
-            PinRateLimiter::verifyOrFail(
+            SecretRateLimiter::verifyPinOrFail(
                 $user,
                 $data['pin'] ?? null,
                 ApiMessages::get('pin_required')

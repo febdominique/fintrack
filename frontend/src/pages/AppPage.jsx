@@ -228,7 +228,6 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
           {active === 'Dashboard' && (
             <Dashboard
               data={data}
-              onAdd={onAdd}
               setActive={setActive}
               paydayCycle={user?.payday_cycle || 25}
               notifyBudget80={user?.preferences?.notify_budget_80 ?? true}

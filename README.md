@@ -178,8 +178,8 @@ node --test scripts/test.mjs
 npm run build
 ```
 Hasil verifikasi terakhir:
-- **PHPUnit**: `94 passed` (`662 assertions`).
-- **Frontend**: `check.mjs` lulus (`7 locales + 7 appLocales`), `test.mjs` `13/13` lulus.
+- **PHPUnit**: `103 passed` (`806 assertions`).
+- **Frontend**: `check.mjs` lulus (`7 locales + 7 appLocales`), `test.mjs` `19/19` lulus.
 - **Build Produksi (`npm run build`)**: Sukses (`2103 modules transformed`, output di `backend/public/`).
 
 ---

@@ -16,7 +16,6 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustHosts();
-        $middleware->trustProxies();
         $middleware->append(SetApiLocale::class);
         $middleware->append(SecurityHeaders::class);
     })

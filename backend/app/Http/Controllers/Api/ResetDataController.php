@@ -4,8 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Support\ApiMessages;
-use App\Support\PasswordRateLimiter;
-use App\Support\PinRateLimiter;
+use App\Support\SecretRateLimiter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +20,7 @@ class ResetDataController extends Controller
             'pin' => ['nullable', 'string', 'regex:/^\d{6}$/'],
         ]);
 
-        PasswordRateLimiter::verifyOrFail(
+        SecretRateLimiter::verifyPasswordOrFail(
             $user,
             $data['password'],
             'password',
@@ -29,7 +28,7 @@ class ResetDataController extends Controller
         );
 
         if (! empty($user->pin)) {
-            PinRateLimiter::verifyOrFail(
+            SecretRateLimiter::verifyPinOrFail(
                 $user,
                 $data['pin'] ?? null,
                 ApiMessages::get('pin_required')

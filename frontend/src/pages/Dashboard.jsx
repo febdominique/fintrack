@@ -8,7 +8,7 @@ import { useI18n } from '../i18n/I18nContext';
 
 const chartColors = ['#38bdf8', '#3b82f6', '#818cf8', '#a855f7', '#06b6d4', '#f59e0b', '#ec4899'];
 
-export default function Dashboard({ data, onAdd, setActive, paydayCycle = 25, notifyBudget80 = true, notifyLowBalance = true }) {
+export default function Dashboard({ data, setActive, paydayCycle = 25, notifyBudget80 = true, notifyLowBalance = true }) {
   const { appT, tr, translateNav, translateCategory, locationId, timezone } = useI18n();
 
   // 1. Rentang siklus gajian aktif (seragam dengan halaman Anggaran & Pengaturan)

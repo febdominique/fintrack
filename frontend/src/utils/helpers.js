@@ -12,7 +12,7 @@ export const CURRENCY_OPTIONS = [
   { code: 'EUR', flag: '🇪🇺', symbol: '€', decimals: 2, threshold: 50, sample: 15500, label: 'EUR — Euro (FR / ES / DE)' },
 ];
 
-export const COUNTRY_TO_CURRENCY = {
+const COUNTRY_TO_CURRENCY = {
   ID: 'IDR',
   US: 'USD',
   CN: 'CNY',

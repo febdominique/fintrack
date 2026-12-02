@@ -95,8 +95,6 @@ export function getWalletLogo(walletName = '') {
   if (/\b(bri|bank rakyat indonesia)\b/.test(name)) return '/logos/bri.png';
   if (/\b(bni|bank negara indonesia)\b/.test(name)) return '/logos/bni.jpg';
   if (/\b(bsi|bank syariah indonesia)\b/.test(name)) return '/logos/bsi.jpg';
-  if (name.includes('ovo') && !name.includes('gopay')) return '/logos/ovo.png';
-  if (name.includes('gopay') && !name.includes('ovo')) return '/logos/gopay.png';
   if (name.includes('ovo')) return '/logos/ovo.png';
   if (name.includes('gopay')) return '/logos/gopay.png';
   if (/\bdana\b/.test(name)) return '/logos/dana.png';

@@ -3302,4 +3302,131 @@ class FinTrackIntegrationTest extends TestCase
             ->assertStatus(422)
             ->assertJsonValidationErrors(['goals']);
     }
+
+    public function test_changing_email_invalidates_old_password_reset_token_and_orphan_token_returns_422(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $plainToken = 'email-change-reset-token-1234567890';
+
+        \Illuminate\Support\Facades\DB::table('password_reset_tokens')->updateOrInsert(
+            ['email' => 'demo@fintrack.local'],
+            [
+                'token' => \Illuminate\Support\Facades\Hash::make($plainToken),
+                'created_at' => now(),
+            ]
+        );
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/profile', [
+                'name' => $user->name,
+                'email' => 'demo-updated@fintrack.local',
+                'current_password' => 'fintrack123',
+            ])
+            ->assertOk();
+
+        $this->assertDatabaseMissing('password_reset_tokens', [
+            'email' => 'demo@fintrack.local',
+        ]);
+
+        $this->postJson('/api/reset-password', [
+            'token' => $plainToken,
+            'email' => 'demo@fintrack.local',
+            'password' => 'newpass1234',
+            'password_confirmation' => 'newpass1234',
+        ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['token']);
+
+        // Token yatim untuk email yang sudah tidak ada di tabel users harus ditolak 422 dan dihapus
+        $orphanToken = 'orphan-reset-token-1234567890';
+        \Illuminate\Support\Facades\DB::table('password_reset_tokens')->updateOrInsert(
+            ['email' => 'ghost@fintrack.local'],
+            [
+                'token' => \Illuminate\Support\Facades\Hash::make($orphanToken),
+                'created_at' => now(),
+            ]
+        );
+
+        $this->postJson('/api/reset-password', [
+            'token' => $orphanToken,
+            'email' => 'ghost@fintrack.local',
+            'password' => 'newpass1234',
+            'password_confirmation' => 'newpass1234',
+        ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['token']);
+
+        $this->assertDatabaseMissing('password_reset_tokens', [
+            'email' => 'ghost@fintrack.local',
+        ]);
+    }
+
+    public function test_login_throttle_shares_quota_between_email_and_username_from_same_ip(): void
+    {
+        for ($i = 0; $i < 3; $i++) {
+            $this->postJson('/api/login', [
+                'login' => 'demo@fintrack.local',
+                'password' => 'wrong-pass',
+            ])->assertStatus(422);
+        }
+
+        for ($i = 0; $i < 2; $i++) {
+            $this->postJson('/api/login', [
+                'login' => 'yogamays',
+                'password' => 'wrong-pass',
+            ])->assertStatus(422);
+        }
+
+        // Percobaan ke-6 via username dari IP yang sama harus langsung terkena 429
+        $this->postJson('/api/login', [
+            'login' => 'yogamays',
+            'password' => 'wrong-pass',
+        ])
+            ->assertStatus(429)
+            ->assertJsonStructure(['message', 'retry_after']);
+    }
+
+    public function test_login_secondary_account_lockout_triggers_across_different_ips_and_clears_on_reset(): void
+    {
+        for ($i = 1; $i <= 20; $i++) {
+            $this->withServerVariables(['REMOTE_ADDR' => "10.0.0.{$i}"])
+                ->postJson('/api/login', [
+                    'login' => 'demo@fintrack.local',
+                    'password' => 'wrong-pass',
+                ])
+                ->assertStatus(422);
+        }
+
+        // IP ke-21 tetap terkunci oleh batas sekunder per akun
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.21'])
+            ->postJson('/api/login', [
+                'login' => 'yogamays',
+                'password' => 'fintrack123',
+            ])
+            ->assertStatus(429)
+            ->assertJsonStructure(['message', 'retry_after']);
+
+        $plainToken = 'unlock-account-token-1234567890';
+        \Illuminate\Support\Facades\DB::table('password_reset_tokens')->updateOrInsert(
+            ['email' => 'demo@fintrack.local'],
+            [
+                'token' => \Illuminate\Support\Facades\Hash::make($plainToken),
+                'created_at' => now(),
+            ]
+        );
+
+        $this->postJson('/api/reset-password', [
+            'token' => $plainToken,
+            'email' => 'demo@fintrack.local',
+            'password' => 'newdemo1234',
+            'password_confirmation' => 'newdemo1234',
+        ])->assertOk();
+
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.22'])
+            ->postJson('/api/login', [
+                'login' => 'demo@fintrack.local',
+                'password' => 'newdemo1234',
+            ])
+            ->assertOk();
+    }
 }

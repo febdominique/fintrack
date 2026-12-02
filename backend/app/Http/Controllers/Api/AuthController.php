@@ -32,6 +32,11 @@ class AuthController extends Controller
         'notify_low_balance',
     ];
 
+    private const LOGIN_IP_MAX_ATTEMPTS = 5;
+    private const LOGIN_IP_DECAY_SECONDS = 60;
+    private const LOGIN_ACCOUNT_MAX_ATTEMPTS = 20;
+    private const LOGIN_ACCOUNT_DECAY_SECONDS = 900;
+
     private static ?string $dummyPasswordHash = null;
 
     public function register(Request $request): JsonResponse
@@ -137,31 +142,47 @@ class AuthController extends Controller
         ]);
 
         $loginTarget = strtolower(trim($data['login']));
-        $throttleKey = Str::lower($loginTarget) . '|' . $request->ip();
-
-        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
-            $seconds = RateLimiter::availableIn($throttleKey);
-
-            return response()->json([
-                'message' => ApiMessages::get('login_throttled', ['seconds' => $seconds]),
-            ], 429);
-        }
-
         $user = User::where(function ($query) use ($loginTarget) {
             $query->where('email', $loginTarget)
                 ->orWhere('username', $loginTarget);
         })->first();
 
+        $ipThrottleKey = ($user ? 'login-user:' . $user->id : 'login-raw:' . $loginTarget) . '|' . $request->ip();
+        if (RateLimiter::tooManyAttempts($ipThrottleKey, self::LOGIN_IP_MAX_ATTEMPTS)) {
+            $seconds = RateLimiter::availableIn($ipThrottleKey);
+
+            return response()->json([
+                'message' => ApiMessages::get('login_throttled', ['seconds' => $seconds]),
+                'retry_after' => $seconds,
+            ], 429);
+        }
+
+        $accountThrottleKey = $user ? self::loginAccountThrottleKey($user) : null;
+        if ($accountThrottleKey && RateLimiter::tooManyAttempts($accountThrottleKey, self::LOGIN_ACCOUNT_MAX_ATTEMPTS)) {
+            $seconds = RateLimiter::availableIn($accountThrottleKey);
+
+            return response()->json([
+                'message' => ApiMessages::get('login_throttled', ['seconds' => $seconds]),
+                'retry_after' => $seconds,
+            ], 429);
+        }
+
         $passwordMatches = Hash::check($data['password'], $user ? $user->password : self::dummyPasswordHash());
         if (! $user || ! $passwordMatches) {
-            RateLimiter::hit($throttleKey, 60);
+            RateLimiter::hit($ipThrottleKey, self::LOGIN_IP_DECAY_SECONDS);
+            if ($accountThrottleKey) {
+                RateLimiter::hit($accountThrottleKey, self::LOGIN_ACCOUNT_DECAY_SECONDS);
+            }
 
             throw ValidationException::withMessages([
                 'login' => [ApiMessages::get('login_invalid')],
             ]);
         }
 
-        RateLimiter::clear($throttleKey);
+        RateLimiter::clear($ipThrottleKey);
+        if ($accountThrottleKey) {
+            RateLimiter::clear($accountThrottleKey);
+        }
 
         return response()->json([
             'user' => $this->userPayload($user),
@@ -272,18 +293,25 @@ class AuthController extends Controller
             }
 
             $user = User::where('email', $email)->first();
-            if ($user) {
-                $user->update(['password' => $data['password']]);
-                // Cabut seluruh token aktif saat password di-reset via email
-                $user->tokens()->delete();
+            if (! $user) {
+                return null;
             }
+
+            $user->update(['password' => $data['password']]);
+            // Cabut seluruh token aktif saat password di-reset via email
+            $user->tokens()->delete();
 
             return $user;
         });
 
-        if ($user) {
-            RateLimiter::clear(PasswordRateLimiter::key($user));
+        if (! $user) {
+            throw ValidationException::withMessages([
+                'token' => [ApiMessages::get('reset_token_invalid')],
+            ]);
         }
+
+        RateLimiter::clear(PasswordRateLimiter::key($user));
+        RateLimiter::clear(self::loginAccountThrottleKey($user));
 
         return response()->json(['message' => ApiMessages::get('password_updated_login')]);
     }
@@ -312,8 +340,9 @@ class AuthController extends Controller
             'current_password' => ['nullable', 'string'],
         ]);
 
+        $oldEmail = strtolower((string) $user->email);
         $newEmail = strtolower(trim($data['email']));
-        $emailChanged = $newEmail !== strtolower((string) $user->email);
+        $emailChanged = $newEmail !== $oldEmail;
 
         if ($emailChanged) {
             PasswordRateLimiter::verifyOrFail(
@@ -333,12 +362,17 @@ class AuthController extends Controller
         }
 
         try {
-            $user->update([
-                'name' => $data['name'],
-                'email' => $newEmail,
-                'phone' => $data['phone'] ?? null,
-                'preferences' => $mergedPreferences,
-            ]);
+            DB::transaction(function () use ($user, $data, $newEmail, $oldEmail, $emailChanged, $mergedPreferences) {
+                $user->update([
+                    'name' => $data['name'],
+                    'email' => $newEmail,
+                    'phone' => $data['phone'] ?? null,
+                    'preferences' => $mergedPreferences,
+                ]);
+                if ($emailChanged) {
+                    DB::table('password_reset_tokens')->where('email', $oldEmail)->delete();
+                }
+            });
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages([
                 'email' => [ApiMessages::get('email_taken')],
@@ -527,6 +561,11 @@ class AuthController extends Controller
             'privacy_mode' => (bool) $user->privacy_mode,
             'preferences' => $user->preferences ?? [],
         ];
+    }
+
+    private static function loginAccountThrottleKey(User $user): string
+    {
+        return 'login-account:' . $user->id;
     }
 
     private static function dummyPasswordHash(): string

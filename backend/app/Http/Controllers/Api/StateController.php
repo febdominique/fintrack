@@ -147,6 +147,7 @@ class StateController extends Controller
 
         $normalizedWallets = [];
         $seenLowerNames = [];
+        $assignedIds = [];
         $payloadWalletIdToLowerName = [];
         foreach ($walletsData as $index => $w) {
             $name = mb_substr(trim($w['name'] ?? ''), 0, 100, 'UTF-8');
@@ -161,16 +162,21 @@ class StateController extends Controller
             }
             $seenLowerNames[$lowerName] = true;
             $walletId = (! empty($w['id']) && is_numeric($w['id'])) ? (int) $w['id'] : null;
-            if ($walletId !== null) {
+            if ($walletId !== null && ! isset($payloadWalletIdToLowerName[$walletId])) {
                 $payloadWalletIdToLowerName[$walletId] = $lowerName;
             }
-            $resolvedId = ($walletId !== null && $existingWallets->has($walletId)) ? $walletId : null;
+            $resolvedId = ($walletId !== null && $existingWallets->has($walletId) && ! isset($assignedIds[$walletId]))
+                ? $walletId
+                : null;
             if ($resolvedId === null && isset($existingByLowerName[$lowerName])) {
                 $candidateId = (int) $existingByLowerName[$lowerName]->id;
-                if (! isset($claimedExplicitIds[$candidateId])) {
+                if (! isset($claimedExplicitIds[$candidateId]) && ! isset($assignedIds[$candidateId])) {
                     $resolvedId = $candidateId;
                     $claimedExplicitIds[$candidateId] = true;
                 }
+            }
+            if ($resolvedId !== null) {
+                $assignedIds[$resolvedId] = true;
             }
             $normalizedWallets[$name] = [
                 'id' => $resolvedId,

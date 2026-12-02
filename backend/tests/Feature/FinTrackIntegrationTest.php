@@ -3429,4 +3429,135 @@ class FinTrackIntegrationTest extends TestCase
             ])
             ->assertOk();
     }
+
+    public function test_updating_password_invalidates_pending_password_reset_token(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $token = $user->createToken('current-device')->plainTextToken;
+        $staleResetToken = 'stale-reset-token-1234567890';
+
+        \Illuminate\Support\Facades\DB::table('password_reset_tokens')->updateOrInsert(
+            ['email' => 'demo@fintrack.local'],
+            [
+                'token' => \Illuminate\Support\Facades\Hash::make($staleResetToken),
+                'created_at' => now(),
+            ]
+        );
+
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->putJson('/api/password', [
+                'current_password' => 'fintrack123',
+                'password' => 'updatedpass123',
+                'password_confirmation' => 'updatedpass123',
+            ])
+            ->assertOk();
+
+        $this->assertDatabaseMissing('password_reset_tokens', [
+            'email' => 'demo@fintrack.local',
+        ]);
+
+        $this->postJson('/api/reset-password', [
+            'token' => $staleResetToken,
+            'email' => 'demo@fintrack.local',
+            'password' => 'hijackedpass123',
+            'password_confirmation' => 'hijackedpass123',
+        ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['token']);
+    }
+
+    public function test_forgot_password_applies_per_email_cooldown_across_ips(): void
+    {
+        $this->withServerVariables(['REMOTE_ADDR' => '10.1.0.1'])
+            ->postJson('/api/forgot-password', ['email' => 'demo@fintrack.local'])
+            ->assertOk();
+
+        $firstRecord = \Illuminate\Support\Facades\DB::table('password_reset_tokens')
+            ->where('email', 'demo@fintrack.local')
+            ->first();
+        $this->assertNotNull($firstRecord);
+
+        // Request kedua dari IP berbeda dalam 60 detik tetap 200 generik tanpa menimpa token pertama
+        $this->withServerVariables(['REMOTE_ADDR' => '10.1.0.2'])
+            ->postJson('/api/forgot-password', ['email' => 'demo@fintrack.local'])
+            ->assertOk();
+
+        $secondRecord = \Illuminate\Support\Facades\DB::table('password_reset_tokens')
+            ->where('email', 'demo@fintrack.local')
+            ->first();
+        $this->assertSame($firstRecord->token, $secondRecord->token);
+    }
+
+    public function test_state_sync_preserves_all_wallets_when_payload_reuses_same_id(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $existingWallet = $user->wallets()->firstOrFail();
+
+        $res = $this->actingAs($user)->putJson('/api/state', [
+            'base_version' => (int) $user->state_version,
+            'allow_empty' => true,
+            'pin' => '123456',
+            'wallets' => [
+                ['id' => $existingWallet->id, 'name' => 'BCA Utama', 'balance' => 100000],
+                ['id' => $existingWallet->id, 'name' => 'Mandiri Cadangan', 'balance' => 250000],
+            ],
+            'transactions' => [],
+            'budgets' => [],
+            'goals' => [],
+        ]);
+
+        $res->assertOk();
+        $names = collect($res->json('wallets'))->pluck('name')->all();
+        $this->assertContains('BCA Utama', $names);
+        $this->assertContains('Mandiri Cadangan', $names);
+        $this->assertCount(2, $names);
+    }
+
+    public function test_cors_config_does_not_allow_localhost_by_default_in_production(): void
+    {
+        $prevAppEnv = $_ENV['APP_ENV'] ?? null;
+        $prevServerAppEnv = $_SERVER['APP_ENV'] ?? null;
+        $prevGetenvAppEnv = getenv('APP_ENV');
+        $prevFrontend = $_ENV['FRONTEND_URL'] ?? null;
+        $prevServerFrontend = $_SERVER['FRONTEND_URL'] ?? null;
+        $prevGetenvFrontend = getenv('FRONTEND_URL');
+
+        try {
+            $_ENV['APP_ENV'] = $_SERVER['APP_ENV'] = 'production';
+            putenv('APP_ENV=production');
+            unset($_ENV['FRONTEND_URL'], $_SERVER['FRONTEND_URL']);
+            putenv('FRONTEND_URL');
+            $prodCors = require base_path('config/cors.php');
+            $this->assertSame([], $prodCors['allowed_origins']);
+
+            $_ENV['APP_ENV'] = $_SERVER['APP_ENV'] = 'local';
+            putenv('APP_ENV=local');
+            $localCors = require base_path('config/cors.php');
+            $this->assertSame(['http://localhost:5173'], $localCors['allowed_origins']);
+        } finally {
+            if ($prevAppEnv === null) {
+                unset($_ENV['APP_ENV']);
+            } else {
+                $_ENV['APP_ENV'] = $prevAppEnv;
+            }
+            if ($prevServerAppEnv === null) {
+                unset($_SERVER['APP_ENV']);
+            } else {
+                $_SERVER['APP_ENV'] = $prevServerAppEnv;
+            }
+            $prevGetenvAppEnv === false ? putenv('APP_ENV') : putenv("APP_ENV={$prevGetenvAppEnv}");
+
+            if ($prevFrontend === null) {
+                unset($_ENV['FRONTEND_URL']);
+            } else {
+                $_ENV['FRONTEND_URL'] = $prevFrontend;
+            }
+            if ($prevServerFrontend === null) {
+                unset($_SERVER['FRONTEND_URL']);
+            } else {
+                $_SERVER['FRONTEND_URL'] = $prevServerFrontend;
+            }
+            $prevGetenvFrontend === false ? putenv('FRONTEND_URL') : putenv("FRONTEND_URL={$prevGetenvFrontend}");
+        }
+    }
 }

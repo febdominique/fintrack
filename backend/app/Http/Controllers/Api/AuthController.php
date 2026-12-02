@@ -35,6 +35,8 @@ class AuthController extends Controller
     private const LOGIN_IP_DECAY_SECONDS = 60;
     private const LOGIN_ACCOUNT_MAX_ATTEMPTS = 20;
     private const LOGIN_ACCOUNT_DECAY_SECONDS = 900;
+    private const FORGOT_EMAIL_MAX_ATTEMPTS = 1;
+    private const FORGOT_EMAIL_DECAY_SECONDS = 60;
 
     private static ?string $dummyPasswordHash = null;
 
@@ -209,8 +211,11 @@ class AuthController extends Controller
 
         $email = strtolower(trim($data['email']));
         $user = User::where('email', $email)->first();
+        $emailThrottleKey = self::forgotEmailThrottleKey($email);
+        $onEmailCooldown = RateLimiter::tooManyAttempts($emailThrottleKey, self::FORGOT_EMAIL_MAX_ATTEMPTS);
 
-        if ($user) {
+        if ($user && ! $onEmailCooldown) {
+            RateLimiter::hit($emailThrottleKey, self::FORGOT_EMAIL_DECAY_SECONDS);
             $token = Str::random(40);
 
             DB::table('password_reset_tokens')->updateOrInsert(
@@ -311,6 +316,7 @@ class AuthController extends Controller
 
         RateLimiter::clear(SecretRateLimiter::passwordKey($user));
         RateLimiter::clear(self::loginAccountThrottleKey($user));
+        RateLimiter::clear(self::forgotEmailThrottleKey($email));
 
         return response()->json(['message' => ApiMessages::get('password_updated_login')]);
     }
@@ -397,12 +403,17 @@ class AuthController extends Controller
             ApiMessages::get('password_mismatch')
         );
 
-        $user->update(['password' => $data['password']]);
+        DB::transaction(function () use ($request, $user, $data) {
+            $user->update(['password' => $data['password']]);
 
-        // Cabut semua sesi/token lain selain token yang sedang digunakan saat ini
-        if ($request->user()->currentAccessToken()) {
-            $user->tokens()->where('id', '!=', $request->user()->currentAccessToken()->id)->delete();
-        }
+            // Cabut semua sesi/token lain selain token yang sedang digunakan saat ini
+            if ($request->user()->currentAccessToken()) {
+                $user->tokens()->where('id', '!=', $request->user()->currentAccessToken()->id)->delete();
+            }
+
+            // Batalkan tautan reset password lama agar tidak bisa menimpa password baru
+            DB::table('password_reset_tokens')->where('email', strtolower((string) $user->email))->delete();
+        });
 
         return response()->json(['message' => ApiMessages::get('password_updated')]);
     }
@@ -565,6 +576,11 @@ class AuthController extends Controller
     private static function loginAccountThrottleKey(User $user): string
     {
         return 'login-account:' . $user->id;
+    }
+
+    private static function forgotEmailThrottleKey(string $email): string
+    {
+        return 'forgot-password-email:' . $email;
     }
 
     private static function dummyPasswordHash(): string

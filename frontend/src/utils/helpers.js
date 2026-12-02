@@ -117,7 +117,7 @@ export function normalizeEditableAmount(val, initialVal = null, currency = money
 }
 
 export function isTransferTx(t) {
-  return String(t?.category || '').trim().toLowerCase() === 'transfer';
+  return typeof t?.transfer_group_id === 'string' && t.transfer_group_id.trim() !== '';
 }
 
 export function isValidIsoDate(iso) {

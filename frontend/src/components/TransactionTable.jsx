@@ -103,7 +103,7 @@ export default function TransactionTable({ transactions, onEdit, onDelete, compa
                 {!compact && (
                   <td className="py-3.5 px-3.5 sm:px-5 text-right">
                     <div className="flex items-center justify-end gap-1.5 opacity-80 group-hover:opacity-100 transition-opacity">
-                      {onEdit && !t.transfer_group_id && (
+                      {onEdit && !isTransfer && (
                         <button
                           onClick={() => onEdit(t)}
                           className="rounded-lg p-2 text-slate-400 hover:bg-cyan-400/15 hover:text-cyan-300 hover:scale-110 active:scale-95 transition-all cursor-pointer"

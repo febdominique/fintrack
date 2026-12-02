@@ -56,10 +56,11 @@ APP_DEBUG=false
 # Harus persis cocok dengan domain + skema HTTPS publik (mis. pilih salah satu: www atau non-www, lalu redirect yang lain di web server)
 APP_URL=https://domainanda.com
 
-# WAJIB disetel jika server berada di balik Reverse Proxy / Cloudflare / Load Balancer SSL
+# Hanya aktifkan jika server berada di balik Reverse Proxy / Cloudflare / Load Balancer SSL
 # agar deteksi skema HTTPS dan IP klien akurat.
-# Isi IP proxy (dipisah koma) atau '*' jika seluruh akses origin hanya lewat proxy tepercaya:
-TRUSTED_PROXIES=*
+# Isi IP proxy (dipisah koma); JANGAN pakai '*' bila origin bisa diakses langsung dari internet
+# karena klien bisa memalsukan header X-Forwarded-For dan membypass rate limiter IP:
+# TRUSTED_PROXIES=127.0.0.1
 
 # Di shared hosting cPanel tanpa Supervisor, gunakan 'sync':
 QUEUE_CONNECTION=sync

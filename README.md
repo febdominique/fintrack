@@ -15,7 +15,7 @@ Dari fondasi awal hingga kondisi siap hosting saat ini, pengembangan FinTrack me
   - Autentikasi **Laravel Sanctum** berbasis *Bearer token* dengan masa berlaku token 7 hari (`config/sanctum.php`).
   - Rate limiting per endpoint sensitif pada `routes/api.php`.
   - Middleware `SecurityHeaders` (`backend/app/Http/Middleware/SecurityHeaders.php`) untuk `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, Content Security Policy ketat (`script-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`), dan HSTS pada koneksi HTTPS.
-  - Konfigurasi `trustHosts()` dan `trustProxies()` di `backend/bootstrap/app.php` serta CORS berbasis `FRONTEND_URL` di `backend/config/cors.php`.
+  - Konfigurasi `trustHosts()` di `backend/bootstrap/app.php`, `TrustProxies::at(...)` di `backend/app/Providers/AppServiceProvider.php`, serta CORS berbasis `FRONTEND_URL` di `backend/config/cors.php`.
   - PIN 6-digit ter-hash hanya untuk Mode Privasi dan aksi destruktif (hapus akun, reset data, pulihkan cadangan).
 
 ### 2. Fitur Inti Pasca-Login
@@ -178,7 +178,7 @@ node --test scripts/test.mjs
 npm run build
 ```
 Hasil verifikasi terakhir:
-- **PHPUnit**: `103 passed` (`806 assertions`).
+- **PHPUnit**: `107 passed` (`821 assertions`).
 - **Frontend**: `check.mjs` lulus (`7 locales + 7 appLocales`), `test.mjs` `19/19` lulus.
 - **Build Produksi (`npm run build`)**: Sukses (`2103 modules transformed`, output di `backend/public/`).
 

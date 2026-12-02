@@ -182,13 +182,14 @@ test('parseTransactionsCsv rejects unknown or typo transaction types with row nu
   );
 });
 
-test('isTransferTx detects Transfer category case-insensitively and backup preserves transfer_group_id', () => {
-  assert.equal(isTransferTx({ category: 'Transfer' }), true);
-  assert.equal(isTransferTx({ category: ' transfer ' }), true);
+test('isTransferTx relies on transfer_group_id (not manual Transfer category) and backup preserves it', () => {
+  const gid = '550e8400-e29b-41d4-a716-446655440000';
+  assert.equal(isTransferTx({ category: 'Transfer', transfer_group_id: gid }), true);
+  assert.equal(isTransferTx({ category: 'Transfer' }), false);
+  assert.equal(isTransferTx({ category: ' transfer ', transfer_group_id: '   ' }), false);
   assert.equal(isTransferTx({ category: 'Makanan' }), false);
   assert.equal(isTransferTx(null), false);
 
-  const gid = '550e8400-e29b-41d4-a716-446655440000';
   const validated = validateBackupPayload({
     wallets: [{ name: 'BCA', balance: 100000 }],
     transactions: [
@@ -253,19 +254,23 @@ test('localTodayStr and getActiveCycleRange respect explicit timeZone', () => {
   assert.equal(idRange.start, '2026-11-27');
 });
 
-test('aggregateCategorySpending merges categories case-insensitively and excludes transfers', () => {
+test('aggregateCategorySpending merges categories case-insensitively and excludes linked transfers only', () => {
   const { spentByKey, categories } = aggregateCategorySpending([
     { type: 'expense', category: 'Makanan', amount: 10000, date: '2026-11-27' },
     { type: 'expense', category: 'makanan', amount: 15000, date: '2026-11-27' },
     { type: 'expense', category: ' MAKANAN ', amount: 5000, date: '2026-11-27' },
-    { type: 'expense', category: 'Transfer', amount: 99999, date: '2026-11-27' },
+    { type: 'expense', category: 'Transfer', amount: 99999, date: '2026-11-27', transfer_group_id: '550e8400-e29b-41d4-a716-446655440000' },
+    { type: 'expense', category: 'Transfer', amount: 20000, date: '2026-11-27' },
     { type: 'income', category: 'Gaji', amount: 500000, date: '2026-11-27' },
   ]);
 
   assert.equal(spentByKey.get('makanan'), 30000);
-  assert.equal(categories.length, 1);
+  assert.equal(spentByKey.get('transfer'), 20000);
+  assert.equal(categories.length, 2);
   assert.equal(categories[0].key, 'Makanan');
   assert.equal(categories[0].value, 30000);
+  assert.equal(categories[1].key, 'Transfer');
+  assert.equal(categories[1].value, 20000);
 });
 
 test('computeWalletStats and money() formatting work with privacy mode and separators', () => {

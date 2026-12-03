@@ -592,6 +592,7 @@
         "txAmountLabel": "Monto de transacción #{idx}",
         "budgetArray": "La lista de presupuestos permite hasta 500 elementos.",
         "budgetCategory": "El presupuesto #{idx} debe tener una categoría válida.",
+        "budgetDuplicate": "Categoría de presupuesto duplicada \"{category}\". Usa una categoría única para cada presupuesto.",
         "budgetLimitLabel": "Límite de presupuesto #{idx}",
         "goalArray": "La lista de metas permite hasta 500 elementos.",
         "goalTitle": "La meta #{idx} debe tener un título válido.",

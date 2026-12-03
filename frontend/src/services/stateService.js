@@ -1,12 +1,12 @@
-import api from './api';
+import api from './api.js';
 
-function extractVersion(res) {
+export function extractVersion(res) {
   const raw = res?.headers?.['x-state-version'];
   const num = Number(raw);
   return Number.isFinite(num) && num > 0 ? num : null;
 }
 
-function unwrapItem(res) {
+export function unwrapItem(res) {
   return res?.data?.data ?? res?.data;
 }
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Lock, Shield } from 'lucide-react';
 import { authService } from '../../services/authService';
 import { apiErrorMessage } from '../../services/api';
@@ -17,6 +17,13 @@ export default function SecurityTab({ user, setUser }) {
   const [pinSaving, setPinSaving] = useState(false);
   const [pinMsg, setPinMsg] = useState('');
   const [pinMsgType, setPinMsgType] = useState('success');
+  const privacyTimerRef = useRef(null);
+  const pinTimerRef = useRef(null);
+
+  useEffect(() => () => {
+    clearTimeout(privacyTimerRef.current);
+    clearTimeout(pinTimerRef.current);
+  }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -24,6 +31,7 @@ export default function SecurityTab({ user, setUser }) {
   }, [user?.id, user?.privacy_mode]);
 
   const handleSavePrivacy = async () => {
+    clearTimeout(privacyTimerRef.current);
     const disablingPrivacyWithPin = Boolean(user?.privacy_mode) && !privacyMode && Boolean(user?.has_pin);
     if (disablingPrivacyWithPin && !/^\d{6}$/.test(privacyVerifyPin)) {
       setPrivacyMsgType('error');
@@ -41,7 +49,8 @@ export default function SecurityTab({ user, setUser }) {
       setPrivacyVerifyPin('');
       setPrivacyMsgType('success');
       setPrivacyMsg(appT.settings.preferences.savedSuccess);
-      setTimeout(() => setPrivacyMsg(''), 3000);
+      clearTimeout(privacyTimerRef.current);
+      privacyTimerRef.current = setTimeout(() => setPrivacyMsg(''), 3000);
     } catch (err) {
       setPrivacyMsgType('error');
       setPrivacyMsg(apiErrorMessage(err, appT.settings.preferences.saveFailed));
@@ -52,6 +61,7 @@ export default function SecurityTab({ user, setUser }) {
 
   const handleUpdatePin = async (e) => {
     e.preventDefault();
+    clearTimeout(pinTimerRef.current);
     if (!pinForm.currentPassword) {
       setPinMsgType('error');
       setPinMsg(appT.settings.security.pinCurrentPwdRequired);
@@ -79,7 +89,8 @@ export default function SecurityTab({ user, setUser }) {
       setPinForm({ currentPassword: '', newPin: '', confirmPin: '' });
       setPinMsgType('success');
       setPinMsg(appT.settings.security.pinUpdated);
-      setTimeout(() => setPinMsg(''), 4000);
+      clearTimeout(pinTimerRef.current);
+      pinTimerRef.current = setTimeout(() => setPinMsg(''), 4000);
     } catch (err) {
       setPinMsgType('error');
       setPinMsg(apiErrorMessage(err, appT.settings.security.pinUpdateFailed));
@@ -89,6 +100,7 @@ export default function SecurityTab({ user, setUser }) {
   };
 
   const handleDisablePin = async () => {
+    clearTimeout(pinTimerRef.current);
     if (!pinForm.currentPassword) {
       setPinMsgType('error');
       setPinMsg(appT.settings.security.pinCurrentPwdRequired);
@@ -102,7 +114,8 @@ export default function SecurityTab({ user, setUser }) {
       setPinForm({ currentPassword: '', newPin: '', confirmPin: '' });
       setPinMsgType('success');
       setPinMsg(appT.settings.security.pinDisabled || 'PIN keamanan berhasil dinonaktifkan.');
-      setTimeout(() => setPinMsg(''), 4000);
+      clearTimeout(pinTimerRef.current);
+      pinTimerRef.current = setTimeout(() => setPinMsg(''), 4000);
     } catch (err) {
       setPinMsgType('error');
       setPinMsg(apiErrorMessage(err, appT.settings.security.pinUpdateFailed));

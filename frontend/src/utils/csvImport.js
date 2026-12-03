@@ -277,3 +277,34 @@ export function parseTransactionsCsv(csvText, existingData = {}, currency = 'IDR
     newWalletCount,
   };
 }
+
+/**
+ * Gabung ulang pratinjau impor CSV terhadap state server terbaru saat konflik versi (409).
+ */
+export function rebaseCsvImportPreview(importPreview, conflictPayload, currency = 'IDR', categoryMap = null, csvErrors = {}) {
+  const nextVersion = Number(conflictPayload?.current_version);
+  const freshState = conflictPayload?.state;
+  if (!importPreview?.isCsv || !freshState || !Number.isFinite(nextVersion) || nextVersion <= 0) {
+    return null;
+  }
+  const rebased = parseTransactionsCsv(
+    importPreview.rawCsvText,
+    freshState,
+    currency,
+    categoryMap,
+    csvErrors
+  );
+  return {
+    nextVersion,
+    nextPreview: {
+      ...importPreview,
+      counts: {
+        wallets: rebased.normalizedData.wallets.length,
+        transactions: rebased.normalizedData.transactions.length,
+        budgets: rebased.normalizedData.budgets.length,
+        goals: rebased.normalizedData.goals.length,
+      },
+      normalizedData: rebased.normalizedData,
+    },
+  };
+}

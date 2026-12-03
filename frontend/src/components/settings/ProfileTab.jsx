@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AlertCircle, Check, CheckCircle2, Lock } from 'lucide-react';
 import { authService } from '../../services/authService';
 import { apiErrorMessage } from '../../services/api';
@@ -22,6 +22,13 @@ export default function ProfileTab({ user, setUser }) {
   const [passwordMsg, setPasswordMsg] = useState('');
   const [passwordMsgType, setPasswordMsgType] = useState('success');
   const [passwordSaving, setPasswordSaving] = useState(false);
+  const profileTimerRef = useRef(null);
+  const passwordTimerRef = useRef(null);
+
+  useEffect(() => () => {
+    clearTimeout(profileTimerRef.current);
+    clearTimeout(passwordTimerRef.current);
+  }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -40,6 +47,7 @@ export default function ProfileTab({ user, setUser }) {
   const handleSaveProfile = async (e) => {
     e.preventDefault();
     if (profileSaving) return;
+    clearTimeout(profileTimerRef.current);
     if (isEmailChanged && !profileCurrentPassword) {
       setProfileNotice({ type: 'error', text: appT.settings.profile.currentPwdRequiredAlert });
       return;
@@ -61,7 +69,8 @@ export default function ProfileTab({ user, setUser }) {
       if (setUser) setUser(updated);
       setProfileCurrentPassword('');
       setProfileNotice({ type: 'success', text: appT.settings.profile.savedSuccess });
-      setTimeout(() => setProfileNotice((prev) => (prev?.type === 'success' ? null : prev)), 3000);
+      clearTimeout(profileTimerRef.current);
+      profileTimerRef.current = setTimeout(() => setProfileNotice((prev) => (prev?.type === 'success' ? null : prev)), 3000);
     } catch (err) {
       setProfileNotice({ type: 'error', text: apiErrorMessage(err, appT.settings.profile.saveFailed) });
     } finally {
@@ -72,6 +81,7 @@ export default function ProfileTab({ user, setUser }) {
   const handleUpdatePassword = async (e) => {
     e.preventDefault();
     if (passwordSaving) return;
+    clearTimeout(passwordTimerRef.current);
     if (!passwordForm.newPass || passwordForm.newPass !== passwordForm.confirm) {
       setPasswordMsgType('error');
       setPasswordMsg(appT.settings.password.mismatchMsg);
@@ -87,13 +97,14 @@ export default function ProfileTab({ user, setUser }) {
       setPasswordMsgType('success');
       setPasswordMsg(appT.settings.password.successMsg);
       setPasswordForm({ old: '', newPass: '', confirm: '' });
+      clearTimeout(passwordTimerRef.current);
+      passwordTimerRef.current = setTimeout(() => setPasswordMsg(''), 4000);
     } catch (err) {
       setPasswordMsgType('error');
       setPasswordMsg(apiErrorMessage(err, appT.settings.password.failedMsg));
     } finally {
       setPasswordSaving(false);
     }
-    setTimeout(() => setPasswordMsg(''), 4000);
   };
 
   return (

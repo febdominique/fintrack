@@ -592,6 +592,7 @@
         "txAmountLabel": "Montant de transaction #{idx}",
         "budgetArray": "La liste des budgets accepte jusqu'à 500 éléments.",
         "budgetCategory": "Le budget #{idx} doit avoir une catégorie valide.",
+        "budgetDuplicate": "Catégorie de budget en double « {category} ». Utilisez une catégorie unique pour chaque budget.",
         "budgetLimitLabel": "Plafond du budget #{idx}",
         "goalArray": "La liste des objectifs accepte jusqu'à 500 éléments.",
         "goalTitle": "L'objectif #{idx} doit avoir un titre valide.",

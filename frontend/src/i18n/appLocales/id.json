@@ -601,6 +601,7 @@
         "txAmountLabel": "Nominal transaksi #{idx}",
         "budgetArray": "Daftar anggaran harus berupa array maksimal 500 item.",
         "budgetCategory": "Anggaran #{idx} harus memiliki kategori yang valid.",
+        "budgetDuplicate": "Kategori anggaran \"{category}\" duplikat. Gunakan kategori unik untuk setiap anggaran.",
         "budgetLimitLabel": "Batas anggaran #{idx}",
         "goalArray": "Daftar target tabungan harus berupa array maksimal 500 item.",
         "goalTitle": "Target #{idx} harus memiliki judul yang valid.",

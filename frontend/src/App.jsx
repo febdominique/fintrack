@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, startTransition, useState, useEffect, useRef, useCallback } from 'react';
+import React, { Suspense, lazy, startTransition, useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import Sidebar from "./components/Sidebar";
 import TransactionForm from "./components/TransactionForm";
 import { authService } from "./services/authService";
@@ -138,11 +138,13 @@ export default function App() {
   }, []);
 
   // Sinkronkan preferensi format mata uang & privasi ke formatter global
-  setMoneyConfig({
-    currency: user?.currency || 'IDR',
-    numberFormat: user?.preferences?.number_format || 'dot',
-    privacyMode: Boolean(user?.privacy_mode),
-  });
+  useLayoutEffect(() => {
+    setMoneyConfig({
+      currency: user?.currency || 'IDR',
+      numberFormat: user?.preferences?.number_format || 'dot',
+      privacyMode: Boolean(user?.privacy_mode),
+    });
+  }, [user?.currency, user?.preferences?.number_format, user?.privacy_mode]);
 
   // Sinkronkan tombol Back/Forward browser dengan halaman aktif
   useEffect(() => {

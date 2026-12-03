@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Bell, DollarSign, Globe, PieChart } from 'lucide-react';
 import {
   CURRENCY_OPTIONS,
@@ -28,6 +28,9 @@ export default function PreferencesTab({ user, setUser, data }) {
   const [prefsSaving, setPrefsSaving] = useState(false);
   const [prefsMsg, setPrefsMsg] = useState('');
   const [prefsMsgType, setPrefsMsgType] = useState('success');
+  const msgTimerRef = useRef(null);
+
+  useEffect(() => () => clearTimeout(msgTimerRef.current), []);
 
   useEffect(() => {
     if (!user) return;
@@ -66,6 +69,7 @@ export default function PreferencesTab({ user, setUser, data }) {
   ), [data.transactions, activeCycleRange]);
 
   const handleSavePreferences = async () => {
+    clearTimeout(msgTimerRef.current);
     const paydayNum = Number(paydayCycle);
     if (!Number.isInteger(paydayNum) || paydayNum < 1 || paydayNum > 31) {
       setPrefsMsgType('error');
@@ -95,7 +99,8 @@ export default function PreferencesTab({ user, setUser, data }) {
       if (setUser) setUser(updated);
       setPrefsMsgType('success');
       setPrefsMsg(appT.settings.preferences.savedSuccess);
-      setTimeout(() => setPrefsMsg(''), 3000);
+      clearTimeout(msgTimerRef.current);
+      msgTimerRef.current = setTimeout(() => setPrefsMsg(''), 3000);
     } catch (err) {
       setPrefsMsgType('error');
       setPrefsMsg(apiErrorMessage(err, appT.settings.preferences.saveFailed));

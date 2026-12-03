@@ -592,6 +592,7 @@
         "txAmountLabel": "交易 #{idx} 金额",
         "budgetArray": "预算列表必须是最多包含 500 项的数组。",
         "budgetCategory": "预算 #{idx} 必须具有有效分类。",
+        "budgetDuplicate": "预算分类“{category}”重复。请为每个预算使用唯一分类。",
         "budgetLimitLabel": "预算 #{idx} 上限",
         "goalArray": "储蓄目标列表必须是最多包含 500 项的数组。",
         "goalTitle": "目标 #{idx} 必须具有有效标题。",

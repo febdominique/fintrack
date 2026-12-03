@@ -77,14 +77,21 @@ export function validateBackupPayload(parsed, v = {}) {
   if (!Array.isArray(budgetSource) || budgetSource.length > 500) {
     throw new Error(v.budgetArray || 'Daftar anggaran tidak valid.');
   }
+  const seenBudgetCategories = new Set();
   const budgets = budgetSource.map((b, idx) => {
     if (!b || typeof b !== 'object' || typeof b.category !== 'string' || !b.category.trim()) {
       throw new Error(formatMessage(v.budgetCategory || 'Kategori anggaran #{idx} tidak valid.', { idx: idx + 1 }));
     }
+    const category = b.category.trim().slice(0, 80);
+    const lowerCategory = category.toLowerCase();
+    if (seenBudgetCategories.has(lowerCategory)) {
+      throw new Error(formatMessage(v.budgetDuplicate || 'Kategori anggaran "{category}" duplikat.', { idx: idx + 1, category }));
+    }
+    seenBudgetCategories.add(lowerCategory);
     const rawLimit = b.limit ?? b.limit_amount ?? 0;
     return {
       ...(b.id !== undefined ? { id: b.id } : {}),
-      category: b.category.trim().slice(0, 80),
+      category,
       limit: checkFinite(rawLimit, formatMessage(v.budgetLimitLabel || 'Limit anggaran #{idx}', { idx: idx + 1 }), 0.01),
     };
   });

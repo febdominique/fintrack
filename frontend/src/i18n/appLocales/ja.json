@@ -592,6 +592,7 @@
         "txAmountLabel": "取引 #{idx} 金額",
         "budgetArray": "予算一覧は最大 500 件の配列である必要があります。",
         "budgetCategory": "予算 #{idx} には有効なカテゴリが必要です。",
+        "budgetDuplicate": "予算カテゴリ「{category}」が重複しています。各予算には一意のカテゴリを使用してください。",
         "budgetLimitLabel": "予算 #{idx} 上限",
         "goalArray": "貯蓄目標一覧は最大 500 件の配列である必要があります。",
         "goalTitle": "目標 #{idx} には有効なタイトルが必要です。",

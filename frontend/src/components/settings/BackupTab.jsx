@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertCircle, CheckCircle2, Download, FileSpreadsheet, RefreshCw, Trash2, Upload, X } from 'lucide-react';
 import { localTodayStr } from '../../utils/helpers';
-import { parseTransactionsCsv } from '../../utils/csvImport';
+import { parseTransactionsCsv, rebaseCsvImportPreview } from '../../utils/csvImport';
 import { validateBackupPayload } from '../../utils/backupValidation';
 import { authService } from '../../services/authService';
 import { stateService } from '../../services/stateService';
@@ -176,35 +176,30 @@ export default function BackupTab({ data, stateVersion, user, onStateReplaced, o
           onStateReplaced(freshState);
         }
         if (importPreview.isCsv) {
-          if (!freshState) {
-            setImportPreview(null);
-            setImportBaseVersion(null);
-            setImportPin('');
-            setImportPinError('');
-            setBackupNotice({
-              type: 'error',
-              text: apiErrorMessage(err, appT.api?.saveServerFailed || appT.settings.backup.pinMismatch),
-            });
-            return;
-          }
           try {
-            const rebased = parseTransactionsCsv(
-              importPreview.rawCsvText,
-              freshState,
+            const rebasedResult = rebaseCsvImportPreview(
+              importPreview,
+              err.response.data,
               user?.currency || 'IDR',
               appT.categories,
               appT.settings.backup.csvErrors
             );
-            setImportBaseVersion(err.response.data.current_version);
+            if (!rebasedResult) {
+              setImportPreview(null);
+              setImportBaseVersion(null);
+              setImportPin('');
+              setImportPinError('');
+              setBackupNotice({
+                type: 'error',
+                text: apiErrorMessage(err, appT.api?.saveServerFailed || appT.settings.backup.pinMismatch),
+              });
+              return;
+            }
+            setImportBaseVersion(rebasedResult.nextVersion);
             setImportPreview((prev) => (prev ? {
               ...prev,
-              counts: {
-                wallets: rebased.normalizedData.wallets.length,
-                transactions: rebased.normalizedData.transactions.length,
-                budgets: rebased.normalizedData.budgets.length,
-                goals: rebased.normalizedData.goals.length,
-              },
-              normalizedData: rebased.normalizedData,
+              counts: rebasedResult.nextPreview.counts,
+              normalizedData: rebasedResult.nextPreview.normalizedData,
             } : prev));
             setImportPinError(
               appT.settings.backup.conflictCsvRebased

@@ -592,6 +592,7 @@
         "txAmountLabel": "Betrag der Transaktion #{idx}",
         "budgetArray": "Die Budgetliste darf maximal 500 Einträge enthalten.",
         "budgetCategory": "Budget #{idx} benötigt eine gültige Kategorie.",
+        "budgetDuplicate": "Doppelte Budgetkategorie \"{category}\". Verwenden Sie für jedes Budget eine eindeutige Kategorie.",
         "budgetLimitLabel": "Limit von Budget #{idx}",
         "goalArray": "Die Zielliste darf maximal 500 Einträge enthalten.",
         "goalTitle": "Sparziel #{idx} benötigt einen gültigen Titel.",

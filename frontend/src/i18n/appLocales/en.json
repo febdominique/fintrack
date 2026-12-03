@@ -601,6 +601,7 @@
         "txAmountLabel": "Transaction #{idx} amount",
         "budgetArray": "Budgets list must be an array of up to 500 items.",
         "budgetCategory": "Budget #{idx} must have a valid category.",
+        "budgetDuplicate": "Duplicate budget category \"{category}\". Use a unique category for each budget.",
         "budgetLimitLabel": "Budget #{idx} limit",
         "goalArray": "Savings goals list must be an array of up to 500 items.",
         "goalTitle": "Goal #{idx} must have a valid title.",

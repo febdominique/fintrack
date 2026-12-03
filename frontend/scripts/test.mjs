@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { parseTransactionsCsv } from '../src/utils/csvImport.js';
+import { parseTransactionsCsv, rebaseCsvImportPreview } from '../src/utils/csvImport.js';
 import { COUNTRY_WALLET_PRESETS, EWALLET_KEYWORDS, classifyWalletCategory, getWalletLogo } from '../src/utils/constants.js';
 import {
   getActiveCycleRange,
@@ -21,6 +21,7 @@ import { validateBackupPayload } from '../src/utils/backupValidation.js';
 import { apiErrorMessage, setActiveApiMessages } from '../src/services/api.js';
 import api from '../src/services/api.js';
 import { authService } from '../src/services/authService.js';
+import { stateService, extractVersion, unwrapItem } from '../src/services/stateService.js';
 
 const EN_CATEGORIES = {
   Makanan: 'Food',
@@ -661,4 +662,130 @@ test('authService.logout propagates server/network errors and clears local user 
     api.post = prevPost;
     globalThis.localStorage = prevStorage;
   }
+});
+
+test('validateBackupPayload rejects duplicate budget categories case-insensitively', () => {
+  assert.throws(
+    () => validateBackupPayload({
+      wallets: [{ name: 'Utama', balance: 0 }],
+      budgets: [
+        { category: 'Makanan', limit: 500000 },
+        { category: '  makanan  ', limit: 750000 },
+      ],
+    }),
+    /duplikat/i
+  );
+
+  assert.throws(
+    () => validateBackupPayload(
+      {
+        wallets: [{ name: 'Main', balance: 0 }],
+        budgets: [
+          { category: 'Food', limit: 100 },
+          { category: 'food', limit: 200 },
+        ],
+      },
+      { budgetDuplicate: 'Duplicate budget "{category}" at #{idx}.' }
+    ),
+    /Duplicate budget "food" at #2\./
+  );
+
+  const ok = validateBackupPayload({
+    wallets: [{ name: 'Utama', balance: 0 }],
+    budgets: [
+      { category: ' Makanan ', limit: 500000 },
+      { category: 'Transportasi', limit_amount: 300000 },
+    ],
+  });
+  assert.deepEqual(ok.budgets, [
+    { category: 'Makanan', limit: 500000 },
+    { category: 'Transportasi', limit: 300000 },
+  ]);
+});
+
+test('stateService helpers extractVersion and unwrapItem normalize API responses', async () => {
+  assert.equal(extractVersion({ headers: { 'x-state-version': '7' } }), 7);
+  assert.equal(extractVersion({ headers: { 'x-state-version': 12 } }), 12);
+  assert.equal(extractVersion({ headers: { 'x-state-version': '0' } }), null);
+  assert.equal(extractVersion({ headers: { 'x-state-version': '-3' } }), null);
+  assert.equal(extractVersion({ headers: { 'x-state-version': 'invalid' } }), null);
+  assert.equal(extractVersion({ headers: {} }), null);
+  assert.equal(extractVersion(null), null);
+
+  assert.deepEqual(unwrapItem({ data: { data: { id: 1, title: 'Kopi' } } }), { id: 1, title: 'Kopi' });
+  assert.deepEqual(unwrapItem({ data: { id: 2, name: 'BCA' } }), { id: 2, name: 'BCA' });
+  assert.equal(unwrapItem(undefined), undefined);
+
+  const prevPost = api.post;
+  try {
+    api.post = async () => ({
+      data: { data: { id: 99, title: 'Bonus' } },
+      headers: { 'x-state-version': '15' },
+    });
+    const created = await stateService.createTransaction({ title: 'Bonus' });
+    assert.deepEqual(created, { item: { id: 99, title: 'Bonus' }, stateVersion: 15 });
+  } finally {
+    api.post = prevPost;
+  }
+});
+
+test('rebaseCsvImportPreview re-merges CSV rows onto fresh server state on 409 conflict', () => {
+  const rawCsvText = [
+    'Tanggal,Judul,Kategori,Tipe,Nominal,Dompet',
+    '2026-12-01,Kopi,Makanan,Pengeluaran,25.000,BCA',
+    '2026-12-02,Ojek,Transportasi,Pengeluaran,15.000,GoPay',
+  ].join('\n');
+
+  const initialPreview = {
+    isCsv: true,
+    rawCsvText,
+    fileName: 'import.csv (+2 CSV)',
+    exportedAt: null,
+    counts: { wallets: 2, transactions: 2, budgets: 0, goals: 0 },
+    normalizedData: { wallets: [], transactions: [], budgets: [], goals: [] },
+  };
+
+  const freshServerState = {
+    wallets: [{ id: 1, name: 'BCA', balance: 100000 }],
+    transactions: [{ id: 50, title: 'Gaji Sesi Lain', type: 'income', category: 'Gaji', amount: 5000000, wallet_id: 1, wallet: 'BCA', date: '2026-12-01' }],
+    budgets: [{ id: 10, category: 'Makanan', limit: 1000000 }],
+    goals: [{ id: 20, title: 'Dana Darurat', target: 10000000, current: 2000000 }],
+  };
+
+  const rebased = rebaseCsvImportPreview(
+    initialPreview,
+    { current_version: 9, state: freshServerState },
+    'IDR',
+    EN_CATEGORIES
+  );
+
+  assert.equal(rebased.nextVersion, 9);
+  assert.equal(rebased.nextPreview.fileName, 'import.csv (+2 CSV)');
+  assert.deepEqual(rebased.nextPreview.counts, { wallets: 2, transactions: 3, budgets: 1, goals: 1 });
+  assert.equal(rebased.nextPreview.normalizedData.transactions[0].wallet_id, 1);
+  assert.equal(rebased.nextPreview.normalizedData.transactions[2].title, 'Gaji Sesi Lain');
+  assert.equal(rebased.nextPreview.normalizedData.wallets[1].name, 'GoPay');
+
+  // Missing state, invalid version, or non-CSV preview returns null
+  assert.equal(rebaseCsvImportPreview(initialPreview, { current_version: 9 }, 'IDR'), null);
+  assert.equal(rebaseCsvImportPreview(initialPreview, { current_version: 0, state: freshServerState }, 'IDR'), null);
+  assert.equal(rebaseCsvImportPreview({ ...initialPreview, isCsv: false }, { current_version: 9, state: freshServerState }, 'IDR'), null);
+
+  // Exceeding 5000 tx limit after rebasing onto fresh state throws
+  const fullServerState = {
+    wallets: [{ id: 1, name: 'BCA', balance: 0 }],
+    transactions: Array.from({ length: 4999 }, () => ({
+      title: 'Existing',
+      type: 'expense',
+      category: 'Makanan',
+      amount: 1000,
+      date: '2026-12-01',
+    })),
+    budgets: [],
+    goals: [],
+  };
+  assert.throws(
+    () => rebaseCsvImportPreview(initialPreview, { current_version: 10, state: fullServerState }, 'IDR'),
+    /5\.000/
+  );
 });

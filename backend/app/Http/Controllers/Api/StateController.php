@@ -546,13 +546,18 @@ class StateController extends Controller
         }
         $budgetsUpsertData = [];
         $incomingLowerCategories = [];
-        foreach ($budgetsData as $b) {
+        foreach ($budgetsData as $index => $b) {
             $cat = trim($b['category'] ?? '');
             if ($cat === '') {
                 continue;
             }
             $cleanCat = mb_substr($cat, 0, 80, 'UTF-8');
             $lowerCat = mb_strtolower($cleanCat);
+            if (isset($incomingLowerCategories[$lowerCat])) {
+                throw ValidationException::withMessages([
+                    "budgets.{$index}.category" => [ApiMessages::get('budget_duplicate_payload', ['category' => $cleanCat])],
+                ]);
+            }
             if (isset($existingBudgetsByLower[$lowerCat]) && $existingBudgetsByLower[$lowerCat]->category !== $cleanCat) {
                 $user->budgets()->where('id', $existingBudgetsByLower[$lowerCat]->id)->update(['category' => $cleanCat]);
             }

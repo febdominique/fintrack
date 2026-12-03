@@ -78,7 +78,6 @@ api.interceptors.response.use(
       try {
         hadUser = Boolean(localStorage.getItem('fintrack_user'));
         localStorage.removeItem('fintrack_user');
-        localStorage.removeItem('fintrack_token');
       } catch {
         // abaikan bila storage tidak tersedia
       }

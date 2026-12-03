@@ -15,7 +15,7 @@ class TransactionValidation
     public const MAX_AMOUNT = 999999999999;
 
     /** Aturan dasar field transaksi bersama untuk CRUD dan State sync. */
-    public static function fieldRules(string $prefix = '', bool $requireAll = true): array
+    public static function fieldRules(string $prefix = '', bool $requireAll = true, int|float $minAmount = self::MIN_AMOUNT): array
     {
         $presence = $requireAll ? 'required' : 'required_with:transactions.*';
 
@@ -23,15 +23,15 @@ class TransactionValidation
             "{$prefix}title" => [$presence, 'string', 'max:150'],
             "{$prefix}type" => [$presence, Rule::in(['income', 'expense'])],
             "{$prefix}category" => [$presence, 'string', 'max:80'],
-            "{$prefix}amount" => [$presence, 'numeric', 'min:' . self::MIN_AMOUNT, 'max:' . self::MAX_AMOUNT],
+            "{$prefix}amount" => [$presence, 'numeric', 'min:' . $minAmount, 'max:' . self::MAX_AMOUNT],
             "{$prefix}date" => [$requireAll ? 'required' : 'nullable', 'date_format:Y-m-d'],
         ];
     }
 
     /** Aturan validasi endpoint POST/PUT /api/transactions. */
-    public static function singleRules(int $userId): array
+    public static function singleRules(int $userId, int|float $minAmount = self::MIN_AMOUNT): array
     {
-        return array_merge(self::fieldRules(), [
+        return array_merge(self::fieldRules('', true, $minAmount), [
             'wallet_id' => [
                 'required', 'integer',
                 Rule::exists('wallets', 'id')->where('user_id', $userId),

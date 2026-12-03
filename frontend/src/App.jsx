@@ -76,6 +76,10 @@ export default function App() {
   const [pendingResetLink, setPendingResetLink] = useState(false);
   const latestDataRef = useRef(data);
   latestDataRef.current = data;
+  const stateVersionRef = useRef(stateVersion);
+  stateVersionRef.current = stateVersion;
+  const userRef = useRef(user);
+  userRef.current = user;
   
   const [showForm, setShowForm] = useState(false);
   const [editingTransaction, setEditingTransaction] = useState(null);
@@ -116,6 +120,7 @@ export default function App() {
     setPendingDeleteTx(null);
     setDeletingTx(false);
     setSyncStatus('idle');
+    stateVersionRef.current = 1;
     setStateVersion(1);
     setServerErrorNotice(null);
   };
@@ -163,21 +168,34 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [active]);
 
-  const loadUserState = useCallback(async () => {
-    setLoadingData(true);
-    setLoadError(null);
+  const loadUserState = useCallback(async ({ background = false } = {}) => {
+    const isBackground = background === true;
+    const expectedUserId = userRef.current?.id;
+    if (!isBackground) {
+      setLoadingData(true);
+      setLoadError(null);
+    }
     try {
       const serverData = await stateService.load();
-      setStateVersion(serverData.state_version || 1);
+      const nextVersion = serverData.state_version || 1;
+      if (isBackground && (userRef.current?.id !== expectedUserId || nextVersion < stateVersionRef.current)) {
+        return;
+      }
+      stateVersionRef.current = nextVersion;
+      setStateVersion(nextVersion);
       latestDataRef.current = serverData;
       setDataState(serverData);
       setSyncStatus('saved');
       setServerErrorNotice(null);
     } catch (err) {
-      setLoadError(apiErrorMessage(err, appT.api?.loadServerFailed || 'Gagal memuat data dari server. Periksa koneksi internet lalu coba lagi.'));
-      setSyncStatus('idle');
+      if (!isBackground) {
+        setLoadError(apiErrorMessage(err, appT.api?.loadServerFailed || 'Gagal memuat data dari server. Periksa koneksi internet lalu coba lagi.'));
+        setSyncStatus('idle');
+      }
     } finally {
-      setLoadingData(false);
+      if (!isBackground) {
+        setLoadingData(false);
+      }
     }
   }, [appT.api?.loadServerFailed]);
 
@@ -204,7 +222,9 @@ export default function App() {
     stateService.load()
       .then((serverData) => {
         if (cancelled) return;
-        setStateVersion(serverData.state_version || 1);
+        const nextVersion = serverData.state_version || 1;
+        stateVersionRef.current = nextVersion;
+        setStateVersion(nextVersion);
         latestDataRef.current = serverData;
         setDataState(serverData);
         setSyncStatus('saved');
@@ -238,6 +258,7 @@ export default function App() {
 
   const handleStateReplaced = (freshState) => {
     if (freshState?.state_version) {
+      stateVersionRef.current = freshState.state_version;
       setStateVersion(freshState.state_version);
     }
     latestDataRef.current = freshState;
@@ -248,14 +269,21 @@ export default function App() {
   };
 
   const commitGranularState = (updaterFn, newVersion = null) => {
+    const prevVersion = stateVersionRef.current;
     const currentData = latestDataRef.current;
     const next = updaterFn(currentData);
     const syncedNext = newVersion ? { ...next, state_version: newVersion } : next;
-    if (newVersion) setStateVersion(newVersion);
+    if (newVersion) {
+      stateVersionRef.current = newVersion;
+      setStateVersion(newVersion);
+    }
     latestDataRef.current = syncedNext;
     setDataState(syncedNext);
     setSyncStatus('saved');
     setServerErrorNotice(null);
+    if (newVersion && newVersion > prevVersion + 1) {
+      loadUserState({ background: true });
+    }
   };
 
   const runGranularAction = async (actionFn) => {

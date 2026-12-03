@@ -92,7 +92,7 @@ class TransactionController extends Controller
                 'transfer' => [ApiMessages::get('transfer_edit_not_allowed')],
             ]);
         }
-        $data = $this->validated($request);
+        $data = $this->validated($request, true);
 
         DB::transaction(function () use ($request, $transaction, $data) {
             $transaction->update($data);
@@ -122,7 +122,7 @@ class TransactionController extends Controller
         return response()->json(null, 204);
     }
 
-    private function validated(Request $request): array
+    private function validated(Request $request, bool $allowLegacyDecimals = false): array
     {
         if (! $request->filled('wallet_id') && $request->filled('wallet')) {
             $walletName = mb_strtolower(trim((string) $request->input('wallet')));
@@ -137,11 +137,16 @@ class TransactionController extends Controller
             $request->merge(['wallet_id' => $matched->id]);
         }
 
+        $currency = $allowLegacyDecimals ? null : $request->user()->currency;
+        $minAmount = $allowLegacyDecimals
+            ? TransactionValidation::MIN_AMOUNT
+            : MoneyAmount::minPositive($currency);
+
         $validated = $request->validate(
-            TransactionValidation::singleRules((int) $request->user()->id)
+            TransactionValidation::singleRules((int) $request->user()->id, $minAmount)
         );
 
-        $validated['amount'] = MoneyAmount::round($validated['amount']);
+        $validated['amount'] = MoneyAmount::round($validated['amount'], $currency);
 
         return $validated;
     }

@@ -2734,6 +2734,7 @@ class FinTrackIntegrationTest extends TestCase
     public function test_transaction_and_state_share_the_same_minimum_amount_validation(): void
     {
         $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $user->update(['currency' => 'USD']);
         $wallet = $user->wallets()->firstOrFail();
 
         // Nominal 0.001 ditolak (422) di kedua endpoint
@@ -3803,5 +3804,90 @@ class FinTrackIntegrationTest extends TestCase
         $this->assertDatabaseMissing('transactions', ['id' => $outTx['id']]);
         $this->assertDatabaseMissing('transactions', ['id' => $inTx['id']]);
         $this->assertDatabaseCount('transactions', count($withoutOldPair) + 2);
+    }
+
+    public function test_idr_transaction_store_enforces_currency_decimals_while_update_preserves_legacy_decimals(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->first();
+        $wallet = $user->wallets()->first();
+
+        // 1. User IDR: POST /api/transactions menolak nominal < 1
+        $this->actingAs($user, 'sanctum')->postJson('/api/transactions', [
+            'title' => 'Sub-unit IDR',
+            'type' => 'expense',
+            'category' => 'Makanan',
+            'amount' => 0.5,
+            'wallet_id' => $wallet->id,
+            'date' => '2026-11-30',
+        ])->assertStatus(422)->assertJsonValidationErrors(['amount']);
+
+        // 2. User IDR: POST /api/transactions membulatkan nominal desimal ke integer
+        $created = $this->actingAs($user, 'sanctum')->postJson('/api/transactions', [
+            'title' => 'Kopi Desimal',
+            'type' => 'expense',
+            'category' => 'Makanan',
+            'amount' => 12345.6,
+            'wallet_id' => $wallet->id,
+            'date' => '2026-11-30',
+        ]);
+        $created->assertCreated()->assertJsonPath('data.amount', 12346);
+        $this->assertDatabaseHas('transactions', [
+            'id' => $created->json('data.id'),
+            'amount' => 12346,
+        ]);
+
+        // 3. User IDR: PUT /api/transactions/{id} tetap izinkan nominal desimal/sub-unit legacy
+        $legacyTx = $user->transactions()->create([
+            'wallet_id' => $wallet->id,
+            'title' => 'Transaksi Legacy USD',
+            'type' => 'expense',
+            'category' => 'Makanan',
+            'amount' => 0.45,
+            'date' => '2026-11-29',
+        ]);
+
+        $this->actingAs($user->fresh(), 'sanctum')->putJson("/api/transactions/{$legacyTx->id}", [
+            'title' => 'Transaksi Legacy Diedit',
+            'type' => 'expense',
+            'category' => 'Makanan',
+            'amount' => 0.75,
+            'wallet_id' => $wallet->id,
+            'date' => '2026-11-29',
+        ])->assertOk()->assertJsonPath('data.amount', 0.75);
+
+        // 4. User USD tetap boleh menyimpan nominal desimal < 1
+        $user->update(['currency' => 'USD']);
+        $this->actingAs($user->fresh(), 'sanctum')->postJson('/api/transactions', [
+            'title' => 'USD Cents',
+            'type' => 'expense',
+            'category' => 'Makanan',
+            'amount' => 0.55,
+            'wallet_id' => $wallet->id,
+            'date' => '2026-11-30',
+        ])->assertCreated()->assertJsonPath('data.amount', 0.55);
+    }
+
+    public function test_state_sync_rejects_duplicate_budget_categories_case_insensitively(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->first();
+        $state = $this->actingAs($user, 'sanctum')->getJson('/api/state')->assertOk()->json();
+        $initialVersion = (int) $state['state_version'];
+
+        $res = $this->actingAs($user->fresh(), 'sanctum')->putJson('/api/state', [
+            'base_version' => $initialVersion,
+            'pin' => '123456',
+            'wallets' => $state['wallets'],
+            'transactions' => $state['transactions'],
+            'budgets' => [
+                ['category' => 'Makanan', 'limit' => 2000000],
+                ['category' => '  makanan  ', 'limit' => 3000000],
+            ],
+            'goals' => $state['goals'],
+        ]);
+
+        $res->assertStatus(422)
+            ->assertJsonValidationErrors(['budgets.1.category']);
+
+        $this->assertSame($initialVersion, (int) $user->fresh()->state_version);
     }
 }

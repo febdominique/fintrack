@@ -26,7 +26,6 @@ export const authService = {
       // abaikan: sesi mungkin sudah tidak valid
     }
     localStorage.removeItem('fintrack_user');
-    localStorage.removeItem('fintrack_token');
   },
 
   async me(options = {}) {
@@ -79,7 +78,6 @@ export const authService = {
     if (pin) payload.pin = pin;
     const res = await api.delete('/account', { data: payload });
     localStorage.removeItem('fintrack_user');
-    localStorage.removeItem('fintrack_token');
     return res.data;
   },
 };

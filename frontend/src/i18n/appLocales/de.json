@@ -1,15 +1,10 @@
 {
   "common": {
     "loading": "Wird geladen...",
-    "loadingData": "Daten werden vom Server geladen...",
     "loadingPage": "Seite wird geladen...",
-    "loadingDashboard": "Dashboard wird geladen...",
-    "loadingWallets": "Konten werden geladen...",
     "cancel": "Abbrechen",
-    "save": "Speichern",
     "saving": "Speichern...",
     "close": "Schließen",
-    "all": "Alle",
     "clearSearch": "Suche löschen",
     "userFallback": "FinTrack-Benutzer",
     "confirmDeleteTx": "Möchten Sie diese Transaktion wirklich löschen?",
@@ -36,8 +31,6 @@
     "networkError": "Verbindung zum Server fehlgeschlagen. Bitte prüfen Sie Ihre Internetverbindung.",
     "rateLimited": "Zu viele Versuche. Bitte warten Sie kurz und versuchen Sie es erneut.",
     "saveServerFailed": "Daten konnten nicht auf dem Server gespeichert werden.",
-    "serverUpdated": "Daten wurden auf einem anderen Gerät oder in einer anderen Sitzung aktualisiert.",
-    "serverUpdatedRetry": "Serverdaten wurden während des Speicherns von einer anderen Sitzung aktualisiert.",
     "loadServerFailed": "Daten konnten nicht vom Server geladen werden. Bitte Internetverbindung prüfen und erneut versuchen.",
     "loadFailedTitle": "Daten laden fehlgeschlagen",
     "retryBtn": "Erneut versuchen",
@@ -58,7 +51,6 @@
     }
   },
   "header": {
-    "recordTx": "Transaktion erfassen",
     "openMenu": "Menü öffnen",
     "closeMenu": "Menü schließen",
     "refreshTitle": "FinTrack aktualisieren",
@@ -70,12 +62,6 @@
     "closingSession": "Sitzung wird beendet...",
     "logoutSubUser": "Abmelden ({name})",
     "logoutSubDefault": "FinTrack-Sitzung beenden"
-  },
-  "conflict": {
-    "title": "Synchronisierungskonflikt",
-    "body": "Die Daten auf dem Server haben sich geändert. Sie können die neueste Serverversion laden oder den Server mit Ihren lokalen Änderungen überschreiben.",
-    "loadServer": "Serverdaten laden",
-    "overwrite": "Mit meinen Daten überschreiben"
   },
   "categories": {
     "Makanan": "Lebensmittel",
@@ -124,7 +110,6 @@
   },
   "dashboard": {
     "heroTitle": "Beginnen Sie Ihre Reise",
-    "addTx": "Transaktion hinzufügen",
     "goTo": "Zu {target} →",
     "cards": {
       "balance": {
@@ -201,8 +186,6 @@
       "bank": "Bank",
       "ewallet": "E-Wallet",
       "cash": "Bargeld",
-      "bankDefault": "Bankkonto",
-      "ewalletDefault": "E-Wallet",
       "cashDefault": "Bargeld"
     },
     "initialBalanceLabel": "Startguthaben",
@@ -349,7 +332,6 @@
     "heroTitle": "Umfassender Finanzbericht",
     "cards": {
       "net": {
-        "label": "Netto-Cashflow",
         "detail": "Aktuell verfügbare Mittel",
         "insight": "Verbleibender Netto-Cashflow nach Berücksichtigung aller Transaktionen.",
         "currentBalanceLabel": "Aktueller Gesamtsaldo",
@@ -379,7 +361,6 @@
       "initialWalletRow": "Startguthaben aller Konten",
       "totalIncomeRow": "Gesamteinnahmen (+)",
       "totalExpenseRow": "Gesamtausgaben (-)",
-      "netCashflowRow": "Netto-Cashflow",
       "sec2Title": "2. Ausgaben nach Kategorie",
       "colNo": "Nr.",
       "colCategory": "Kategorie",
@@ -486,9 +467,7 @@
       "paydayHint": "Budgetberechnungen orientieren sich an diesem Zahltagszyklus.",
       "separatorLabel": "Tausendertrennzeichen",
       "dotTitle": "Punkt (DE/ID)",
-      "dotExample": "Z. B. Rp 15.500.000",
       "commaTitle": "Komma (US)",
-      "commaExample": "Z. B. Rp 15,500,000",
       "allocatorTitle": "Aufteilungsrechner (50/30/20-Regel)",
       "allocatorSubtitle": "Monatliche Einkommensaufteilung",
       "needsShort": "Grundbedarf ({pct}%)",

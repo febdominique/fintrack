@@ -1,15 +1,10 @@
 {
   "common": {
     "loading": "Memuat...",
-    "loadingData": "Memuat data dari server...",
     "loadingPage": "Memuat halaman...",
-    "loadingDashboard": "Memuat Dashboard...",
-    "loadingWallets": "Memuat Dompet...",
     "cancel": "Batal",
-    "save": "Simpan",
     "saving": "Menyimpan...",
     "close": "Tutup",
-    "all": "Semua",
     "clearSearch": "Hapus pencarian",
     "userFallback": "Pengguna FinTrack",
     "confirmDeleteTx": "Apakah Anda yakin ingin menghapus transaksi ini?",
@@ -39,9 +34,7 @@
     "loadServerFailed": "Gagal memuat data dari server. Periksa koneksi internet lalu coba lagi.",
     "loadFailedTitle": "Gagal Memuat Data",
     "retryBtn": "Coba Lagi",
-    "walletNotFound": "Dompet yang dipilih tidak ditemukan. Pilih dompet yang tersedia.",
-    "serverUpdated": "Data telah diperbarui di perangkat atau sesi lain.",
-    "serverUpdatedRetry": "Data di server kembali diperbarui oleh sesi lain saat proses penyimpanan."
+    "walletNotFound": "Dompet yang dipilih tidak ditemukan. Pilih dompet yang tersedia."
   },
   "resetLinkModal": {
     "title": "Tautan Reset Kata Sandi Terdeteksi",
@@ -64,7 +57,6 @@
     }
   },
   "header": {
-    "recordTx": "Catat Transaksi",
     "openMenu": "Buka menu",
     "closeMenu": "Tutup menu",
     "refreshTitle": "Muat Ulang FinTrack",
@@ -76,12 +68,6 @@
     "closingSession": "Menutup sesi...",
     "logoutSubUser": "Keluar ({name})",
     "logoutSubDefault": "Akhiri sesi FinTrack"
-  },
-  "conflict": {
-    "title": "Konflik Versi Sinkronisasi",
-    "body": "Data di server telah berubah. Anda dapat memuat versi terbaru dari server atau menimpa server dengan perubahan lokal Anda.",
-    "loadServer": "Muat Data Server",
-    "overwrite": "Timpa dengan Data Saya"
   },
   "categories": {
     "Makanan": "Makanan",
@@ -130,7 +116,6 @@
   },
   "dashboard": {
     "heroTitle": "Mulai Perjalanan Anda",
-    "addTx": "Tambah Transaksi",
     "goTo": "Ke {target} →",
     "cards": {
       "balance": {
@@ -207,8 +192,6 @@
       "bank": "Bank",
       "ewallet": "Dompet Digital",
       "cash": "Tunai",
-      "bankDefault": "Bank BCA",
-      "ewalletDefault": "GoPay / OVO",
       "cashDefault": "Uang Tunai"
     },
     "initialBalanceLabel": "Saldo Awal Dompet",
@@ -355,7 +338,6 @@
     "heroTitle": "Laporan Keuangan Komprehensif",
     "cards": {
       "net": {
-        "label": "Sisa Arus Kas Bersih",
         "currentBalanceLabel": "Total Saldo Saat Ini",
         "periodLabel": "Arus Kas Bersih Periode",
         "detail": "Dana kas aktif saat ini",
@@ -385,7 +367,6 @@
       "initialWalletRow": "Saldo Awal Semua Dompet & Rekening",
       "totalIncomeRow": "Total Akumulasi Pemasukan (+)",
       "totalExpenseRow": "Total Realisasi Pengeluaran (-)",
-      "netCashflowRow": "Sisa Arus Kas Riil (Bersih)",
       "currentBalanceRow": "Total Saldo Saat Ini",
       "periodNetCashflowRow": "Arus Kas Bersih Periode",
       "sec2Title": "2. Rekapitulasi Pengeluaran per Kategori Pos",
@@ -492,9 +473,7 @@
       "paydayHint": "Perhitungan kuota limit anggaran disesuaikan dari tanggal siklus ini.",
       "separatorLabel": "Format Pemisah Ribuan",
       "dotTitle": "Titik (ID)",
-      "dotExample": "Contoh: Rp 15.500.000",
       "commaTitle": "Koma (AS)",
-      "commaExample": "Contoh: Rp 15,500,000",
       "allocatorTitle": "Kalkulator Alokasi (Metode 50/30/20)",
       "allocatorSubtitle": "Formula pembagian pendapatan bulanan",
       "needsShort": "Kebutuhan ({pct}%)",

@@ -1,15 +1,10 @@
 {
   "common": {
     "loading": "Chargement...",
-    "loadingData": "Chargement des données depuis le serveur...",
     "loadingPage": "Chargement de la page...",
-    "loadingDashboard": "Chargement du tableau de bord...",
-    "loadingWallets": "Chargement des portefeuilles...",
     "cancel": "Annuler",
-    "save": "Enregistrer",
     "saving": "Enregistrement...",
     "close": "Fermer",
-    "all": "Tout",
     "clearSearch": "Effacer la recherche",
     "userFallback": "Utilisateur FinTrack",
     "confirmDeleteTx": "Voulez-vous vraiment supprimer cette transaction ?",
@@ -36,8 +31,6 @@
     "networkError": "Impossible de joindre le serveur. Vérifiez votre connexion.",
     "rateLimited": "Trop de tentatives. Patientez un instant avant de réessayer.",
     "saveServerFailed": "Échec de l'enregistrement sur le serveur.",
-    "serverUpdated": "Les données ont été mises à jour depuis un autre appareil ou une autre session.",
-    "serverUpdatedRetry": "Les données du serveur ont été modifiées par une autre session lors de la sauvegarde.",
     "loadServerFailed": "Impossible de charger les données du serveur. Vérifiez votre connexion Internet et réessayez.",
     "loadFailedTitle": "Échec du chargement",
     "retryBtn": "Réessayer",
@@ -58,7 +51,6 @@
     }
   },
   "header": {
-    "recordTx": "Ajouter une transaction",
     "openMenu": "Ouvrir le menu",
     "closeMenu": "Fermer le menu",
     "refreshTitle": "Actualiser FinTrack",
@@ -70,12 +62,6 @@
     "closingSession": "Fermeture de session...",
     "logoutSubUser": "Déconnexion ({name})",
     "logoutSubDefault": "Fermer la session FinTrack"
-  },
-  "conflict": {
-    "title": "Conflit de synchronisation",
-    "body": "Les données sur le serveur ont changé. Vous pouvez charger la dernière version serveur ou l'écraser avec vos modifications locales.",
-    "loadServer": "Charger les données serveur",
-    "overwrite": "Écraser avec mes données"
   },
   "categories": {
     "Makanan": "Alimentation",
@@ -124,7 +110,6 @@
   },
   "dashboard": {
     "heroTitle": "Commencez votre voyage",
-    "addTx": "Ajouter une transaction",
     "goTo": "Voir {target} →",
     "cards": {
       "balance": {
@@ -201,8 +186,6 @@
       "bank": "Banque",
       "ewallet": "E-Wallet",
       "cash": "Espèces",
-      "bankDefault": "Compte bancaire",
-      "ewalletDefault": "Portefeuille numérique",
       "cashDefault": "Espèces"
     },
     "initialBalanceLabel": "Solde initial",
@@ -349,7 +332,6 @@
     "heroTitle": "Rapport Financier Complet",
     "cards": {
       "net": {
-        "label": "Trésorerie nette",
         "detail": "Fonds actuellement disponibles",
         "insight": "Trésorerie nette réelle après prise en compte de toutes les transactions.",
         "currentBalanceLabel": "Solde Total Actuel",
@@ -379,7 +361,6 @@
       "initialWalletRow": "Solde initial de tous les portefeuilles",
       "totalIncomeRow": "Total des revenus (+)",
       "totalExpenseRow": "Total des dépenses (-)",
-      "netCashflowRow": "Trésorerie nette réelle",
       "sec2Title": "2. Répartition des dépenses par catégorie",
       "colNo": "N°",
       "colCategory": "Catégorie",
@@ -486,9 +467,7 @@
       "paydayHint": "Le calcul des budgets s'aligne sur cette date de cycle.",
       "separatorLabel": "Séparateur des milliers",
       "dotTitle": "Point (ID)",
-      "dotExample": "Ex. : Rp 15.500.000",
       "commaTitle": "Virgule (US)",
-      "commaExample": "Ex. : Rp 15,500,000",
       "allocatorTitle": "Calculateur 50/30/20",
       "allocatorSubtitle": "Répartition mensuelle des revenus",
       "needsShort": "Besoins ({pct}%)",

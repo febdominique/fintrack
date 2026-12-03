@@ -1,15 +1,10 @@
 {
   "common": {
     "loading": "読み込み中...",
-    "loadingData": "サーバーからデータを読み込み中...",
     "loadingPage": "ページを読み込み中...",
-    "loadingDashboard": "ダッシュボードを読み込み中...",
-    "loadingWallets": "ウォレットを読み込み中...",
     "cancel": "キャンセル",
-    "save": "保存",
     "saving": "保存中...",
     "close": "閉じる",
-    "all": "すべて",
     "clearSearch": "検索をクリア",
     "userFallback": "FinTrack ユーザー",
     "confirmDeleteTx": "この取引を削除してもよろしいですか？",
@@ -36,8 +31,6 @@
     "networkError": "サーバーに接続できません。接続を確認してください。",
     "rateLimited": "試行回数が多すぎます。しばらくしてからもう一度お試しください。",
     "saveServerFailed": "サーバーへのデータ保存に失敗しました。",
-    "serverUpdated": "他のデバイスまたはセッションでデータが更新されました。",
-    "serverUpdatedRetry": "保存中に他のセッションによってサーバーデータが更新されました。",
     "loadServerFailed": "サーバーからデータを読み込めませんでした。インターネット接続を確認して再試行してください。",
     "loadFailedTitle": "データの読み込みに失敗しました",
     "retryBtn": "再試行",
@@ -58,7 +51,6 @@
     }
   },
   "header": {
-    "recordTx": "取引を記録",
     "openMenu": "メニューを開く",
     "closeMenu": "メニューを閉じる",
     "refreshTitle": "FinTrack を再読み込み",
@@ -70,12 +62,6 @@
     "closingSession": "セッションを終了しています...",
     "logoutSubUser": "ログアウト ({name})",
     "logoutSubDefault": "FinTrack セッションを終了"
-  },
-  "conflict": {
-    "title": "同期バージョン競合",
-    "body": "サーバー上のデータが変更されています。サーバーから最新バージョンを読み込むか、ローカルの変更でサーバーを上書きできます。",
-    "loadServer": "サーバーデータを読み込む",
-    "overwrite": "自分のデータで上書き"
   },
   "categories": {
     "Makanan": "食費",
@@ -124,7 +110,6 @@
   },
   "dashboard": {
     "heroTitle": "資産管理を始めましょう",
-    "addTx": "取引を追加",
     "goTo": "{target} へ →",
     "cards": {
       "balance": {
@@ -201,8 +186,6 @@
       "bank": "銀行",
       "ewallet": "電子マネー",
       "cash": "現金",
-      "bankDefault": "銀行口座",
-      "ewalletDefault": "電子ウォレット",
       "cashDefault": "手元現金"
     },
     "initialBalanceLabel": "ウォレット初期残高",
@@ -349,7 +332,6 @@
     "heroTitle": "総合財務レポート",
     "cards": {
       "net": {
-        "label": "純キャッシュフロー残高",
         "detail": "現在利用可能な現金",
         "insight": "すべての取引を反映した現在利用可能な正味キャッシュフロー残高です。",
         "currentBalanceLabel": "現在の総残高",
@@ -379,7 +361,6 @@
       "initialWalletRow": "全ウォレット・口座の初期残高",
       "totalIncomeRow": "累計収入合計 (+)",
       "totalExpenseRow": "実績支出合計 (-)",
-      "netCashflowRow": "実純キャッシュフロー残高",
       "sec2Title": "2. カテゴリ別支出内訳",
       "colNo": "番号",
       "colCategory": "カテゴリ",
@@ -486,9 +467,7 @@
       "paydayHint": "予算上限クォータの計算はこのサイクル日に基づいて調整されます。",
       "separatorLabel": "桁区切り書式",
       "dotTitle": "ピリオド (ID)",
-      "dotExample": "例: Rp 15.500.000",
       "commaTitle": "カンマ (US)",
-      "commaExample": "例：Rp 15,500,000",
       "allocatorTitle": "配分計算機（50/30/20 法則）",
       "allocatorSubtitle": "月収の配分計算式",
       "needsShort": "生活必需費 ({pct}%)",

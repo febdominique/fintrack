@@ -7,6 +7,7 @@ import { stateService } from '../services/stateService';
 import { apiErrorMessage } from '../services/api';
 import { useI18n } from '../i18n/I18nContext';
 import CinemaHeroBanner, { CINEMA_PRIMARY_BTN, CINEMA_SECONDARY_BTN } from '../components/CinemaHeroBanner';
+import ConfirmDeleteModal from '../components/ConfirmDeleteModal';
 
 export default function Wallets({ data, commitGranularState, runGranularAction }) {
   const { appT, tr, timezone, currentLocation } = useI18n();
@@ -783,61 +784,15 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
         </div>,
         document.body
       )}
-      {/* Modal Konfirmasi Hapus Dompet */}
-      {pendingDeleteWalletId !== null && typeof document !== 'undefined' && createPortal(
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md print:hidden"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget && deletingWalletId === null) {
-              setPendingDeleteWalletId(null);
-              setDeleteWalletError('');
-            }
-          }}
-        >
-          <div className="modal-enter relative w-full max-w-sm overflow-hidden rounded-3xl border border-rose-500/30 bg-[#081026]/92 p-6 backdrop-blur-2xl shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85)] space-y-4 text-xs">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5 text-rose-400">
-                <AlertCircle size={18} />
-                <h2 className="text-base font-bold text-white">{appT.wallets.deleteTitle}</h2>
-              </div>
-              <button
-                type="button"
-                disabled={deletingWalletId !== null}
-                onClick={() => { setPendingDeleteWalletId(null); setDeleteWalletError(''); }}
-                aria-label={appT.common.close}
-                className="rounded-full p-1.5 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
-              >
-                <X size={16} aria-hidden="true" />
-              </button>
-            </div>
-            <p className="text-slate-300 leading-relaxed">{appT.wallets.confirmDelete}</p>
-            {deleteWalletError && (
-              <div role="alert" className="rounded-xl border border-rose-400/35 bg-rose-500/15 px-3.5 py-2.5 text-rose-200 font-medium">
-                {deleteWalletError}
-              </div>
-            )}
-            <div className="flex justify-end gap-3 pt-2 border-t border-white/[0.08]">
-              <button
-                type="button"
-                disabled={deletingWalletId !== null}
-                onClick={() => { setPendingDeleteWalletId(null); setDeleteWalletError(''); }}
-                className="rounded-xl border border-white/12 bg-white/[0.04] px-4 py-2 font-semibold text-slate-300 hover:bg-white/[0.1] hover:text-white disabled:opacity-50 cursor-pointer"
-              >
-                {appT.common.cancel}
-              </button>
-              <button
-                type="button"
-                disabled={deletingWalletId !== null}
-                onClick={handleConfirmDeleteWallet}
-                className="rounded-xl bg-rose-600 px-5 py-2 font-bold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
-              >
-                {deletingWalletId !== null ? appT.common.saving : appT.wallets.deleteTitle}
-              </button>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
+      <ConfirmDeleteModal
+        open={pendingDeleteWalletId !== null}
+        title={appT.wallets.deleteTitle}
+        message={appT.wallets.confirmDelete}
+        loading={deletingWalletId !== null}
+        error={deleteWalletError}
+        onConfirm={handleConfirmDeleteWallet}
+        onClose={() => { setPendingDeleteWalletId(null); setDeleteWalletError(''); }}
+      />
     </div>
   );
 }

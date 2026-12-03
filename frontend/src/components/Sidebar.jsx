@@ -3,7 +3,7 @@ import { LayoutDashboard, ReceiptText, Wallet, SlidersHorizontal, Target, PieCha
 import { useI18n } from '../i18n/I18nContext';
 import { prefetchPage } from '../utils/pageLoaders';
 
-export const navGroups = [
+const navGroups = [
   { groupKey: 'financeGroup', label: 'KEUANGAN', items: [{ label: 'Dashboard', icon: LayoutDashboard }, { label: 'Transaksi', icon: ReceiptText }, { label: 'Dompet', icon: Wallet }, { label: 'Anggaran', icon: SlidersHorizontal }, { label: 'Target Tabungan', icon: Target }, { label: 'Laporan', icon: PieChart }] },
   { groupKey: 'otherGroup', label: 'LAINNYA', items: [{ label: 'Pengaturan', icon: Settings }, { label: 'Bantuan', icon: CircleHelp }] },
 ];

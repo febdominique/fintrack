@@ -1,15 +1,10 @@
 {
   "common": {
     "loading": "加载中...",
-    "loadingData": "正在从服务器加载数据...",
     "loadingPage": "正在加载页面...",
-    "loadingDashboard": "正在加载仪表盘...",
-    "loadingWallets": "正在加载钱包...",
     "cancel": "取消",
-    "save": "保存",
     "saving": "正在保存...",
     "close": "关闭",
-    "all": "全部",
     "clearSearch": "清除搜索",
     "userFallback": "FinTrack 用户",
     "confirmDeleteTx": "确定要删除这笔交易吗？",
@@ -36,8 +31,6 @@
     "networkError": "无法连接到服务器，请检查您的网络连接。",
     "rateLimited": "尝试次数过多，请稍后再试。",
     "saveServerFailed": "将数据保存到服务器失败。",
-    "serverUpdated": "数据已在其他设备或会话中更新。",
-    "serverUpdatedRetry": "保存期间服务器数据已被另一会话更新。",
     "loadServerFailed": "无法从服务器加载数据，请检查您的网络连接后重试。",
     "loadFailedTitle": "加载数据失败",
     "retryBtn": "重试",
@@ -58,7 +51,6 @@
     }
   },
   "header": {
-    "recordTx": "记录交易",
     "openMenu": "打开菜单",
     "closeMenu": "关闭菜单",
     "refreshTitle": "刷新 FinTrack",
@@ -70,12 +62,6 @@
     "closingSession": "正在关闭会话...",
     "logoutSubUser": "退出 ({name})",
     "logoutSubDefault": "结束 FinTrack 会话"
-  },
-  "conflict": {
-    "title": "同步版本冲突",
-    "body": "服务器上的数据已更改。您可以从服务器加载最新版本，或使用本地更改覆盖服务器数据。",
-    "loadServer": "加载服务器数据",
-    "overwrite": "用我的数据覆盖"
   },
   "categories": {
     "Makanan": "餐饮",
@@ -124,7 +110,6 @@
   },
   "dashboard": {
     "heroTitle": "开启您的理财之旅",
-    "addTx": "添加交易",
     "goTo": "前往{target} →",
     "cards": {
       "balance": {
@@ -201,8 +186,6 @@
       "bank": "银行",
       "ewallet": "电子钱包",
       "cash": "现金",
-      "bankDefault": "银行账户",
-      "ewalletDefault": "电子钱包",
       "cashDefault": "现金"
     },
     "initialBalanceLabel": "钱包初始余额",
@@ -349,7 +332,6 @@
     "heroTitle": "综合财务报表",
     "cards": {
       "net": {
-        "label": "净现金流余额",
         "detail": "当前可用资金",
         "insight": "计入所有交易后当前实际可用的净现金流余额。",
         "currentBalanceLabel": "当前总余额",
@@ -379,7 +361,6 @@
       "initialWalletRow": "所有钱包与账户期初余额",
       "totalIncomeRow": "累计总收入 (+)",
       "totalExpenseRow": "实际总支出 (-)",
-      "netCashflowRow": "实际净现金流余额",
       "sec2Title": "2. 各分类支出汇总",
       "colNo": "序号",
       "colCategory": "分类",
@@ -486,9 +467,7 @@
       "paydayHint": "预算限额计算将根据此周期日期进行调整。",
       "separatorLabel": "千位分隔符格式",
       "dotTitle": "点号 (ID)",
-      "dotExample": "示例：Rp 15.500.000",
       "commaTitle": "逗号 (US)",
-      "commaExample": "例如：Rp 15,500,000",
       "allocatorTitle": "分配计算器（50/30/20 法则）",
       "allocatorSubtitle": "月收入分配公式",
       "needsShort": "必需消费 ({pct}%)",

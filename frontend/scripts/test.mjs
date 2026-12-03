@@ -16,6 +16,8 @@ import {
   computeWalletStats,
   money,
   setMoneyConfig,
+  readResetLinkParams,
+  clearResetLinkParams,
 } from '../src/utils/helpers.js';
 import { validateBackupPayload } from '../src/utils/backupValidation.js';
 import { apiErrorMessage, setActiveApiMessages } from '../src/services/api.js';
@@ -788,4 +790,31 @@ test('rebaseCsvImportPreview re-merges CSV rows onto fresh server state on 409 c
     () => rebaseCsvImportPreview(initialPreview, { current_version: 10, state: fullServerState }, 'IDR'),
     /5\.000/
   );
+});
+
+test('readResetLinkParams and clearResetLinkParams parse and strip query or hash reset links', () => {
+  assert.deepEqual(
+    readResetLinkParams({ hash: '#reset_token=abc123&email=user%40example.com', search: '' }),
+    { token: 'abc123', email: 'user@example.com' }
+  );
+  assert.deepEqual(
+    readResetLinkParams({ hash: '', search: '?reset_token=xyz&email=a%40b.com&keep=1' }),
+    { token: 'xyz', email: 'a@b.com' }
+  );
+  assert.deepEqual(readResetLinkParams({ hash: '', search: '' }), { token: '', email: '' });
+
+  let replacedUrl = null;
+  clearResetLinkParams({
+    location: { pathname: '/login', search: '?reset_token=xyz&email=a%40b.com&keep=1', hash: '#section' },
+    history: { replaceState: (_s, _t, url) => { replacedUrl = url; } },
+    document: { title: 'FinTrack' },
+  });
+  assert.equal(replacedUrl, '/login?keep=1#section');
+
+  clearResetLinkParams({
+    location: { pathname: '/', search: '', hash: '#/reset_token=abc&email=a%40b.com' },
+    history: { replaceState: (_s, _t, url) => { replacedUrl = url; } },
+    document: { title: 'FinTrack' },
+  });
+  assert.equal(replacedUrl, '/');
 });

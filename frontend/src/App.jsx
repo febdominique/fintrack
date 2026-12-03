@@ -1,12 +1,13 @@
 import React, { Suspense, lazy, startTransition, useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import Sidebar from "./components/Sidebar";
 import TransactionForm from "./components/TransactionForm";
+import ConfirmDeleteModal from "./components/ConfirmDeleteModal";
 import { authService } from "./services/authService";
 import { stateService } from "./services/stateService";
 import { apiErrorMessage } from "./services/api";
-import { AlertCircle, Menu, Loader2, CloudOff, RefreshCw, KeyRound, X } from 'lucide-react';
+import { Menu, Loader2, CloudOff, RefreshCw, KeyRound } from 'lucide-react';
 import { useI18n } from "./i18n/I18nContext";
-import { setMoneyConfig, normalizeEditableAmount, isTransferTx } from "./utils/helpers";
+import { setMoneyConfig, normalizeEditableAmount, isTransferTx, readResetLinkParams, clearResetLinkParams } from "./utils/helpers";
 
 const Login = lazy(() => import("./pages/Login"));
 const AppPage = lazy(() => import("./pages/AppPage"));
@@ -94,11 +95,8 @@ export default function App() {
     });
 
     const checkResetParams = () => {
-      const raw = window.location.hash.includes('reset_token=')
-        ? window.location.hash.replace(/^#\/?/, '')
-        : window.location.search.replace(/^\?/, '');
-      const rp = new URLSearchParams(raw);
-      setPendingResetLink(Boolean(rp.get('reset_token') && rp.get('email')));
+      const { token, email } = readResetLinkParams();
+      setPendingResetLink(Boolean(token && email));
     };
     checkResetParams();
     window.addEventListener('hashchange', checkResetParams);
@@ -343,13 +341,7 @@ export default function App() {
 
   const handleDismissResetPasswordLink = () => {
     setPendingResetLink(false);
-    const params = new URLSearchParams(window.location.search);
-    params.delete('reset_token');
-    params.delete('email');
-    const nextSearch = params.toString();
-    const nextHash = window.location.hash.includes('reset_token=') ? '' : window.location.hash;
-    const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${nextHash}`;
-    window.history.replaceState({}, document.title, cleanUrl);
+    clearResetLinkParams();
   };
 
   // Simpan/perbarui transaksi melalui endpoint CRUD granular
@@ -599,59 +591,15 @@ export default function App() {
         />
       )}
 
-      {pendingDeleteTx && (
-        <div
-          className="fixed inset-0 z-[95] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md print:hidden"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget && !deletingTx) {
-              setPendingDeleteTx(null);
-              setDeleteTxError('');
-            }
-          }}
-        >
-          <div className="modal-enter relative w-full max-w-sm overflow-hidden rounded-3xl border border-rose-500/30 bg-[#081026]/92 p-6 backdrop-blur-2xl shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85)] space-y-4 text-xs">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5 text-rose-400">
-                <AlertCircle size={18} />
-                <h3 className="text-base font-bold text-white">{appT.txTable.deleteTitle}</h3>
-              </div>
-              <button
-                type="button"
-                disabled={deletingTx}
-                onClick={() => { setPendingDeleteTx(null); setDeleteTxError(''); }}
-                aria-label={appT.common.close}
-                className="rounded-full p-1.5 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
-              >
-                <X size={16} aria-hidden="true" />
-              </button>
-            </div>
-            <p className="text-slate-300 leading-relaxed">{pendingDeleteTx.message}</p>
-            {deleteTxError && (
-              <div role="alert" className="rounded-xl border border-rose-400/35 bg-rose-500/15 px-3.5 py-2.5 text-rose-200 font-medium">
-                {deleteTxError}
-              </div>
-            )}
-            <div className="flex justify-end gap-3 pt-2 border-t border-white/[0.08]">
-              <button
-                type="button"
-                disabled={deletingTx}
-                onClick={() => { setPendingDeleteTx(null); setDeleteTxError(''); }}
-                className="rounded-xl border border-white/12 bg-white/[0.04] px-4 py-2 font-semibold text-slate-300 hover:bg-white/[0.1] hover:text-white disabled:opacity-50 cursor-pointer"
-              >
-                {appT.common.cancel}
-              </button>
-              <button
-                type="button"
-                disabled={deletingTx}
-                onClick={handleConfirmDeleteTransaction}
-                className="rounded-xl bg-rose-600 px-5 py-2 font-bold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
-              >
-                {deletingTx ? appT.common.saving : appT.txTable.deleteTitle}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDeleteModal
+        open={Boolean(pendingDeleteTx)}
+        title={appT.txTable.deleteTitle}
+        message={pendingDeleteTx?.message}
+        loading={deletingTx}
+        error={deleteTxError}
+        onConfirm={handleConfirmDeleteTransaction}
+        onClose={() => { setPendingDeleteTx(null); setDeleteTxError(''); }}
+      />
 
       {pendingResetLink && (
         <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md print:hidden">

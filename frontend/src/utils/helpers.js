@@ -291,3 +291,29 @@ export function money(val, options = {}) {
     }
   }
 }
+
+export function readResetLinkParams(loc = typeof window !== 'undefined' ? window.location : null) {
+  if (!loc) return { token: '', email: '' };
+  const hash = String(loc.hash || '');
+  const search = String(loc.search || '');
+  const raw = hash.includes('reset_token=')
+    ? hash.replace(/^#\/?/, '')
+    : search.replace(/^\?/, '');
+  const params = new URLSearchParams(raw);
+  return {
+    token: params.get('reset_token') || '',
+    email: params.get('email') || '',
+  };
+}
+
+export function clearResetLinkParams(win = typeof window !== 'undefined' ? window : null) {
+  if (!win?.location || !win?.history?.replaceState) return;
+  const params = new URLSearchParams(win.location.search || '');
+  params.delete('reset_token');
+  params.delete('email');
+  const nextSearch = params.toString();
+  const hash = String(win.location.hash || '');
+  const nextHash = hash.includes('reset_token=') ? '' : hash;
+  const cleanUrl = `${win.location.pathname || '/'}${nextSearch ? `?${nextSearch}` : ''}${nextHash}`;
+  win.history.replaceState({}, win.document?.title || '', cleanUrl);
+}

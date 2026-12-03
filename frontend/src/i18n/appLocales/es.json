@@ -1,15 +1,10 @@
 {
   "common": {
     "loading": "Cargando...",
-    "loadingData": "Cargando datos del servidor...",
     "loadingPage": "Cargando página...",
-    "loadingDashboard": "Cargando panel...",
-    "loadingWallets": "Cargando carteras...",
     "cancel": "Cancelar",
-    "save": "Guardar",
     "saving": "Guardando...",
     "close": "Cerrar",
-    "all": "Todos",
     "clearSearch": "Borrar búsqueda",
     "userFallback": "Usuario de FinTrack",
     "confirmDeleteTx": "¿Estás seguro de que deseas eliminar esta transacción?",
@@ -36,8 +31,6 @@
     "networkError": "No se pudo conectar al servidor. Revisa tu conexión.",
     "rateLimited": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
     "saveServerFailed": "No se pudieron guardar los datos en el servidor.",
-    "serverUpdated": "Los datos se actualizaron en otro dispositivo o sesión.",
-    "serverUpdatedRetry": "Los datos del servidor fueron actualizados por otra sesión al guardar.",
     "loadServerFailed": "No se pudieron cargar los datos del servidor. Verifica tu conexión a Internet e inténtalo de nuevo.",
     "loadFailedTitle": "Error al cargar los datos",
     "retryBtn": "Reintentar",
@@ -58,7 +51,6 @@
     }
   },
   "header": {
-    "recordTx": "Registrar Transacción",
     "openMenu": "Abrir menú",
     "closeMenu": "Cerrar menú",
     "refreshTitle": "Actualizar FinTrack",
@@ -70,12 +62,6 @@
     "closingSession": "Finalizando sesión...",
     "logoutSubUser": "Salir ({name})",
     "logoutSubDefault": "Finalizar sesión de FinTrack"
-  },
-  "conflict": {
-    "title": "Conflicto de versión de sincronización",
-    "body": "Los datos del servidor han cambiado. Puedes cargar la última versión del servidor o sobrescribirla con tus cambios locales.",
-    "loadServer": "Cargar datos del servidor",
-    "overwrite": "Sobrescribir con mis datos"
   },
   "categories": {
     "Makanan": "Alimentación",
@@ -124,7 +110,6 @@
   },
   "dashboard": {
     "heroTitle": "Comienza tu viaje",
-    "addTx": "Agregar Transacción",
     "goTo": "Ir a {target} →",
     "cards": {
       "balance": {
@@ -201,8 +186,6 @@
       "bank": "Banco",
       "ewallet": "Billetera Digital",
       "cash": "Efectivo",
-      "bankDefault": "Cuenta bancaria",
-      "ewalletDefault": "Billetera digital",
       "cashDefault": "Efectivo"
     },
     "initialBalanceLabel": "Saldo Inicial",
@@ -349,7 +332,6 @@
     "heroTitle": "Informe Financiero Integral",
     "cards": {
       "net": {
-        "label": "Flujo de Caja Neto",
         "detail": "Fondos disponibles ahora",
         "insight": "Flujo de caja neto real disponible tras todas las transacciones.",
         "currentBalanceLabel": "Saldo Total Actual",
@@ -379,7 +361,6 @@
       "initialWalletRow": "Saldo Inicial de Todas las Carteras",
       "totalIncomeRow": "Total de Ingresos Acumulados (+)",
       "totalExpenseRow": "Total de Gastos Acumulados (-)",
-      "netCashflowRow": "Flujo de Caja Neto Real",
       "sec2Title": "2. Resumen de Gastos por Categoría",
       "colNo": "N.º",
       "colCategory": "Categoría",
@@ -486,9 +467,7 @@
       "paydayHint": "El cálculo de presupuestos se alinea con esta fecha de ciclo.",
       "separatorLabel": "Separador de Miles",
       "dotTitle": "Punto (ES/ID)",
-      "dotExample": "Ej.: Rp 15.500.000",
       "commaTitle": "Coma (US)",
-      "commaExample": "Ej.: Rp 15,500,000",
       "allocatorTitle": "Calculadora 50/30/20",
       "allocatorSubtitle": "Fórmula de reparto de ingresos",
       "needsShort": "Necesidades ({pct}%)",

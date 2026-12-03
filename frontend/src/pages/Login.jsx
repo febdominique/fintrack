@@ -6,6 +6,7 @@ import {
 import { authService } from '../services/authService';
 import { apiErrorMessage } from '../services/api';
 import { useI18n } from '../i18n/I18nContext';
+import { readResetLinkParams, clearResetLinkParams } from '../utils/helpers';
 import LoginShowreelStage from '../components/auth/LoginShowreelStage';
 import RegisterWizard from '../components/auth/RegisterWizard';
 import { LanguageModal, LegalModal } from '../components/auth/AuthModals';
@@ -35,17 +36,7 @@ export default function Login({ onLogin }) {
   const [loginSubmitting, setLoginSubmitting] = useState(false);
 
   // Reset Password (dari tautan email)
-  const readResetParams = () => {
-    const raw = window.location.hash.includes('reset_token=')
-      ? window.location.hash.replace(/^#\/?/, '')
-      : window.location.search.replace(/^\?/, '');
-    const params = new URLSearchParams(raw);
-    return {
-      token: params.get('reset_token') || '',
-      email: params.get('email') || '',
-    };
-  };
-  const initialReset = readResetParams();
+  const initialReset = readResetLinkParams();
   const [resetToken, setResetToken] = useState(initialReset.token);
   const [resetEmail, setResetEmail] = useState(initialReset.email);
   const [resetPassword, setResetPassword] = useState('');
@@ -57,7 +48,7 @@ export default function Login({ onLogin }) {
 
   useEffect(() => {
     const onHashChange = () => {
-      const { token, email } = readResetParams();
+      const { token, email } = readResetLinkParams();
       if (token && email) {
         setResetToken(token);
         setResetEmail(email);
@@ -74,13 +65,7 @@ export default function Login({ onLogin }) {
   }, []);
 
   const handleExitResetMode = () => {
-    const params = new URLSearchParams(window.location.search);
-    params.delete('reset_token');
-    params.delete('email');
-    const nextSearch = params.toString();
-    const nextHash = window.location.hash.includes('reset_token=') ? '' : window.location.hash;
-    const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${nextHash}`;
-    window.history.replaceState({}, document.title, cleanUrl);
+    clearResetLinkParams();
     setResetToken('');
     setResetEmail('');
     setResetPassword('');

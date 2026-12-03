@@ -55,7 +55,7 @@ export default function TransactionForm({ initial, wallets, onSave, onClose }) {
   };
 
   const daysCount = daysInMonth(year, month);
-  const currentYearNum = new Date().getFullYear();
+  const currentYearNum = Number(initialYear);
   const yearSet = new Set();
   for (let y = currentYearNum - 5; y <= currentYearNum + 2; y++) {
     yearSet.add(String(y));

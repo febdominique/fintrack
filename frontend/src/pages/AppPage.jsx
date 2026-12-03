@@ -37,6 +37,7 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
   // Modal konfirmasi hapus Anggaran / Target Tabungan
   const [pendingDelete, setPendingDelete] = useState(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   useEffect(() => {
     return prefetchAllPages();
@@ -46,7 +47,10 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
     if (!showBudgetModal && !showGoalModal && !pendingDelete) return undefined;
     const onKeyDown = (e) => {
       if (e.key !== 'Escape') return;
-      if (pendingDelete && !deleteLoading) setPendingDelete(null);
+      if (pendingDelete && !deleteLoading) {
+        setPendingDelete(null);
+        setDeleteError('');
+      }
       else if (showBudgetModal && !budgetSaving) setShowBudgetModal(false);
       else if (showGoalModal && !goalSaving) setShowGoalModal(false);
     };
@@ -124,6 +128,7 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
   };
 
   const handleDeleteBudget = (id) => {
+    setDeleteError('');
     setPendingDelete({
       type: 'budget',
       id,
@@ -187,6 +192,7 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
   };
 
   const handleDeleteGoal = (id) => {
+    setDeleteError('');
     setPendingDelete({
       type: 'goal',
       id,
@@ -199,6 +205,7 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
     if (!pendingDelete || deleteLoading) return;
     const { type, id } = pendingDelete;
     setDeleteLoading(true);
+    setDeleteError('');
     try {
       let nextVersion = null;
       await runGranularAction(async () => {
@@ -213,8 +220,9 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
           : { ...d, goals: (d.goals || []).filter((g) => String(g.id) !== String(id)) }
       ), nextVersion);
       setPendingDelete(null);
-    } catch {
-      setPendingDelete(null);
+      setDeleteError('');
+    } catch (err) {
+      setDeleteError(apiErrorMessage(err, appT.api.saveServerFailed));
     } finally {
       setDeleteLoading(false);
     }
@@ -611,7 +619,12 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
       {pendingDelete && typeof document !== 'undefined' && createPortal(
         <div
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md print:hidden"
-          onMouseDown={(e) => e.target === e.currentTarget && !deleteLoading && setPendingDelete(null)}
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget && !deleteLoading) {
+              setPendingDelete(null);
+              setDeleteError('');
+            }
+          }}
         >
           <div className="modal-enter relative w-full max-w-sm overflow-hidden rounded-3xl border border-rose-500/30 bg-[#081026]/92 p-6 backdrop-blur-2xl shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85)] space-y-4 text-xs">
             <div className="flex items-center justify-between">
@@ -622,7 +635,7 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
               <button
                 type="button"
                 disabled={deleteLoading}
-                onClick={() => setPendingDelete(null)}
+                onClick={() => { setPendingDelete(null); setDeleteError(''); }}
                 aria-label={appT.common.close}
                 className="rounded-full p-1.5 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
               >
@@ -630,11 +643,16 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
               </button>
             </div>
             <p className="text-slate-300 leading-relaxed">{pendingDelete.message}</p>
+            {deleteError && (
+              <div role="alert" className="rounded-xl border border-rose-400/35 bg-rose-500/15 px-3.5 py-2.5 text-rose-200 font-medium">
+                {deleteError}
+              </div>
+            )}
             <div className="flex justify-end gap-3 pt-2 border-t border-white/[0.08]">
               <button
                 type="button"
                 disabled={deleteLoading}
-                onClick={() => setPendingDelete(null)}
+                onClick={() => { setPendingDelete(null); setDeleteError(''); }}
                 className="rounded-xl border border-white/12 bg-white/[0.04] px-4 py-2 font-semibold text-slate-300 hover:bg-white/[0.1] hover:text-white disabled:opacity-50 cursor-pointer"
               >
                 {appT.common.cancel}

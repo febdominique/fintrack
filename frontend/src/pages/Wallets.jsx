@@ -19,6 +19,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
   const [walletNotice, setWalletNotice] = useState('');
   const [pendingDeleteWalletId, setPendingDeleteWalletId] = useState(null);
   const [deletingWalletId, setDeletingWalletId] = useState(null);
+  const [deleteWalletError, setDeleteWalletError] = useState('');
   const [showTransferModal, setShowTransferModal] = useState(false);
   const [transferForm, setTransferForm] = useState({ fromId: '', toId: '', amount: '' });
   const [transferSaving, setTransferSaving] = useState(false);
@@ -29,7 +30,10 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
     const onKeyDown = (e) => {
       if (e.key !== 'Escape') return;
       if (walletPickerCategory) setWalletPickerCategory(null);
-      else if (pendingDeleteWalletId && deletingWalletId === null) setPendingDeleteWalletId(null);
+      else if (pendingDeleteWalletId !== null && deletingWalletId === null) {
+        setPendingDeleteWalletId(null);
+        setDeleteWalletError('');
+      }
       else if (showModal && !loading) setShowModal(false);
       else if (showTransferModal && !transferSaving) setShowTransferModal(false);
     };
@@ -187,6 +191,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
       setWalletNotice(appT.wallets.hasTxAlert);
       return;
     }
+    setDeleteWalletError('');
     setPendingDeleteWalletId(id);
   };
 
@@ -194,6 +199,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
     if (pendingDeleteWalletId === null || deletingWalletId !== null) return;
     const id = pendingDeleteWalletId;
     setDeletingWalletId(String(id));
+    setDeleteWalletError('');
     try {
       let nextVersion = null;
       await runGranularAction(async () => {
@@ -205,8 +211,9 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
         wallets: (d.wallets || []).filter((w) => String(w.id) !== String(id)),
       }), nextVersion);
       setPendingDeleteWalletId(null);
-    } catch {
-      setPendingDeleteWalletId(null);
+      setDeleteWalletError('');
+    } catch (err) {
+      setDeleteWalletError(apiErrorMessage(err, appT.api.saveServerFailed));
     } finally {
       setDeletingWalletId(null);
     }
@@ -780,7 +787,12 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
       {pendingDeleteWalletId !== null && typeof document !== 'undefined' && createPortal(
         <div
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md print:hidden"
-          onMouseDown={(e) => e.target === e.currentTarget && deletingWalletId === null && setPendingDeleteWalletId(null)}
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget && deletingWalletId === null) {
+              setPendingDeleteWalletId(null);
+              setDeleteWalletError('');
+            }
+          }}
         >
           <div className="modal-enter relative w-full max-w-sm overflow-hidden rounded-3xl border border-rose-500/30 bg-[#081026]/92 p-6 backdrop-blur-2xl shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85)] space-y-4 text-xs">
             <div className="flex items-center justify-between">
@@ -791,7 +803,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
               <button
                 type="button"
                 disabled={deletingWalletId !== null}
-                onClick={() => setPendingDeleteWalletId(null)}
+                onClick={() => { setPendingDeleteWalletId(null); setDeleteWalletError(''); }}
                 aria-label={appT.common.close}
                 className="rounded-full p-1.5 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
               >
@@ -799,11 +811,16 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
               </button>
             </div>
             <p className="text-slate-300 leading-relaxed">{appT.wallets.confirmDelete}</p>
+            {deleteWalletError && (
+              <div role="alert" className="rounded-xl border border-rose-400/35 bg-rose-500/15 px-3.5 py-2.5 text-rose-200 font-medium">
+                {deleteWalletError}
+              </div>
+            )}
             <div className="flex justify-end gap-3 pt-2 border-t border-white/[0.08]">
               <button
                 type="button"
                 disabled={deletingWalletId !== null}
-                onClick={() => setPendingDeleteWalletId(null)}
+                onClick={() => { setPendingDeleteWalletId(null); setDeleteWalletError(''); }}
                 className="rounded-xl border border-white/12 bg-white/[0.04] px-4 py-2 font-semibold text-slate-300 hover:bg-white/[0.1] hover:text-white disabled:opacity-50 cursor-pointer"
               >
                 {appT.common.cancel}

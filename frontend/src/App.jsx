@@ -85,6 +85,7 @@ export default function App() {
   const [editingTransaction, setEditingTransaction] = useState(null);
   const [pendingDeleteTx, setPendingDeleteTx] = useState(null);
   const [deletingTx, setDeletingTx] = useState(false);
+  const [deleteTxError, setDeleteTxError] = useState('');
 
   // Bersihkan key localStorage legacy & deteksi tautan reset password
   useEffect(() => {
@@ -119,6 +120,7 @@ export default function App() {
     setEditingTransaction(null);
     setPendingDeleteTx(null);
     setDeletingTx(false);
+    setDeleteTxError('');
     setSyncStatus('idle');
     stateVersionRef.current = 1;
     setStateVersion(1);
@@ -156,7 +158,10 @@ export default function App() {
     if (!pendingResetLink && !pendingDeleteTx) return undefined;
     const onKeyDown = (e) => {
       if (e.key !== 'Escape') return;
-      if (pendingDeleteTx && !deletingTx) setPendingDeleteTx(null);
+      if (pendingDeleteTx && !deletingTx) {
+        setPendingDeleteTx(null);
+        setDeleteTxError('');
+      }
       else if (pendingResetLink) handleDismissResetPasswordLink();
     };
     window.addEventListener('keydown', onKeyDown);
@@ -384,6 +389,7 @@ export default function App() {
     const message = groupId
       ? (appT.common.confirmDeleteTransfer || appT.common.confirmDeleteTx)
       : appT.common.confirmDeleteTx;
+    setDeleteTxError('');
     setPendingDeleteTx({ id, groupId, message });
   };
 
@@ -391,6 +397,7 @@ export default function App() {
     if (!pendingDeleteTx || deletingTx) return;
     const { id, groupId } = pendingDeleteTx;
     setDeletingTx(true);
+    setDeleteTxError('');
     try {
       let nextVersion = null;
       await runGranularAction(async () => {
@@ -404,8 +411,9 @@ export default function App() {
         ),
       }), nextVersion);
       setPendingDeleteTx(null);
-    } catch {
-      setPendingDeleteTx(null);
+      setDeleteTxError('');
+    } catch (err) {
+      setDeleteTxError(apiErrorMessage(err, appT.api.saveServerFailed));
     } finally {
       setDeletingTx(false);
     }
@@ -577,7 +585,12 @@ export default function App() {
       {pendingDeleteTx && (
         <div
           className="fixed inset-0 z-[95] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md print:hidden"
-          onMouseDown={(e) => e.target === e.currentTarget && !deletingTx && setPendingDeleteTx(null)}
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget && !deletingTx) {
+              setPendingDeleteTx(null);
+              setDeleteTxError('');
+            }
+          }}
         >
           <div className="modal-enter relative w-full max-w-sm overflow-hidden rounded-3xl border border-rose-500/30 bg-[#081026]/92 p-6 backdrop-blur-2xl shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85)] space-y-4 text-xs">
             <div className="flex items-center justify-between">
@@ -588,7 +601,7 @@ export default function App() {
               <button
                 type="button"
                 disabled={deletingTx}
-                onClick={() => setPendingDeleteTx(null)}
+                onClick={() => { setPendingDeleteTx(null); setDeleteTxError(''); }}
                 aria-label={appT.common.close}
                 className="rounded-full p-1.5 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
               >
@@ -596,11 +609,16 @@ export default function App() {
               </button>
             </div>
             <p className="text-slate-300 leading-relaxed">{pendingDeleteTx.message}</p>
+            {deleteTxError && (
+              <div role="alert" className="rounded-xl border border-rose-400/35 bg-rose-500/15 px-3.5 py-2.5 text-rose-200 font-medium">
+                {deleteTxError}
+              </div>
+            )}
             <div className="flex justify-end gap-3 pt-2 border-t border-white/[0.08]">
               <button
                 type="button"
                 disabled={deletingTx}
-                onClick={() => setPendingDeleteTx(null)}
+                onClick={() => { setPendingDeleteTx(null); setDeleteTxError(''); }}
                 className="rounded-xl border border-white/12 bg-white/[0.04] px-4 py-2 font-semibold text-slate-300 hover:bg-white/[0.1] hover:text-white disabled:opacity-50 cursor-pointer"
               >
                 {appT.common.cancel}

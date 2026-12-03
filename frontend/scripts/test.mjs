@@ -20,6 +20,7 @@ import {
 import { validateBackupPayload } from '../src/utils/backupValidation.js';
 import { apiErrorMessage, setActiveApiMessages } from '../src/services/api.js';
 import api from '../src/services/api.js';
+import { authService } from '../src/services/authService.js';
 
 const EN_CATEGORIES = {
   Makanan: 'Food',
@@ -596,4 +597,68 @@ test('api client uses Sanctum HttpOnly cookie credentials without localStorage B
   assert.equal('TOKEN_KEY' in apiModule, false);
   const apiSource = fs.readFileSync(new URL('../src/services/api.js', import.meta.url), 'utf8');
   assert.equal(apiSource.includes('Authorization'), false);
+});
+
+test('money() normalizes negative zero (-0 and tiny negative values) without minus sign', () => {
+  setMoneyConfig({ currency: 'IDR', numberFormat: 'dot', privacyMode: false });
+  assert.equal(money(-0), money(0));
+  assert.equal(money(-0.4), money(0));
+  assert.doesNotMatch(money(-0), /-/);
+  assert.doesNotMatch(money(-0.4), /-/);
+
+  assert.equal(money(-0, { currency: 'USD', numberFormat: 'comma' }), money(0, { currency: 'USD', numberFormat: 'comma' }));
+  assert.equal(money(-0.001, { currency: 'USD', numberFormat: 'comma' }), money(0, { currency: 'USD', numberFormat: 'comma' }));
+  assert.doesNotMatch(money(-0.001, { currency: 'USD', numberFormat: 'comma' }), /-/);
+
+  setMoneyConfig({ currency: 'IDR', numberFormat: 'dot', privacyMode: true });
+  assert.equal(money(-0), 'Rp •••••••');
+  assert.equal(money(-0.4), 'Rp •••••••');
+  assert.equal(money(-15000), '-Rp •••••••');
+  setMoneyConfig({ currency: 'IDR', numberFormat: 'dot', privacyMode: false });
+});
+
+test('authService.logout propagates server/network errors and clears local user on success or 401', async () => {
+  const store = new Map();
+  const prevStorage = globalThis.localStorage;
+  const prevPost = api.post;
+  globalThis.localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: (k) => store.delete(k),
+  };
+
+  try {
+    // 500 error: throws and keeps local session
+    store.set('fintrack_user', JSON.stringify({ id: 1 }));
+    api.post = async () => {
+      const err = new Error('Server error');
+      err.response = { status: 500 };
+      throw err;
+    };
+    await assert.rejects(() => authService.logout(), /Server error/);
+    assert.ok(store.has('fintrack_user'));
+
+    // Network error: throws and keeps local session
+    api.post = async () => { throw new Error('Network down'); };
+    await assert.rejects(() => authService.logout(), /Network down/);
+    assert.ok(store.has('fintrack_user'));
+
+    // 401: session already expired server-side -> clears local user cleanly
+    api.post = async () => {
+      const err = new Error('Unauthenticated');
+      err.response = { status: 401 };
+      throw err;
+    };
+    await authService.logout();
+    assert.equal(store.has('fintrack_user'), false);
+
+    // 200 OK: clears local user cleanly
+    store.set('fintrack_user', JSON.stringify({ id: 1 }));
+    api.post = async () => ({ data: { message: 'ok' } });
+    await authService.logout();
+    assert.equal(store.has('fintrack_user'), false);
+  } finally {
+    api.post = prevPost;
+    globalThis.localStorage = prevStorage;
+  }
 });

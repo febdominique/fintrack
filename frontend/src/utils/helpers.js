@@ -261,13 +261,14 @@ export function money(val, options = {}) {
   const num = Number(val) || 0;
   const currency = resolveCurrency(options.currency ?? moneyConfig.currency);
   const numberFormat = options.numberFormat ?? moneyConfig.numberFormat;
+  const maxDecimals = getCurrencyFractionDigits(currency);
+  const rawRounded = maxDecimals === 0 ? Math.round(num) : Math.round(num * 100) / 100;
+  const rounded = Object.is(rawRounded, -0) ? 0 : rawRounded;
   if (moneyConfig.privacyMode && !options.ignorePrivacy) {
-    const sign = num < 0 ? '-' : '';
+    const sign = rounded < 0 ? '-' : '';
     return `${sign}${getCurrencySymbol(currency)} •••••••`;
   }
   const locale = numberFormat === 'comma' ? 'en-US' : 'id-ID';
-  const maxDecimals = getCurrencyFractionDigits(currency);
-  const rounded = maxDecimals === 0 ? Math.round(num) : Math.round(num * 100) / 100;
   const hasFraction = maxDecimals > 0 && Math.abs(rounded - Math.round(rounded)) > 1e-9;
   const minDecimals = hasFraction ? maxDecimals : 0;
   try {

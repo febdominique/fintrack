@@ -144,6 +144,8 @@
   "errPwdMin": "Passwort muss mindestens 8 Zeichen lang sein.",
   "errPwdMismatch": "Passwörter stimmen nicht überein.",
   "errWalletReq": "Name des ersten Kontos darf nicht leer sein.",
+  "errInitialBalance": "Der Anfangssaldo muss zwischen 0 und 999.999.999.999 liegen.",
+  "errRatioInteger": "Die Prozentsätze für Grundbedarf, Wünsche und Sparen müssen ganze Zahlen zwischen 0 und 100 sein.",
   "errTermsReq": "Sie müssen den Nutzungsbedingungen zustimmen.",
   "errPinReq": "Transaktions-PIN muss 6-stellig sein.",
   "errRegisterFailed": "Registrierung fehlgeschlagen. Bitte überprüfen Sie Ihre Angaben.",

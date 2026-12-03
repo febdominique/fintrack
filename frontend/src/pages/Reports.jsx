@@ -15,7 +15,7 @@ import CinemaHeroBanner, { CINEMA_PRIMARY_BTN } from '../components/CinemaHeroBa
  * Halaman Laporan Keuangan & Dokumen Cetak Resmi FinTrack.
  */
 export default function Reports({ data, user, paydayCycle = 25 }) {
-  const { appT, tr, translateCategory, locationId, timezone } = useI18n();
+  const { appT, tr, translateNav, translateCategory, locationId, timezone } = useI18n();
   const [periodMode, setPeriodMode] = useState('all'); // 'all' | 'cycle' | 'month'
   const [selectedMonth, setSelectedMonth] = useState(() => localTodayStr(new Date(), timezone).slice(0, 7));
   const [isPrinting, setIsPrinting] = useState(false);
@@ -69,7 +69,7 @@ export default function Reports({ data, user, paydayCycle = 25 }) {
   }, [filteredTransactions, isPrinting]);
 
   const printDocTitle = useMemo(() => {
-    const baseLabel = String(appT.nav?.reports || 'Laporan')
+    const baseLabel = String(translateNav('Laporan'))
       .trim()
       .replace(/[\\/:*?"<>|\s]+/g, '-');
     const suffix = periodMode === 'month'
@@ -78,7 +78,7 @@ export default function Reports({ data, user, paydayCycle = 25 }) {
         ? `${activeCycleRange.start}_${activeCycleRange.nextStart}`
         : localTodayStr(new Date(), timezone);
     return `FinTrack-${baseLabel}-${suffix}`;
-  }, [appT.nav?.reports, periodMode, selectedMonth, activeCycleRange.start, activeCycleRange.nextStart, timezone]);
+  }, [translateNav, periodMode, selectedMonth, activeCycleRange.start, activeCycleRange.nextStart, timezone]);
 
   const applyPrintTitle = () => {
     if (prevTitleRef.current === null) {

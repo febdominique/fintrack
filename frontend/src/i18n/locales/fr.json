@@ -144,6 +144,8 @@
   "errPwdMin": "Le mot de passe doit comporter au moins 8 caractères.",
   "errPwdMismatch": "Les mots de passe ne correspondent pas.",
   "errWalletReq": "Le nom du premier portefeuille ne peut pas être vide.",
+  "errInitialBalance": "Le solde initial doit être compris entre 0 et 999 999 999 999.",
+  "errRatioInteger": "Les pourcentages Besoins, Envies et Épargne doivent être des nombres entiers entre 0 et 100.",
   "errTermsReq": "Vous devez accepter les Conditions d'utilisation.",
   "errPinReq": "Le code PIN doit comporter 6 chiffres.",
   "errRegisterFailed": "Échec de l'inscription. Veuillez vérifier vos informations.",

@@ -216,7 +216,7 @@ export default function App() {
       })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [Boolean(user)]);
+  }, []);
 
   // Muat data milik user setelah login
   useEffect(() => {
@@ -308,9 +308,17 @@ export default function App() {
   };
 
   const handleLogout = async () => {
-    await authService.logout();
-    resetSessionState();
-    setUser(null);
+    try {
+      await authService.logout();
+      resetSessionState();
+      setUser(null);
+      return true;
+    } catch (err) {
+      setServerErrorNotice(
+        apiErrorMessage(err, appT.api?.genericError || 'Gagal keluar dari sesi. Periksa koneksi Anda lalu coba lagi.')
+      );
+      return false;
+    }
   };
 
   const handleAccountDeleted = () => {
@@ -319,9 +327,16 @@ export default function App() {
   };
 
   const handleProceedResetPasswordLink = async () => {
-    await authService.logout();
-    resetSessionState({ preserveUrl: true });
-    setUser(null);
+    try {
+      await authService.logout();
+      resetSessionState({ preserveUrl: true });
+      setUser(null);
+    } catch (err) {
+      setPendingResetLink(false);
+      setServerErrorNotice(
+        apiErrorMessage(err, appT.api?.genericError || 'Gagal keluar dari sesi. Periksa koneksi Anda lalu coba lagi.')
+      );
+    }
   };
 
   const handleDismissResetPasswordLink = () => {

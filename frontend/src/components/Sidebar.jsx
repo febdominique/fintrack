@@ -24,8 +24,13 @@ export default function Sidebar({ active, setActive, open, close, onLogout, user
   const handleLogoutClick = () => {
     if (isLoggingOut) return;
     setIsLoggingOut(true);
-    setTimeout(() => {
-      onLogout();
+    setTimeout(async () => {
+      try {
+        const ok = await onLogout();
+        if (ok === false) setIsLoggingOut(false);
+      } catch {
+        setIsLoggingOut(false);
+      }
     }, 550);
   };
 

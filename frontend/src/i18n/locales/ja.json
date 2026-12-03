@@ -144,6 +144,8 @@
   "errPwdMin": "パスワードは8文字以上で設定してください。",
   "errPwdMismatch": "パスワードが一致しません。",
   "errWalletReq": "初期ウォレット名を入力してください。",
+  "errInitialBalance": "初期残高は 0 〜 999,999,999,999 の範囲で入力してください。",
+  "errRatioInteger": "生活必需費・娯楽・貯蓄の割合は 0〜100 の整数で入力してください。",
   "errTermsReq": "利用規約への同意が必要です。",
   "errPinReq": "取引PINは6桁の数字である必要があります。",
   "errRegisterFailed": "登録に失敗しました。入力内容をご確認ください。",

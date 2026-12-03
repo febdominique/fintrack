@@ -182,13 +182,35 @@ export default function RegisterWizard({
         setRegError(appT?.settings?.preferences?.paydayHint || 'Siklus gajian harus antara tanggal 1 hingga 31.');
         return;
       }
-      if (Number(regRatioNeeds) + Number(regRatioWants) + Number(regRatioSavings) !== 100) {
+      const ratioNeedsNum = Number(regRatioNeeds);
+      const ratioWantsNum = Number(regRatioWants);
+      const ratioSavingsNum = Number(regRatioSavings);
+      if (
+        !Number.isInteger(ratioNeedsNum) ||
+        !Number.isInteger(ratioWantsNum) ||
+        !Number.isInteger(ratioSavingsNum) ||
+        ratioNeedsNum < 0 || ratioNeedsNum > 100 ||
+        ratioWantsNum < 0 || ratioWantsNum > 100 ||
+        ratioSavingsNum < 0 || ratioSavingsNum > 100
+      ) {
+        setRegError(t.errRatioInteger || 'Persentase Needs, Wants, dan Savings harus berupa bilangan bulat 0–100.');
+        return;
+      }
+      if (ratioNeedsNum + ratioWantsNum + ratioSavingsNum !== 100) {
         setRegError(appT?.settings?.preferences?.ratioError || 'Total pembagian Needs + Wants + Savings harus tepat 100%.');
         return;
       }
       if (!regWalletName.trim()) {
         setRegError(t.errWalletReq);
         return;
+      }
+      const rawInitialBalance = String(regInitialBalance ?? '').trim();
+      if (rawInitialBalance !== '') {
+        const initialBalanceNum = Number(rawInitialBalance);
+        if (!Number.isFinite(initialBalanceNum) || initialBalanceNum < 0 || initialBalanceNum > 999999999999) {
+          setRegError(t.errInitialBalance || 'Saldo awal harus antara 0 hingga 999.999.999.999.');
+          return;
+        }
       }
       setRegStep(3);
     }

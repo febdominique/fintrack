@@ -144,6 +144,8 @@
   "errPwdMin": "La contraseña debe tener al menos 8 caracteres con números y símbolos.",
   "errPwdMismatch": "La confirmación de la contraseña no coincide.",
   "errWalletReq": "El nombre de la primera cartera no puede estar vacío.",
+  "errInitialBalance": "El saldo inicial debe estar entre 0 y 999.999.999.999.",
+  "errRatioInteger": "Los porcentajes de Necesidades, Deseos y Ahorros deben ser números enteros entre 0 y 100.",
   "errTermsReq": "Debes aceptar los Términos de Servicio y la Política de Privacidad.",
   "errPinReq": "El PIN de transacción debe tener 6 dígitos.",
   "errRegisterFailed": "Error en el registro. Por favor, verifica tus datos.",

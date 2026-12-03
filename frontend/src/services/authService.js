@@ -1,4 +1,4 @@
-import api, { ensureCsrfCookie } from './api';
+import api, { ensureCsrfCookie } from './api.js';
 
 function persist(data) {
   const user = data?.user ?? data;
@@ -21,9 +21,11 @@ export const authService = {
 
   async logout() {
     try {
-      await api.post('/logout');
-    } catch {
-      // abaikan: sesi mungkin sudah tidak valid
+      await api.post('/logout', null, { _skipUnauthorizedEvent: true });
+    } catch (err) {
+      if (err?.response?.status !== 401) {
+        throw err;
+      }
     }
     localStorage.removeItem('fintrack_user');
   },

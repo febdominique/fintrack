@@ -144,6 +144,8 @@
   "errPwdMin": "Kata sandi minimal 8 karakter dengan kombinasi angka/simbol.",
   "errPwdMismatch": "Konfirmasi kata sandi tidak cocok.",
   "errWalletReq": "Nama dompet / rekening pertama tidak boleh kosong.",
+  "errInitialBalance": "Saldo awal harus antara 0 hingga 999.999.999.999.",
+  "errRatioInteger": "Persentase Needs, Wants, dan Savings harus berupa bilangan bulat 0–100.",
   "errTermsReq": "Anda wajib menyetujui Ketentuan Layanan & Kebijakan Privasi.",
   "errPinReq": "PIN Transaksi wajib 6 digit angka.",
   "errRegisterFailed": "Pendaftaran gagal. Periksa kembali data Anda.",

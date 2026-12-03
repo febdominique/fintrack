@@ -144,6 +144,8 @@
   "errPwdMin": "Password must be at least 8 characters with numbers and symbols.",
   "errPwdMismatch": "Passwords do not match.",
   "errWalletReq": "First wallet name cannot be empty.",
+  "errInitialBalance": "Initial balance must be between 0 and 999,999,999,999.",
+  "errRatioInteger": "Needs, Wants, and Savings percentages must be whole numbers between 0 and 100.",
   "errTermsReq": "You must agree to the Terms of Service & Privacy Policy.",
   "errPinReq": "Transaction PIN must be 6 digits.",
   "errRegisterFailed": "Registration failed. Please check your details.",

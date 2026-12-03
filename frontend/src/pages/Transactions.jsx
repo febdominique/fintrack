@@ -174,7 +174,7 @@ export default function Transactions({ data, totals, onOpenAddModal, onEdit, onD
               <button
                 type="button"
                 disabled={safePage <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                onClick={() => setPage(Math.max(1, safePage - 1))}
                 className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 font-semibold text-slate-200 hover:bg-white/10 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
               >
                 <ChevronLeft size={14} />
@@ -186,7 +186,7 @@ export default function Transactions({ data, totals, onOpenAddModal, onEdit, onD
               <button
                 type="button"
                 disabled={safePage >= totalPages}
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                onClick={() => setPage(Math.min(totalPages, safePage + 1))}
                 className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 font-semibold text-slate-200 hover:bg-white/10 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
               >
                 <span>Next</span>

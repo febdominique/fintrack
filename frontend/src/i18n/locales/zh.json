@@ -144,6 +144,8 @@
   "errPwdMin": "密码必须至少 8 个字符，并包含数字/符号。",
   "errPwdMismatch": "确认密码不匹配。",
   "errWalletReq": "首个钱包名称不能为空。",
+  "errInitialBalance": "初始余额必须在 0 到 999,999,999,999 之间。",
+  "errRatioInteger": "必需消费、弹性愿望和储蓄投资的比例必须为 0–100 的整数。",
   "errTermsReq": "您必须同意服务条款和隐私政策。",
   "errPinReq": "交易 PIN 码必须为 6 位数字。",
   "errRegisterFailed": "注册失败，请检查您填写的信息。",

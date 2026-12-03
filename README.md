@@ -12,10 +12,10 @@ Dari fondasi awal hingga kondisi siap hosting saat ini, pengembangan FinTrack me
 - **Login & Registrasi Multi-Langkah**: Login via email atau username, serta wizard pendaftaran 3 langkah. Keunikan username/email divalidasi server saat submit (`POST /api/register`).
 - **Pemulihan Akun**: Alur Lupa Password (`/api/forgot-password`) dan Reset Password (`/api/reset-password`).
 - **Keamanan & Infrastruktur API**:
-  - Autentikasi **Laravel Sanctum** berbasis *Bearer token* dengan masa berlaku token 7 hari (`config/sanctum.php`).
+  - Autentikasi **Laravel Sanctum** berbasis *HttpOnly session cookie* + CSRF (`statefulApi()`, `GET /sanctum/csrf-cookie`, `config/sanctum.php`).
   - Rate limiting per endpoint sensitif pada `routes/api.php`.
-  - Middleware `SecurityHeaders` (`backend/app/Http/Middleware/SecurityHeaders.php`) untuk `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, Content Security Policy ketat (`script-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`), dan HSTS pada koneksi HTTPS.
-  - Konfigurasi `trustHosts()` di `backend/bootstrap/app.php`, `TrustProxies::at(...)` di `backend/app/Providers/AppServiceProvider.php`, serta CORS berbasis `FRONTEND_URL` di `backend/config/cors.php`.
+  - Middleware `SecurityHeaders` (`backend/app/Http/Middleware/SecurityHeaders.php`) untuk `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, Content Security Policy ketat (`script-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`), dan HSTS pada koneksi HTTPS (termasuk deteksi `APP_URL` HTTPS di produksi).
+  - Konfigurasi `statefulApi()` dan `trustHosts()` di `backend/bootstrap/app.php`, `TrustProxies::at(...)` serta `session.secure` otomatis di `backend/app/Providers/AppServiceProvider.php`, serta CORS dengan `supports_credentials => true` berbasis `FRONTEND_URL` di `backend/config/cors.php`.
   - PIN 6-digit ter-hash hanya untuk Mode Privasi dan aksi destruktif (hapus akun, reset data, pulihkan cadangan).
 
 ### 2. Fitur Inti Pasca-Login
@@ -32,9 +32,9 @@ Dari fondasi awal hingga kondisi siap hosting saat ini, pengembangan FinTrack me
 - **Pusat Bantuan (2 Tab)**: FAQ interaktif dan panduan alur kerja sistem.
 
 ### 3. Sinkronisasi Atomik & Resolusi Konflik
-- Endpoint `GET /api/state` dan `PUT /api/state` menggunakan mekanisme *optimistic locking* melalui kolom `state_version` pada tabel `users`.
-- Batas payload sinkronisasi: maksimal **5.000 transaksi** dan 500 dompet/anggaran/target (diselaraskan dengan validasi impor JSON/CSV di frontend).
-- Aturan validasi transaksi (termasuk nominal minimum `0.01`) dipusatkan di `backend/app/Support/TransactionValidation.php` dan dipakai bersama oleh `StateController` serta `TransactionController`.
+- Endpoint `GET /api/state` dan `PUT /api/state` menggunakan mekanisme *optimistic locking* melalui kolom `state_version` pada tabel `users` (termasuk deteksi ketidakcocokan/lompatan versi).
+- Batas payload sinkronisasi: maksimal **5.000 transaksi** dan 500 dompet/anggaran/target (diselaraskan dengan validasi impor JSON/CSV di frontend, serta penolakan duplikat kategori anggaran).
+- Aturan validasi transaksi (termasuk nominal minimum sesuai mata uang melalui `MoneyAmount::minPositive()`) dipusatkan di `backend/app/Support/TransactionValidation.php` dan dipakai bersama oleh `StateController` serta `TransactionController`.
 - Apabila terjadi pembaruan paralel dari dua sesi berbeda (`409 Conflict`), aplikasi menampilkan dialog resolusi konflik sehingga pengguna dapat memilih versi data yang dipertahankan.
 
 ### 4. Multi-Bahasa (7 Bahasa / 7 Wilayah)
@@ -144,7 +144,7 @@ npm run build
 # Menjalankan server Laravel di http://localhost:8000 (melayani API + aset produksi)
 npm run serve
 ```
-Pada mode `npm run dev`, Vite melakukan proxy request `/api` ke `http://127.0.0.1:8000` (`frontend/vite.config.js`).
+Pada mode `npm run dev`, Vite melakukan proxy request `/api` dan `/sanctum` ke `http://127.0.0.1:8000` (`frontend/vite.config.js`).
 
 ---
 
@@ -178,8 +178,8 @@ node --test scripts/test.mjs
 npm run build
 ```
 Hasil verifikasi terakhir:
-- **PHPUnit**: `107 passed` (`821 assertions`).
-- **Frontend**: `check.mjs` lulus (`7 locales + 7 appLocales`), `test.mjs` `19/19` lulus.
+- **PHPUnit**: `111 passed` (`875 assertions`).
+- **Frontend**: `check.mjs` lulus (`7 locales + 7 appLocales`), `test.mjs` `20/20` lulus.
 - **Build Produksi (`npm run build`)**: Sukses (`2103 modules transformed`, output di `backend/public/`).
 
 ---

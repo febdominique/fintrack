@@ -30,5 +30,13 @@ class AppServiceProvider extends ServiceProvider
                 : array_values(array_filter(array_map('trim', explode(',', $trustedProxies))));
             TrustProxies::at($proxies);
         }
+
+        if (
+            app()->isProduction()
+            && str_starts_with(strtolower((string) config('app.url')), 'https://')
+            && config('session.secure') === null
+        ) {
+            config(['session.secure' => true]);
+        }
     }
 }

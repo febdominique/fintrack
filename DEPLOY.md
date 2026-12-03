@@ -55,12 +55,19 @@ APP_KEY=
 APP_DEBUG=false
 # Harus persis cocok dengan domain + skema HTTPS publik (mis. pilih salah satu: www atau non-www, lalu redirect yang lain di web server)
 APP_URL=https://domainanda.com
+FRONTEND_URL=https://domainanda.com
+# Opsional: isi jika domain/port SPA berbeda dari APP_URL / FRONTEND_URL
+# SANCTUM_STATEFUL_DOMAINS=domainanda.com
+# Otomatis true saat APP_ENV=production & APP_URL=https://...
+SESSION_SECURE_COOKIE=true
+SESSION_HTTP_ONLY=true
+SESSION_SAME_SITE=lax
 
-# Hanya aktifkan jika server berada di balik Reverse Proxy / Cloudflare / Load Balancer SSL
-# agar deteksi skema HTTPS dan IP klien akurat.
-# Isi IP proxy (dipisah koma); JANGAN pakai '*' bila origin bisa diakses langsung dari internet
+# Wajib diisi jika server berada di balik Reverse Proxy / Cloudflare / Load Balancer SSL
+# agar deteksi skema HTTPS (HSTS) dan IP klien (rate limiter) akurat.
+# Isi IP/CIDR proxy (dipisah koma); JANGAN pakai '*' bila origin bisa diakses langsung dari internet
 # karena klien bisa memalsukan header X-Forwarded-For dan membypass rate limiter IP:
-# TRUSTED_PROXIES=127.0.0.1
+TRUSTED_PROXIES=127.0.0.1
 
 # Di shared hosting cPanel tanpa Supervisor, gunakan 'sync':
 QUEUE_CONNECTION=sync
@@ -116,7 +123,7 @@ Tambahkan Cron Job di cPanel (frekuensi setiap menit `* * * * *`) agar penjadwal
    cp .env.example .env
    php artisan key:generate
    ```
-   Pastikan `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://fintrack.domainanda.com`, dan `TRUSTED_PROXIES` (IP Nginx/Cloudflare) sudah dikonfigurasi pada `backend/.env`.
+   Pastikan `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://fintrack.domainanda.com`, `FRONTEND_URL=https://fintrack.domainanda.com`, `SESSION_SECURE_COOKIE=true`, dan `TRUSTED_PROXIES` (IP Nginx/Cloudflare) sudah dikonfigurasi pada `backend/.env` (jika reverse proxy meneruskan ke backend via HTTP, pastikan `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` dan `proxy_set_header X-Forwarded-Proto $scheme;` aktif).
 3. Setel izin folder storage & bootstrap/cache:
    ```bash
    chown -R www-data:www-data /var/www/fintrack/backend/storage /var/www/fintrack/backend/bootstrap/cache

@@ -347,10 +347,14 @@ class StateController extends Controller
                 ->flip()
                 ->all();
 
-        $existingUserTxIds = $user->transactions()->pluck('id')->flip()->toArray();
+        $existingUserTx = $user->transactions()
+            ->get(['id', 'wallet_id', 'title', 'type', 'category', 'amount', 'date', 'transfer_group_id'])
+            ->keyBy('id');
         $retainedTxIds = [];
+        $retainedTxLookup = [];
         $toUpdateTx = [];
         $toInsertTx = [];
+        $transferGroups = [];
 
         foreach ($incomingTransactions as $t) {
             $walletName = trim($t['wallet'] ?? '');
@@ -387,20 +391,61 @@ class StateController extends Controller
 
             $txId = (! empty($t['id']) && is_numeric($t['id'])) ? (int) $t['id'] : null;
 
-            if ($txId !== null && isset($existingUserTxIds[$txId])) {
-                $toUpdateTx[] = [
-                    'id' => $txId,
-                    'user_id' => $user->id,
-                    'wallet_id' => $targetWalletId,
-                    'title' => $title,
-                    'type' => $type,
-                    'category' => $category,
-                    'amount' => $amount,
-                    'date' => $date,
-                    'transfer_group_id' => $transferGroupId,
-                    'updated_at' => now(),
-                ];
-                $retainedTxIds[] = $txId;
+            if ($txId !== null && $existingUserTx->has($txId) && ! isset($retainedTxLookup[$txId])) {
+                $existing = $existingUserTx->get($txId);
+                $existingGroupId = ! empty($existing->transfer_group_id)
+                    ? trim((string) $existing->transfer_group_id)
+                    : null;
+                $existingDate = $existing->date instanceof \DateTimeInterface
+                    ? $existing->date->format('Y-m-d')
+                    : (string) $existing->date;
+
+                if ($existingGroupId !== null) {
+                    $unchanged = (int) $existing->wallet_id === (int) $targetWalletId
+                        && (string) $existing->title === $title
+                        && (string) $existing->type === $type
+                        && (string) $existing->category === $category
+                        && abs((float) MoneyAmount::round($existing->amount) - (float) $amount) < 0.00001
+                        && $existingDate === $date
+                        && $existingGroupId === $transferGroupId;
+
+                    if (! $unchanged) {
+                        throw ValidationException::withMessages([
+                            'transactions' => [ApiMessages::get('transfer_edit_not_allowed')],
+                        ]);
+                    }
+
+                    $retainedTxIds[] = $txId;
+                    $retainedTxLookup[$txId] = true;
+                    $transferGroups[$transferGroupId][] = [
+                        'wallet_id' => $targetWalletId,
+                        'type' => $type,
+                        'category' => $category,
+                        'amount' => $amount,
+                        'date' => $date,
+                    ];
+                } else {
+                    if ($transferGroupId !== null) {
+                        throw ValidationException::withMessages([
+                            'transactions' => [ApiMessages::get('transfer_edit_not_allowed')],
+                        ]);
+                    }
+
+                    $toUpdateTx[] = [
+                        'id' => $txId,
+                        'user_id' => $user->id,
+                        'wallet_id' => $targetWalletId,
+                        'title' => $title,
+                        'type' => $type,
+                        'category' => $category,
+                        'amount' => $amount,
+                        'date' => $date,
+                        'transfer_group_id' => null,
+                        'updated_at' => now(),
+                    ];
+                    $retainedTxIds[] = $txId;
+                    $retainedTxLookup[$txId] = true;
+                }
             } else {
                 $toInsertTx[] = [
                     'user_id' => $user->id,
@@ -414,14 +459,45 @@ class StateController extends Controller
                     'created_at' => now(),
                     'updated_at' => now(),
                 ];
+                if ($transferGroupId !== null) {
+                    $transferGroups[$transferGroupId][] = [
+                        'wallet_id' => $targetWalletId,
+                        'type' => $type,
+                        'category' => $category,
+                        'amount' => $amount,
+                        'date' => $date,
+                    ];
+                }
+            }
+        }
+
+        foreach ($transferGroups as $legs) {
+            if (count($legs) !== 2) {
+                throw ValidationException::withMessages([
+                    'transactions' => [ApiMessages::get('transfer_group_invalid')],
+                ]);
+            }
+            [$a, $b] = $legs;
+            $types = [$a['type'], $b['type']];
+            sort($types);
+            $validPair = $types === ['expense', 'income']
+                && abs((float) $a['amount'] - (float) $b['amount']) < 0.00001
+                && (int) $a['wallet_id'] !== (int) $b['wallet_id']
+                && $a['date'] === $b['date']
+                && mb_strtolower($a['category']) === 'transfer'
+                && mb_strtolower($b['category']) === 'transfer';
+
+            if (! $validPair) {
+                throw ValidationException::withMessages([
+                    'transactions' => [ApiMessages::get('transfer_group_invalid')],
+                ]);
             }
         }
 
         // Hapus transaksi yang tidak lagi tercantum di payload secara per-chunk (hindari batas variabel SQLite)
         if (! empty($retainedTxIds) || $allowEmpty || ! empty($toInsertTx)) {
-            $retainedTxLookup = array_flip($retainedTxIds);
             $txIdsToDelete = [];
-            foreach (array_keys($existingUserTxIds) as $existingTxId) {
+            foreach ($existingUserTx->keys() as $existingTxId) {
                 if (! isset($retainedTxLookup[$existingTxId])) {
                     $txIdsToDelete[] = $existingTxId;
                 }
@@ -433,7 +509,7 @@ class StateController extends Controller
 
         if (! empty($toUpdateTx)) {
             foreach (array_chunk($toUpdateTx, 500) as $chunk) {
-                Transaction::upsert($chunk, ['id'], ['wallet_id', 'title', 'type', 'category', 'amount', 'date', 'transfer_group_id', 'updated_at']);
+                Transaction::upsert($chunk, ['id'], ['wallet_id', 'title', 'type', 'category', 'amount', 'date', 'updated_at']);
             }
         }
         if (! empty($toInsertTx)) {

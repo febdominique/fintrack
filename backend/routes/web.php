@@ -21,4 +21,4 @@ Route::get('/{any?}', function () {
         200,
         ['Content-Type' => 'text/plain; charset=utf-8']
     );
-})->where('any', '^(?!api).*$');
+})->where('any', '^(?!api|sanctum).*$');

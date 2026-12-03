@@ -1,16 +1,42 @@
 import axios from 'axios';
 
-export const TOKEN_KEY = 'fintrack_token';
+const API_BASE_URL = import.meta.env?.VITE_API_URL || '/api';
+const API_ROOT_URL = API_BASE_URL.replace(/\/api\/?$/, '');
 
-// Produksi: frontend & backend satu domain -> '/api'. Dev: Vite proxy meneruskan '/api' ke Laravel.
+// Produksi: frontend & backend satu domain -> '/api' (cookie HttpOnly Sanctum SPA). Dev: Vite proxy meneruskan '/api' & '/sanctum' ke Laravel.
 const api = axios.create({
-  baseURL: import.meta.env?.VITE_API_URL || '/api',
+  baseURL: API_BASE_URL,
   timeout: 30000,
+  withCredentials: true,
+  withXSRFToken: true,
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
   },
 });
+
+let csrfPromise = null;
+
+export async function ensureCsrfCookie(force = false) {
+  if (typeof document === 'undefined') return;
+  if (!force && /(?:^|;\s*)XSRF-TOKEN=/.test(document.cookie)) return;
+  if (!csrfPromise) {
+    csrfPromise = axios
+      .get(`${API_ROOT_URL}/sanctum/csrf-cookie`, {
+        withCredentials: true,
+        timeout: 15000,
+        headers: {
+          Accept: 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+      })
+      .finally(() => {
+        csrfPromise = null;
+      });
+  }
+  await csrfPromise;
+}
 
 let activeApiLocale = (() => {
   try {
@@ -26,22 +52,39 @@ export function setActiveApiLocale(lang) {
   }
 }
 
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem(TOKEN_KEY);
-  if (token) config.headers.Authorization = `Bearer ${token}`;
+api.interceptors.request.use(async (config) => {
   config.headers['X-Locale'] = activeApiLocale;
   config.headers['Accept-Language'] = activeApiLocale;
+  const method = String(config.method || '').toLowerCase();
+  if (['post', 'put', 'patch', 'delete'].includes(method)) {
+    await ensureCsrfCookie();
+  }
   return config;
 });
 
-// Token kedaluwarsa / dicabut -> logout otomatis.
+// Token/sesi kedaluwarsa atau dicabut -> logout otomatis; CSRF mismatch -> refresh cookie 1x.
 api.interceptors.response.use(
   (res) => res,
-  (error) => {
-    if (error.response?.status === 401 && localStorage.getItem(TOKEN_KEY)) {
-      localStorage.removeItem(TOKEN_KEY);
-      localStorage.removeItem('fintrack_user');
-      window.dispatchEvent(new Event('fintrack:unauthorized'));
+  async (error) => {
+    const status = error?.response?.status;
+    const config = error?.config;
+    if (status === 419 && config && !config._csrfRetried) {
+      config._csrfRetried = true;
+      await ensureCsrfCookie(true);
+      return api(config);
+    }
+    if (status === 401 && !config?._skipUnauthorizedEvent) {
+      let hadUser = false;
+      try {
+        hadUser = Boolean(localStorage.getItem('fintrack_user'));
+        localStorage.removeItem('fintrack_user');
+        localStorage.removeItem('fintrack_token');
+      } catch {
+        // abaikan bila storage tidak tersedia
+      }
+      if (hadUser && typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('fintrack:unauthorized'));
+      }
     }
     return Promise.reject(error);
   }

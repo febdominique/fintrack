@@ -19,6 +19,7 @@ import {
 } from '../src/utils/helpers.js';
 import { validateBackupPayload } from '../src/utils/backupValidation.js';
 import { apiErrorMessage, setActiveApiMessages } from '../src/services/api.js';
+import api from '../src/services/api.js';
 
 const EN_CATEGORIES = {
   Makanan: 'Food',
@@ -586,4 +587,13 @@ test('classifyWalletCategory prioritizes e-wallet keywords over cash (Cash App)'
       assert.equal(classifyWalletCategory(item.label), item.category);
     }
   }
+});
+
+test('api client uses Sanctum HttpOnly cookie credentials without localStorage Bearer token', async () => {
+  assert.equal(api.defaults.withCredentials, true);
+  assert.equal(api.defaults.withXSRFToken, true);
+  const apiModule = await import('../src/services/api.js');
+  assert.equal('TOKEN_KEY' in apiModule, false);
+  const apiSource = fs.readFileSync(new URL('../src/services/api.js', import.meta.url), 'utf8');
+  assert.equal(apiSource.includes('Authorization'), false);
 });

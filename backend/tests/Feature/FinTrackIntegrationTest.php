@@ -973,17 +973,114 @@ class FinTrackIntegrationTest extends TestCase
         $this->actingAs($user)->getJson('/api/me')->assertStatus(429);
     }
 
-    public function test_login_with_stateful_origin_header_does_not_trigger_csrf_419(): void
+    public function test_sanctum_spa_cookie_auth_flow_and_csrf_endpoint(): void
     {
-        $res = $this->withHeaders([
+        $this->assertTrue((bool) config('cors.supports_credentials'));
+        $this->assertContains('sanctum/csrf-cookie', config('cors.paths'));
+
+        $statefulHeaders = [
             'Origin' => 'http://localhost:8000',
             'Referer' => 'http://localhost:8000/',
-        ])->postJson('/api/login', [
+        ];
+
+        $csrfRes = $this->withHeaders($statefulHeaders)->getJson('/sanctum/csrf-cookie');
+        $csrfRes->assertNoContent()->assertCookie('XSRF-TOKEN');
+
+        $loginRes = $this->withHeaders($statefulHeaders)->postJson('/api/login', [
             'login' => 'demo@fintrack.local',
             'password' => 'fintrack123',
         ]);
 
-        $res->assertOk()->assertJsonStructure(['token']);
+        $loginRes->assertOk()
+            ->assertJsonPath('user.email', 'demo@fintrack.local')
+            ->assertJsonMissingPath('token');
+
+        $sessionCookieName = (string) config('session.cookie');
+        $rawSessionCookie = $loginRes->getCookie($sessionCookieName, false);
+        $this->assertNotNull($rawSessionCookie);
+        $this->assertTrue($rawSessionCookie->isHttpOnly());
+        $this->assertSame('lax', strtolower((string) $rawSessionCookie->getSameSite()));
+
+        // Autentikasi permintaan berikutnya murni lewat cookie sesi tanpa header Authorization
+        $this->withUnencryptedCookie($sessionCookieName, $rawSessionCookie->getValue())
+            ->withHeaders($statefulHeaders)
+            ->getJson('/api/me')
+            ->assertOk()
+            ->assertJsonPath('email', 'demo@fintrack.local');
+
+        // Ubah kata sandi pada sesi stateful -> PAT dicabut, sesi aktif tetap bertahan
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $pat = $user->createToken('other-device')->plainTextToken;
+
+        $pwRes = $this->withUnencryptedCookie($sessionCookieName, $rawSessionCookie->getValue())
+            ->withHeaders($statefulHeaders)
+            ->putJson('/api/password', [
+                'current_password' => 'fintrack123',
+                'password' => 'passwordbaru123',
+                'password_confirmation' => 'passwordbaru123',
+            ]);
+        $pwRes->assertOk();
+        $this->assertDatabaseMissing('personal_access_tokens', ['name' => 'other-device']);
+        unset($pat);
+
+        $rotatedCookie = $pwRes->getCookie($sessionCookieName, false) ?? $rawSessionCookie;
+        $this->app['auth']->forgetGuards();
+        $this->withUnencryptedCookie($sessionCookieName, $rotatedCookie->getValue())
+            ->withHeaders($statefulHeaders)
+            ->getJson('/api/me')
+            ->assertOk();
+
+        // Logout membatalkan sesi cookie
+        $logoutRes = $this->withUnencryptedCookie($sessionCookieName, $rotatedCookie->getValue())
+            ->withHeaders($statefulHeaders)
+            ->postJson('/api/logout');
+        $logoutRes->assertOk();
+
+        $afterLogoutCookie = $logoutRes->getCookie($sessionCookieName, false) ?? $rotatedCookie;
+        $this->app['auth']->forgetGuards();
+        $this->withUnencryptedCookie($sessionCookieName, $afterLogoutCookie->getValue())
+            ->withHeaders($statefulHeaders)
+            ->getJson('/api/me')
+            ->assertStatus(401);
+    }
+
+    public function test_security_headers_and_trusted_proxy_warning_in_production(): void
+    {
+        $prevEnv = app()->environment();
+        $prevTrusted = config('app.trusted_proxies');
+        $prevUrl = config('app.url');
+
+        try {
+            app()->detectEnvironment(fn () => 'production');
+            config([
+                'app.trusted_proxies' => '',
+                'app.url' => 'https://fintrack.example.com',
+            ]);
+            \Illuminate\Support\Facades\Cache::forget('fintrack:warn:untrusted-proxy-headers');
+            \Illuminate\Support\Facades\Log::spy();
+
+            $res = $this->withHeaders([
+                'X-Forwarded-For' => '203.0.113.10',
+                'X-Forwarded-Proto' => 'https',
+            ])->getJson('http://fintrack.example.com/up');
+
+            $res->assertOk()
+                ->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+            $this->assertStringContainsString(
+                'upgrade-insecure-requests',
+                (string) $res->headers->get('Content-Security-Policy')
+            );
+
+            \Illuminate\Support\Facades\Log::shouldHaveReceived('warning')->once();
+        } finally {
+            app()->detectEnvironment(fn () => $prevEnv);
+            config([
+                'app.trusted_proxies' => $prevTrusted,
+                'app.url' => $prevUrl,
+            ]);
+            \Illuminate\Http\Request::setTrustedHosts([]);
+            \Illuminate\Http\Middleware\TrustHosts::flushState();
+        }
     }
 
     public function test_security_headers_are_present_on_responses(): void
@@ -3386,7 +3483,7 @@ class FinTrackIntegrationTest extends TestCase
             ->assertJsonStructure(['message', 'retry_after']);
     }
 
-    public function test_login_secondary_account_lockout_triggers_across_different_ips_and_clears_on_reset(): void
+    public function test_login_failed_attempts_from_other_ips_do_not_lock_out_legitimate_ip(): void
     {
         for ($i = 1; $i <= 20; $i++) {
             $this->withServerVariables(['REMOTE_ADDR' => "10.0.0.{$i}"])
@@ -3397,35 +3494,11 @@ class FinTrackIntegrationTest extends TestCase
                 ->assertStatus(422);
         }
 
-        // IP ke-21 tetap terkunci oleh batas sekunder per akun
+        // IP sah pengguna tidak ikut terkunci oleh percobaan gagal dari IP penyerang lain
         $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.21'])
             ->postJson('/api/login', [
                 'login' => 'yogamays',
                 'password' => 'fintrack123',
-            ])
-            ->assertStatus(429)
-            ->assertJsonStructure(['message', 'retry_after']);
-
-        $plainToken = 'unlock-account-token-1234567890';
-        \Illuminate\Support\Facades\DB::table('password_reset_tokens')->updateOrInsert(
-            ['email' => 'demo@fintrack.local'],
-            [
-                'token' => \Illuminate\Support\Facades\Hash::make($plainToken),
-                'created_at' => now(),
-            ]
-        );
-
-        $this->postJson('/api/reset-password', [
-            'token' => $plainToken,
-            'email' => 'demo@fintrack.local',
-            'password' => 'newdemo1234',
-            'password_confirmation' => 'newdemo1234',
-        ])->assertOk();
-
-        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.22'])
-            ->postJson('/api/login', [
-                'login' => 'demo@fintrack.local',
-                'password' => 'newdemo1234',
             ])
             ->assertOk();
     }
@@ -3559,5 +3632,176 @@ class FinTrackIntegrationTest extends TestCase
             }
             $prevGetenvFrontend === false ? putenv('FRONTEND_URL') : putenv("FRONTEND_URL={$prevGetenvFrontend}");
         }
+    }
+
+    public function test_state_sync_protects_transfer_immutability_and_pair_integrity(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $wallets = $user->wallets()->orderBy('id')->get();
+        $from = $wallets[0];
+        $to = $wallets[1];
+
+        $transferRes = $this->actingAs($user, 'sanctum')
+            ->postJson('/api/wallets/transfer', [
+                'from_wallet_id' => $from->id,
+                'to_wallet_id' => $to->id,
+                'amount' => 250000,
+                'date' => '2026-11-28',
+            ])
+            ->assertOk();
+
+        $outTx = $transferRes->json('transactions.0');
+        $inTx = $transferRes->json('transactions.1');
+        $state = $this->actingAs($user->fresh(), 'sanctum')->getJson('/api/state')->assertOk()->json();
+
+        // 1. Pasangan transfer eksisting yang tidak diubah harus lolos saat state sync
+        $okRes = $this->actingAs($user->fresh(), 'sanctum')->putJson('/api/state', [
+            'base_version' => $state['state_version'],
+            'pin' => '123456',
+            'wallets' => $state['wallets'],
+            'transactions' => $state['transactions'],
+            'budgets' => $state['budgets'],
+            'goals' => $state['goals'],
+        ])->assertOk();
+
+        $state = $okRes->json();
+
+        // 2. Mengubah nominal atau menghapus transfer_group_id pada salah satu sisi transfer harus ditolak 422
+        $tamperedAmount = collect($state['transactions'])->map(function ($tx) use ($outTx) {
+            if ((string) $tx['id'] === (string) $outTx['id']) {
+                $tx['amount'] = 999999;
+            }
+
+            return $tx;
+        })->all();
+
+        $this->actingAs($user->fresh(), 'sanctum')->putJson('/api/state', [
+            'base_version' => $state['state_version'],
+            'pin' => '123456',
+            'wallets' => $state['wallets'],
+            'transactions' => $tamperedAmount,
+            'budgets' => $state['budgets'],
+            'goals' => $state['goals'],
+        ])->assertStatus(422)->assertJsonValidationErrors(['transactions']);
+
+        $clearedGroup = collect($state['transactions'])->map(function ($tx) use ($outTx) {
+            if ((string) $tx['id'] === (string) $outTx['id']) {
+                $tx['transfer_group_id'] = null;
+            }
+
+            return $tx;
+        })->all();
+
+        $this->actingAs($user->fresh(), 'sanctum')->putJson('/api/state', [
+            'base_version' => $state['state_version'],
+            'pin' => '123456',
+            'wallets' => $state['wallets'],
+            'transactions' => $clearedGroup,
+            'budgets' => $state['budgets'],
+            'goals' => $state['goals'],
+        ])->assertStatus(422)->assertJsonValidationErrors(['transactions']);
+
+        // 3. Menempelkan transfer_group_id ke transaksi non-transfer eksisting harus ditolak 422
+        $nonTransferTx = collect($state['transactions'])->first(fn ($tx) => empty($tx['transfer_group_id']));
+        $attachedGroup = collect($state['transactions'])->map(function ($tx) use ($nonTransferTx) {
+            if ((string) $tx['id'] === (string) $nonTransferTx['id']) {
+                $tx['transfer_group_id'] = (string) \Illuminate\Support\Str::uuid();
+            }
+
+            return $tx;
+        })->all();
+
+        $this->actingAs($user->fresh(), 'sanctum')->putJson('/api/state', [
+            'base_version' => $state['state_version'],
+            'pin' => '123456',
+            'wallets' => $state['wallets'],
+            'transactions' => $attachedGroup,
+            'budgets' => $state['budgets'],
+            'goals' => $state['goals'],
+        ])->assertStatus(422)->assertJsonValidationErrors(['transactions']);
+
+        // 4. Menghapus hanya satu sisi transfer (yatim) harus ditolak 422
+        $orphanTransfer = collect($state['transactions'])
+            ->reject(fn ($tx) => (string) $tx['id'] === (string) $inTx['id'])
+            ->values()
+            ->all();
+
+        $this->actingAs($user->fresh(), 'sanctum')->putJson('/api/state', [
+            'base_version' => $state['state_version'],
+            'pin' => '123456',
+            'wallets' => $state['wallets'],
+            'transactions' => $orphanTransfer,
+            'budgets' => $state['budgets'],
+            'goals' => $state['goals'],
+        ])->assertStatus(422)->assertJsonValidationErrors(['transactions']);
+
+        // 5. Menyisipkan transfer baru yang tidak seimbang / dompet sama / kategori salah harus ditolak 422
+        $badGroupId = (string) \Illuminate\Support\Str::uuid();
+        $this->actingAs($user->fresh(), 'sanctum')->putJson('/api/state', [
+            'base_version' => $state['state_version'],
+            'pin' => '123456',
+            'wallets' => $state['wallets'],
+            'transactions' => array_merge($state['transactions'], [
+                [
+                    'title' => 'Transfer Palsu Keluar',
+                    'type' => 'expense',
+                    'category' => 'Transfer',
+                    'amount' => 100000,
+                    'wallet_id' => $from->id,
+                    'date' => '2026-11-28',
+                    'transfer_group_id' => $badGroupId,
+                ],
+                [
+                    'title' => 'Transfer Palsu Masuk',
+                    'type' => 'income',
+                    'category' => 'Transfer',
+                    'amount' => 200000,
+                    'wallet_id' => $to->id,
+                    'date' => '2026-11-28',
+                    'transfer_group_id' => $badGroupId,
+                ],
+            ]),
+            'budgets' => $state['budgets'],
+            'goals' => $state['goals'],
+        ])->assertStatus(422)->assertJsonValidationErrors(['transactions']);
+
+        // 6. Restore pasangan transfer baru yang valid & hapus pasangan transfer lama secara utuh harus berhasil 200
+        $restoreGroupId = (string) \Illuminate\Support\Str::uuid();
+        $withoutOldPair = collect($state['transactions'])
+            ->reject(fn ($tx) => in_array((string) $tx['id'], [(string) $outTx['id'], (string) $inTx['id']], true))
+            ->values()
+            ->all();
+
+        $this->actingAs($user->fresh(), 'sanctum')->putJson('/api/state', [
+            'base_version' => $state['state_version'],
+            'pin' => '123456',
+            'wallets' => $state['wallets'],
+            'transactions' => array_merge($withoutOldPair, [
+                [
+                    'title' => 'Transfer ke ' . $to->name,
+                    'type' => 'expense',
+                    'category' => 'Transfer',
+                    'amount' => 150000,
+                    'wallet_id' => $from->id,
+                    'date' => '2026-11-29',
+                    'transfer_group_id' => $restoreGroupId,
+                ],
+                [
+                    'title' => 'Transfer dari ' . $from->name,
+                    'type' => 'income',
+                    'category' => 'Transfer',
+                    'amount' => 150000,
+                    'wallet_id' => $to->id,
+                    'date' => '2026-11-29',
+                    'transfer_group_id' => $restoreGroupId,
+                ],
+            ]),
+            'budgets' => $state['budgets'],
+            'goals' => $state['goals'],
+        ])->assertOk();
+
+        $this->assertDatabaseMissing('transactions', ['id' => $outTx['id']]);
+        $this->assertDatabaseMissing('transactions', ['id' => $inTx['id']]);
+        $this->assertDatabaseCount('transactions', count($withoutOldPair) + 2);
     }
 }

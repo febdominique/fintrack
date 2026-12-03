@@ -3,7 +3,7 @@ import Sidebar from "./components/Sidebar";
 import TransactionForm from "./components/TransactionForm";
 import { authService } from "./services/authService";
 import { stateService } from "./services/stateService";
-import { TOKEN_KEY, apiErrorMessage } from "./services/api";
+import { apiErrorMessage } from "./services/api";
 import { AlertCircle, Menu, Loader2, CloudOff, RefreshCw, KeyRound, X } from 'lucide-react';
 import { useI18n } from "./i18n/I18nContext";
 import { setMoneyConfig, normalizeEditableAmount, isTransferTx } from "./utils/helpers";
@@ -38,11 +38,10 @@ export default function App() {
   const [user, setUser] = useState(() => {
     try {
       const saved = localStorage.getItem('fintrack_user');
-      return saved && localStorage.getItem(TOKEN_KEY) ? JSON.parse(saved) : null;
+      return saved ? JSON.parse(saved) : null;
     } catch {
       try {
         localStorage.removeItem('fintrack_user');
-        localStorage.removeItem(TOKEN_KEY);
       } catch {}
       return null;
     }
@@ -85,7 +84,7 @@ export default function App() {
 
   // Bersihkan key localStorage legacy & deteksi tautan reset password
   useEffect(() => {
-    ['fintrack_wallets', 'fintrack_transactions', 'fintrack_help_tickets'].forEach((k) => {
+    ['fintrack_token', 'fintrack_wallets', 'fintrack_transactions', 'fintrack_help_tickets'].forEach((k) => {
       try { localStorage.removeItem(k); } catch {}
     });
 
@@ -181,6 +180,20 @@ export default function App() {
       setLoadingData(false);
     }
   }, [appT.api?.loadServerFailed]);
+
+  // Pulihkan sesi dari cookie HttpOnly bila localStorage fintrack_user kosong
+  useEffect(() => {
+    if (user) return undefined;
+    let cancelled = false;
+    authService.me({ silent: true })
+      .then((freshUser) => {
+        if (!cancelled && freshUser) {
+          setUser(freshUser);
+        }
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [Boolean(user)]);
 
   // Muat data milik user setelah login
   useEffect(() => {

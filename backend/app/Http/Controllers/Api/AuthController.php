@@ -11,6 +11,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -19,6 +20,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
@@ -33,8 +35,6 @@ class AuthController extends Controller
 
     private const LOGIN_IP_MAX_ATTEMPTS = 5;
     private const LOGIN_IP_DECAY_SECONDS = 60;
-    private const LOGIN_ACCOUNT_MAX_ATTEMPTS = 20;
-    private const LOGIN_ACCOUNT_DECAY_SECONDS = 900;
     private const FORGOT_EMAIL_MAX_ATTEMPTS = 1;
     private const FORGOT_EMAIL_DECAY_SECONDS = 60;
 
@@ -129,6 +129,15 @@ class AuthController extends Controller
             throw ValidationException::withMessages($errors ?: ['email' => [ApiMessages::get('email_taken')]]);
         }
 
+        if ($request->hasSession()) {
+            Auth::guard('web')->login($user);
+            $request->session()->regenerate();
+
+            return response()->json([
+                'user' => $this->userPayload($user),
+            ], 201);
+        }
+
         return response()->json([
             'user' => $this->userPayload($user),
             'token' => $user->createToken('fintrack')->plainTextToken,
@@ -158,22 +167,9 @@ class AuthController extends Controller
             ], 429);
         }
 
-        $accountThrottleKey = $user ? self::loginAccountThrottleKey($user) : null;
-        if ($accountThrottleKey && RateLimiter::tooManyAttempts($accountThrottleKey, self::LOGIN_ACCOUNT_MAX_ATTEMPTS)) {
-            $seconds = RateLimiter::availableIn($accountThrottleKey);
-
-            return response()->json([
-                'message' => ApiMessages::get('login_throttled', ['seconds' => $seconds]),
-                'retry_after' => $seconds,
-            ], 429);
-        }
-
         $passwordMatches = Hash::check($data['password'], $user ? $user->password : self::dummyPasswordHash());
         if (! $user || ! $passwordMatches) {
             RateLimiter::hit($ipThrottleKey, self::LOGIN_IP_DECAY_SECONDS);
-            if ($accountThrottleKey) {
-                RateLimiter::hit($accountThrottleKey, self::LOGIN_ACCOUNT_DECAY_SECONDS);
-            }
 
             throw ValidationException::withMessages([
                 'login' => [ApiMessages::get('login_invalid')],
@@ -181,8 +177,14 @@ class AuthController extends Controller
         }
 
         RateLimiter::clear($ipThrottleKey);
-        if ($accountThrottleKey) {
-            RateLimiter::clear($accountThrottleKey);
+
+        if ($request->hasSession()) {
+            Auth::guard('web')->login($user);
+            $request->session()->regenerate();
+
+            return response()->json([
+                'user' => $this->userPayload($user),
+            ]);
         }
 
         return response()->json([
@@ -193,7 +195,15 @@ class AuthController extends Controller
 
     public function logout(Request $request): JsonResponse
     {
-        $request->user()->currentAccessToken()->delete();
+        $token = $request->user()?->currentAccessToken();
+        if ($token instanceof PersonalAccessToken) {
+            $token->delete();
+        }
+        if ($request->hasSession()) {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
 
         return response()->json(['message' => ApiMessages::get('logged_out')]);
     }
@@ -302,8 +312,13 @@ class AuthController extends Controller
             }
 
             $user->update(['password' => $data['password']]);
-            // Cabut seluruh token aktif saat password di-reset via email
+            // Cabut seluruh token & sesi aktif saat password di-reset via email
             $user->tokens()->delete();
+            if (config('session.driver') === 'database') {
+                DB::table(config('session.table', 'sessions'))
+                    ->where('user_id', $user->id)
+                    ->delete();
+            }
 
             return $user;
         });
@@ -315,7 +330,6 @@ class AuthController extends Controller
         }
 
         RateLimiter::clear(SecretRateLimiter::passwordKey($user));
-        RateLimiter::clear(self::loginAccountThrottleKey($user));
         RateLimiter::clear(self::forgotEmailThrottleKey($email));
 
         return response()->json(['message' => ApiMessages::get('password_updated_login')]);
@@ -406,14 +420,31 @@ class AuthController extends Controller
         DB::transaction(function () use ($request, $user, $data) {
             $user->update(['password' => $data['password']]);
 
-            // Cabut semua sesi/token lain selain token yang sedang digunakan saat ini
-            if ($request->user()->currentAccessToken()) {
-                $user->tokens()->where('id', '!=', $request->user()->currentAccessToken()->id)->delete();
+            // Cabut semua token/sesi lain selain sesi atau token yang sedang digunakan saat ini
+            $currentToken = $request->user()->currentAccessToken();
+            if ($currentToken instanceof PersonalAccessToken) {
+                $user->tokens()->where('id', '!=', $currentToken->id)->delete();
+            } else {
+                $user->tokens()->delete();
+            }
+
+            if (config('session.driver') === 'database') {
+                $sessionQuery = DB::table(config('session.table', 'sessions'))
+                    ->where('user_id', $user->id);
+                if ($request->hasSession()) {
+                    $sessionQuery->where('id', '!=', $request->session()->getId());
+                }
+                $sessionQuery->delete();
             }
 
             // Batalkan tautan reset password lama agar tidak bisa menimpa password baru
             DB::table('password_reset_tokens')->where('email', strtolower((string) $user->email))->delete();
         });
+
+        if ($request->hasSession()) {
+            Auth::guard('web')->setUser($user->fresh());
+            $request->session()->regenerate();
+        }
 
         return response()->json(['message' => ApiMessages::get('password_updated')]);
     }
@@ -546,6 +577,11 @@ class AuthController extends Controller
 
         DB::transaction(function () use ($user) {
             $user->tokens()->delete();
+            if (config('session.driver') === 'database') {
+                DB::table(config('session.table', 'sessions'))
+                    ->where('user_id', $user->id)
+                    ->delete();
+            }
             DB::table('password_reset_tokens')->where('email', $user->email)->delete();
             $user->transactions()->delete();
             $user->wallets()->delete();
@@ -553,6 +589,12 @@ class AuthController extends Controller
             $user->goals()->delete();
             $user->delete();
         });
+
+        if ($request->hasSession()) {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
 
         return response()->json(['message' => ApiMessages::get('account_deleted')]);
     }
@@ -571,11 +613,6 @@ class AuthController extends Controller
             'privacy_mode' => (bool) $user->privacy_mode,
             'preferences' => $user->preferences ?? [],
         ];
-    }
-
-    private static function loginAccountThrottleKey(User $user): string
-    {
-        return 'login-account:' . $user->id;
     }
 
     private static function forgotEmailThrottleKey(string $email): string

@@ -1,18 +1,20 @@
-import api, { TOKEN_KEY } from './api';
+import api, { ensureCsrfCookie } from './api';
 
-function persist({ user, token }) {
-  localStorage.setItem(TOKEN_KEY, token);
+function persist(data) {
+  const user = data?.user ?? data;
   localStorage.setItem('fintrack_user', JSON.stringify(user));
   return user;
 }
 
 export const authService = {
   async login(login, password) {
+    await ensureCsrfCookie();
     const res = await api.post('/login', { login, password });
     return persist(res.data);
   },
 
   async register(payload) {
+    await ensureCsrfCookie();
     const res = await api.post('/register', payload);
     return persist(res.data);
   },
@@ -21,14 +23,14 @@ export const authService = {
     try {
       await api.post('/logout');
     } catch {
-      // abaikan: token mungkin sudah tidak valid
+      // abaikan: sesi mungkin sudah tidak valid
     }
-    localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem('fintrack_user');
+    localStorage.removeItem('fintrack_token');
   },
 
-  async me() {
-    const res = await api.get('/me');
+  async me(options = {}) {
+    const res = await api.get('/me', options.silent ? { _skipUnauthorizedEvent: true } : undefined);
     localStorage.setItem('fintrack_user', JSON.stringify(res.data));
     return res.data;
   },
@@ -76,8 +78,8 @@ export const authService = {
     const payload = { password };
     if (pin) payload.pin = pin;
     const res = await api.delete('/account', { data: payload });
-    localStorage.removeItem('fintrack_token');
     localStorage.removeItem('fintrack_user');
+    localStorage.removeItem('fintrack_token');
     return res.data;
   },
 };

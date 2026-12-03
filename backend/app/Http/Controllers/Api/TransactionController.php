@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\TransactionResource;
 use App\Models\Transaction;
+use App\Models\User;
 use App\Support\ApiMessages;
 use App\Support\MoneyAmount;
 use App\Support\TransactionValidation;
@@ -39,7 +40,7 @@ class TransactionController extends Controller
             $query->where('date', '>=', $monthStart->toDateString())
                 ->where('date', '<', $nextMonthStart->toDateString());
         }
-        if (! empty($filters['q'])) {
+        if (isset($filters['q']) && $filters['q'] !== '') {
             $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $filters['q']);
             $term = '%'.$escaped.'%';
             $query->where(fn ($w) => $w
@@ -57,21 +58,24 @@ class TransactionController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $this->validated($request);
+        $user = $request->user();
 
-        $transaction = DB::transaction(function () use ($request, $data) {
-            if ($request->user()->transactions()->lockForUpdate()->count() >= TransactionValidation::MAX_STATE_TRANSACTIONS) {
+        $transaction = DB::transaction(function () use ($user, $data) {
+            User::whereKey($user->id)->lockForUpdate()->first();
+
+            if ($user->transactions()->lockForUpdate()->count() >= TransactionValidation::MAX_STATE_TRANSACTIONS) {
                 throw ValidationException::withMessages([
                     'transactions' => [ApiMessages::get('transactions_max_limit', ['max' => TransactionValidation::MAX_STATE_TRANSACTIONS])],
                 ]);
             }
 
             // wallets.balance menyimpan saldo awal; saldo berjalan dihitung dari transaksi
-            $transaction = $request->user()->transactions()->create($data);
-            $request->user()->increment('state_version');
+            $transaction = $user->transactions()->create($data);
+            $user->increment('state_version');
 
             return $transaction;
         });
-        $request->user()->refresh();
+        $user->refresh();
 
         return (new TransactionResource($transaction->load('wallet:id,name')))
             ->response()->setStatusCode(201);
@@ -93,12 +97,14 @@ class TransactionController extends Controller
             ]);
         }
         $data = $this->validated($request, true);
+        $user = $request->user();
 
-        DB::transaction(function () use ($request, $transaction, $data) {
+        DB::transaction(function () use ($user, $transaction, $data) {
+            User::whereKey($user->id)->lockForUpdate()->first();
             $transaction->update($data);
-            $request->user()->increment('state_version');
+            $user->increment('state_version');
         });
-        $request->user()->refresh();
+        $user->refresh();
 
         return new TransactionResource($transaction->fresh('wallet:id,name'));
     }
@@ -106,18 +112,20 @@ class TransactionController extends Controller
     public function destroy(Request $request, Transaction $transaction): JsonResponse
     {
         $this->authorizeOwner($request, $transaction);
+        $user = $request->user();
 
-        DB::transaction(function () use ($request, $transaction) {
+        DB::transaction(function () use ($user, $transaction) {
+            User::whereKey($user->id)->lockForUpdate()->first();
             if (! empty($transaction->transfer_group_id)) {
-                $request->user()->transactions()
+                $user->transactions()
                     ->where('transfer_group_id', $transaction->transfer_group_id)
                     ->delete();
             } else {
                 $transaction->delete();
             }
-            $request->user()->increment('state_version');
+            $user->increment('state_version');
         });
-        $request->user()->refresh();
+        $user->refresh();
 
         return response()->json(null, 204);
     }

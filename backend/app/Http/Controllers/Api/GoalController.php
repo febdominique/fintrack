@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Goal;
+use App\Models\User;
 use App\Support\ApiMessages;
 use App\Support\MoneyAmount;
 use App\Support\TransactionValidation;
@@ -25,19 +26,22 @@ class GoalController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $this->validated($request);
-        $goal = DB::transaction(function () use ($request, $validated) {
-            if ($request->user()->goals()->lockForUpdate()->count() >= TransactionValidation::MAX_STATE_ENTITIES) {
+        $user = $request->user();
+        $goal = DB::transaction(function () use ($user, $validated) {
+            User::whereKey($user->id)->lockForUpdate()->first();
+
+            if ($user->goals()->lockForUpdate()->count() >= TransactionValidation::MAX_STATE_ENTITIES) {
                 throw ValidationException::withMessages([
                     'goals' => [ApiMessages::get('goals_max_limit', ['max' => TransactionValidation::MAX_STATE_ENTITIES])],
                 ]);
             }
 
-            $goal = $request->user()->goals()->create($validated);
-            $request->user()->increment('state_version');
+            $goal = $user->goals()->create($validated);
+            $user->increment('state_version');
 
             return $goal;
         });
-        $request->user()->refresh();
+        $user->refresh();
 
         return response()->json($this->formatGoal($goal), 201);
     }
@@ -47,11 +51,13 @@ class GoalController extends Controller
     {
         $this->authorizeOwner($request, $goal);
         $validated = $this->validated($request, true);
-        DB::transaction(function () use ($request, $goal, $validated) {
+        $user = $request->user();
+        DB::transaction(function () use ($user, $goal, $validated) {
+            User::whereKey($user->id)->lockForUpdate()->first();
             $goal->update($validated);
-            $request->user()->increment('state_version');
+            $user->increment('state_version');
         });
-        $request->user()->refresh();
+        $user->refresh();
 
         return response()->json($this->formatGoal($goal));
     }
@@ -59,11 +65,13 @@ class GoalController extends Controller
     public function destroy(Request $request, Goal $goal): JsonResponse
     {
         $this->authorizeOwner($request, $goal);
-        DB::transaction(function () use ($request, $goal) {
+        $user = $request->user();
+        DB::transaction(function () use ($user, $goal) {
+            User::whereKey($user->id)->lockForUpdate()->first();
             $goal->delete();
-            $request->user()->increment('state_version');
+            $user->increment('state_version');
         });
-        $request->user()->refresh();
+        $user->refresh();
 
         return response()->json(null, 204);
     }

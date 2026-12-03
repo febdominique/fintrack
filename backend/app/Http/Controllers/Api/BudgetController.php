@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\BudgetResource;
 use App\Models\Budget;
+use App\Models\User;
 use App\Support\ApiMessages;
 use App\Support\MoneyAmount;
 use App\Support\TransactionValidation;
@@ -29,33 +30,35 @@ class BudgetController extends Controller
         }
 
         $data = $request->validate([
-            'category' => [
-                'required', 'string', 'max:80',
-                function (string $attribute, mixed $value, \Closure $fail) use ($request) {
-                    $exists = $request->user()->budgets()
-                        ->whereRaw('LOWER(category) = ?', [mb_strtolower(trim((string) $value))])
-                        ->exists();
-                    if ($exists) {
-                        $fail(ApiMessages::get('budget_duplicate'));
-                    }
-                },
-            ],
+            'category' => ['required', 'string', 'max:80'],
             'limit' => ['required', 'numeric', 'min:' . MoneyAmount::minPositive($request->user()->currency), 'max:999999999999'],
         ]);
+        $user = $request->user();
 
         try {
-            $budget = DB::transaction(function () use ($request, $data) {
-                if ($request->user()->budgets()->lockForUpdate()->count() >= TransactionValidation::MAX_STATE_ENTITIES) {
+            $budget = DB::transaction(function () use ($user, $data) {
+                User::whereKey($user->id)->lockForUpdate()->first();
+
+                $exists = $user->budgets()
+                    ->whereRaw('LOWER(category) = ?', [mb_strtolower(trim((string) $data['category']))])
+                    ->exists();
+                if ($exists) {
+                    throw ValidationException::withMessages([
+                        'category' => [ApiMessages::get('budget_duplicate')],
+                    ]);
+                }
+
+                if ($user->budgets()->lockForUpdate()->count() >= TransactionValidation::MAX_STATE_ENTITIES) {
                     throw ValidationException::withMessages([
                         'budgets' => [ApiMessages::get('budgets_max_limit', ['max' => TransactionValidation::MAX_STATE_ENTITIES])],
                     ]);
                 }
 
-                $budget = $request->user()->budgets()->create([
+                $budget = $user->budgets()->create([
                     'category' => $data['category'],
-                    'limit_amount' => MoneyAmount::round($data['limit'], $request->user()->currency),
+                    'limit_amount' => MoneyAmount::round($data['limit'], $user->currency),
                 ]);
-                $request->user()->increment('state_version');
+                $user->increment('state_version');
 
                 return $budget;
             });
@@ -64,7 +67,7 @@ class BudgetController extends Controller
                 'category' => [ApiMessages::get('budget_duplicate')],
             ]);
         }
-        $request->user()->refresh();
+        $user->refresh();
 
         return (new BudgetResource($budget))->response()->setStatusCode(201);
     }
@@ -78,35 +81,37 @@ class BudgetController extends Controller
         }
 
         $data = $request->validate([
-            'category' => [
-                'required', 'string', 'max:80',
-                function (string $attribute, mixed $value, \Closure $fail) use ($request, $budget) {
-                    $exists = $request->user()->budgets()
-                        ->where('id', '!=', $budget->id)
-                        ->whereRaw('LOWER(category) = ?', [mb_strtolower(trim((string) $value))])
-                        ->exists();
-                    if ($exists) {
-                        $fail(ApiMessages::get('budget_duplicate'));
-                    }
-                },
-            ],
+            'category' => ['required', 'string', 'max:80'],
             'limit' => ['required', 'numeric', 'min:' . TransactionValidation::MIN_AMOUNT, 'max:999999999999'],
         ]);
+        $user = $request->user();
 
         try {
-            DB::transaction(function () use ($request, $budget, $data) {
+            DB::transaction(function () use ($user, $budget, $data) {
+                User::whereKey($user->id)->lockForUpdate()->first();
+
+                $exists = $user->budgets()
+                    ->where('id', '!=', $budget->id)
+                    ->whereRaw('LOWER(category) = ?', [mb_strtolower(trim((string) $data['category']))])
+                    ->exists();
+                if ($exists) {
+                    throw ValidationException::withMessages([
+                        'category' => [ApiMessages::get('budget_duplicate')],
+                    ]);
+                }
+
                 $budget->update([
                     'category' => $data['category'],
                     'limit_amount' => MoneyAmount::round($data['limit']),
                 ]);
-                $request->user()->increment('state_version');
+                $user->increment('state_version');
             });
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages([
                 'category' => [ApiMessages::get('budget_duplicate')],
             ]);
         }
-        $request->user()->refresh();
+        $user->refresh();
 
         return new BudgetResource($budget);
     }
@@ -114,11 +119,13 @@ class BudgetController extends Controller
     public function destroy(Request $request, Budget $budget): JsonResponse
     {
         $this->authorizeOwner($request, $budget);
-        DB::transaction(function () use ($request, $budget) {
+        $user = $request->user();
+        DB::transaction(function () use ($user, $budget) {
+            User::whereKey($user->id)->lockForUpdate()->first();
             $budget->delete();
-            $request->user()->increment('state_version');
+            $user->increment('state_version');
         });
-        $request->user()->refresh();
+        $user->refresh();
 
         return response()->json(null, 204);
     }

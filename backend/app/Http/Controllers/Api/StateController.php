@@ -585,7 +585,7 @@ class StateController extends Controller
     private function syncGoals(User $user, array $goalsData): void
     {
         $existingGoalIds = $user->goals()->pluck('id')->flip()->toArray();
-        $retainedGoalIds = [];
+        $retainedGoalLookup = [];
         $toUpdateGoals = [];
         $toInsertGoals = [];
 
@@ -599,7 +599,7 @@ class StateController extends Controller
             $current = max(0, MoneyAmount::round($g['current'] ?? 0));
             $goalId = (! empty($g['id']) && is_numeric($g['id'])) ? (int) $g['id'] : null;
 
-            if ($goalId !== null && isset($existingGoalIds[$goalId])) {
+            if ($goalId !== null && isset($existingGoalIds[$goalId]) && ! isset($retainedGoalLookup[$goalId])) {
                 $toUpdateGoals[] = [
                     'id' => $goalId,
                     'user_id' => $user->id,
@@ -608,7 +608,7 @@ class StateController extends Controller
                     'current' => $current,
                     'updated_at' => now(),
                 ];
-                $retainedGoalIds[] = $goalId;
+                $retainedGoalLookup[$goalId] = true;
             } else {
                 $toInsertGoals[] = [
                     'user_id' => $user->id,
@@ -621,7 +621,6 @@ class StateController extends Controller
             }
         }
 
-        $retainedGoalLookup = array_flip($retainedGoalIds);
         $goalIdsToDelete = [];
         foreach (array_keys($existingGoalIds) as $existingGoalId) {
             if (! isset($retainedGoalLookup[$existingGoalId])) {

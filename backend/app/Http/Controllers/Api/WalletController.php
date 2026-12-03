@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\TransactionResource;
+use App\Models\User;
 use App\Models\Wallet;
 use App\Support\ApiMessages;
 use App\Support\MoneyAmount;
@@ -38,33 +39,35 @@ class WalletController extends Controller
         }
 
         $data = $request->validate([
-            'name' => [
-                'required', 'string', 'max:100',
-                function (string $attribute, mixed $value, \Closure $fail) use ($request) {
-                    $exists = $request->user()->wallets()
-                        ->whereRaw('LOWER(name) = ?', [mb_strtolower(trim((string) $value))])
-                        ->exists();
-                    if ($exists) {
-                        $fail(ApiMessages::get('wallet_duplicate'));
-                    }
-                },
-            ],
+            'name' => ['required', 'string', 'max:100'],
             'balance' => ['nullable', 'numeric', 'min:-999999999999', 'max:999999999999'],
         ]);
+        $user = $request->user();
 
         try {
-            $wallet = DB::transaction(function () use ($request, $data) {
-                if ($request->user()->wallets()->lockForUpdate()->count() >= TransactionValidation::MAX_STATE_ENTITIES) {
+            $wallet = DB::transaction(function () use ($user, $data) {
+                User::whereKey($user->id)->lockForUpdate()->first();
+
+                $exists = $user->wallets()
+                    ->whereRaw('LOWER(name) = ?', [mb_strtolower(trim((string) $data['name']))])
+                    ->exists();
+                if ($exists) {
+                    throw ValidationException::withMessages([
+                        'name' => [ApiMessages::get('wallet_duplicate')],
+                    ]);
+                }
+
+                if ($user->wallets()->lockForUpdate()->count() >= TransactionValidation::MAX_STATE_ENTITIES) {
                     throw ValidationException::withMessages([
                         'wallets' => [ApiMessages::get('wallets_max_limit', ['max' => TransactionValidation::MAX_STATE_ENTITIES])],
                     ]);
                 }
 
-                $wallet = $request->user()->wallets()->create([
+                $wallet = $user->wallets()->create([
                     'name' => $data['name'],
-                    'balance' => MoneyAmount::round($data['balance'] ?? 0, $request->user()->currency),
+                    'balance' => MoneyAmount::round($data['balance'] ?? 0, $user->currency),
                 ]);
-                $request->user()->increment('state_version');
+                $user->increment('state_version');
 
                 return $wallet;
             });
@@ -73,7 +76,7 @@ class WalletController extends Controller
                 'name' => [ApiMessages::get('wallet_duplicate')],
             ]);
         }
-        $request->user()->refresh();
+        $user->refresh();
 
         return response()->json([
             'id' => $wallet->id,
@@ -91,18 +94,7 @@ class WalletController extends Controller
         }
 
         $data = $request->validate([
-            'name' => [
-                'required', 'string', 'max:100',
-                function (string $attribute, mixed $value, \Closure $fail) use ($request, $wallet) {
-                    $exists = $request->user()->wallets()
-                        ->where('id', '!=', $wallet->id)
-                        ->whereRaw('LOWER(name) = ?', [mb_strtolower(trim((string) $value))])
-                        ->exists();
-                    if ($exists) {
-                        $fail(ApiMessages::get('wallet_duplicate'));
-                    }
-                },
-            ],
+            'name' => ['required', 'string', 'max:100'],
             'balance' => ['sometimes', 'nullable', 'numeric', 'min:-999999999999', 'max:999999999999'],
         ]);
 
@@ -111,17 +103,30 @@ class WalletController extends Controller
         if (array_key_exists('balance', $data)) {
             $updateData['balance'] = MoneyAmount::round($data['balance'] ?? 0);
         }
+        $user = $request->user();
         try {
-            DB::transaction(function () use ($request, $wallet, $updateData) {
+            DB::transaction(function () use ($user, $wallet, $data, $updateData) {
+                User::whereKey($user->id)->lockForUpdate()->first();
+
+                $exists = $user->wallets()
+                    ->where('id', '!=', $wallet->id)
+                    ->whereRaw('LOWER(name) = ?', [mb_strtolower(trim((string) $data['name']))])
+                    ->exists();
+                if ($exists) {
+                    throw ValidationException::withMessages([
+                        'name' => [ApiMessages::get('wallet_duplicate')],
+                    ]);
+                }
+
                 $wallet->update($updateData);
-                $request->user()->increment('state_version');
+                $user->increment('state_version');
             });
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages([
                 'name' => [ApiMessages::get('wallet_duplicate')],
             ]);
         }
-        $request->user()->refresh();
+        $user->refresh();
 
         return response()->json([
             'id' => $wallet->id,
@@ -137,6 +142,8 @@ class WalletController extends Controller
         $user = $request->user();
 
         return DB::transaction(function () use ($request, $user, $wallet) {
+            User::whereKey($user->id)->lockForUpdate()->first();
+
             if ($user->wallets()->lockForUpdate()->count() <= 1) {
                 return response()->json([
                     'message' => ApiMessages::get('wallet_min_one'),
@@ -190,6 +197,8 @@ class WalletController extends Controller
         $amount = MoneyAmount::round($data['amount'], $user->currency);
 
         [$fromWallet, $toWallet, $outTx, $inTx] = DB::transaction(function () use ($user, $data, $amount) {
+            User::whereKey($user->id)->lockForUpdate()->first();
+
             $fromId = (int) $data['from_wallet_id'];
             $toId = (int) $data['to_wallet_id'];
             $locked = $user->wallets()

@@ -582,7 +582,7 @@ class AuthController extends Controller
                     ->where('user_id', $user->id)
                     ->delete();
             }
-            DB::table('password_reset_tokens')->where('email', $user->email)->delete();
+            DB::table('password_reset_tokens')->where('email', strtolower((string) $user->email))->delete();
             $user->transactions()->delete();
             $user->wallets()->delete();
             $user->budgets()->delete();

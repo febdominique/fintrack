@@ -3890,4 +3890,102 @@ class FinTrackIntegrationTest extends TestCase
 
         $this->assertSame($initialVersion, (int) $user->fresh()->state_version);
     }
+
+    public function test_transaction_search_supports_zero_query_string(): void
+    {
+        $user = User::create([
+            'name' => 'Search Zero User',
+            'username' => 'searchzero',
+            'email' => 'searchzero@example.com',
+            'password' => 'secret123',
+        ]);
+        $wallet = $user->wallets()->create(['name' => 'Utama', 'balance' => 100000]);
+
+        $matching = $user->transactions()->create([
+            'wallet_id' => $wallet->id,
+            'title' => 'Cicilan 0%',
+            'type' => 'expense',
+            'category' => 'Belanja',
+            'amount' => 50000,
+            'date' => '2026-12-01',
+        ]);
+        $user->transactions()->create([
+            'wallet_id' => $wallet->id,
+            'title' => 'Kopi Susu',
+            'type' => 'expense',
+            'category' => 'Makanan',
+            'amount' => 25000,
+            'date' => '2026-12-01',
+        ]);
+
+        $res = $this->actingAs($user, 'sanctum')
+            ->getJson('/api/transactions?q=0');
+
+        $res->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $matching->id)
+            ->assertJsonPath('data.0.title', 'Cicilan 0%');
+    }
+
+    public function test_state_sync_deduplicates_duplicate_goal_ids_without_overwriting(): void
+    {
+        $user = User::create([
+            'name' => 'Dup Goal User',
+            'username' => 'dupgoaluser',
+            'email' => 'dupgoaluser@example.com',
+            'password' => 'secret123',
+        ]);
+        $wallet = $user->wallets()->create(['name' => 'Utama', 'balance' => 100000]);
+        $goal = $user->goals()->create([
+            'title' => 'Dana Darurat',
+            'target' => 15000000,
+            'current' => 2000000,
+        ]);
+
+        $res = $this->actingAs($user, 'sanctum')->putJson('/api/state', [
+            'base_version' => (int) $user->state_version,
+            'wallets' => [['id' => $wallet->id, 'name' => 'Utama', 'balance' => 100000]],
+            'transactions' => [],
+            'budgets' => [],
+            'goals' => [
+                ['id' => $goal->id, 'title' => 'Dana Darurat Utama', 'target' => 20000000, 'current' => 5000000],
+                ['id' => $goal->id, 'title' => 'Dana Darurat Kedua', 'target' => 10000000, 'current' => 1000000],
+            ],
+        ]);
+
+        $res->assertOk()
+            ->assertJsonCount(2, 'goals');
+
+        $goals = $user->goals()->orderBy('id')->get();
+        $this->assertCount(2, $goals);
+        $this->assertSame($goal->id, $goals[0]->id);
+        $this->assertSame('Dana Darurat Utama', $goals[0]->title);
+        $this->assertNotSame($goal->id, $goals[1]->id);
+        $this->assertSame('Dana Darurat Kedua', $goals[1]->title);
+    }
+
+    public function test_destroy_account_deletes_password_reset_token_for_mixed_case_email(): void
+    {
+        $user = User::create([
+            'name' => 'Mixed Case Email User',
+            'username' => 'mixedcaseemail',
+            'email' => 'MixedCase.User@Example.COM',
+            'password' => 'secret123',
+        ]);
+
+        \Illuminate\Support\Facades\DB::table('password_reset_tokens')->insert([
+            'email' => 'mixedcase.user@example.com',
+            'token' => \Illuminate\Support\Facades\Hash::make('dummy-reset-token'),
+            'created_at' => now(),
+        ]);
+
+        $this->actingAs($user, 'sanctum')
+            ->deleteJson('/api/account', [
+                'password' => 'secret123',
+            ])
+            ->assertOk();
+
+        $this->assertDatabaseMissing('users', ['id' => $user->id]);
+        $this->assertDatabaseMissing('password_reset_tokens', ['email' => 'mixedcase.user@example.com']);
+    }
 }

@@ -93,7 +93,9 @@
     "monthPrefix": "Mois",
     "submitCreate": "Enregistrer",
     "submitEdit": "Enregistrer les modifications",
-    "defaultCash": "Espèces"
+    "defaultCash": "Espèces",
+    "titleRequired": "Le titre de la transaction est obligatoire.",
+    "categoryRequired": "La catégorie de la transaction est obligatoire."
   },
   "txTable": {
     "emptyTitle": "Aucune transaction",
@@ -150,6 +152,7 @@
   },
   "wallets": {
     "duplicateAlert": "Ce nom de portefeuille existe déjà. Veuillez en choisir un autre.",
+    "nameRequired": "Le nom du portefeuille est obligatoire.",
     "minOneAlert": "Au moins 1 portefeuille actif est requis !",
     "hasTxAlert": "Ce portefeuille contient encore des transactions. Supprimez-les ou déplacez-les d'abord.",
     "confirmDelete": "Supprimer ce portefeuille ?",
@@ -271,6 +274,7 @@
     "saveBtn": "Enregistrer le budget",
     "nearLimit": "Proche du plafond",
     "duplicateAlert": "Un budget existe déjà pour cette catégorie. Veuillez choisir une autre catégorie.",
+    "categoryRequired": "La catégorie du budget est obligatoire.",
     "confirmDelete": "Supprimer ce budget de catégorie ?",
     "emptyTitle": "Aucun budget de catégorie",
     "emptyDesc": "Définissez des limites de dépenses mensuelles par catégorie pour maîtriser votre trésorerie.",
@@ -282,6 +286,7 @@
   },
   "goals": {
     "exceedAlert": "Le montant épargné ne peut pas dépasser l'objectif.",
+    "titleRequired": "Le nom de l'objectif d'épargne est obligatoire.",
     "heroBadge": "Réalisez vos projets financiers",
     "addBtn": "Nouvel objectif d'épargne",
     "heroTitle": "Objectifs d'épargne",
@@ -506,7 +511,11 @@
       "pinUpdateBtn": "Mettre à jour le PIN",
       "pinEnableBtn": "Activer le PIN",
       "pinDisableBtn": "Désactiver le PIN",
-      "pinDisabled": "Code PIN de sécurité à 6 chiffres désactivé avec succès."
+      "pinDisabled": "Code PIN de sécurité à 6 chiffres désactivé avec succès.",
+      "privacyUnlockTitle": "Vérification du mode confidentialité",
+      "privacyUnlockDescPin": "Le mode confidentialité est actif. Saisissez votre code PIN à 6 chiffres pour continuer.",
+      "privacyUnlockDescPwd": "Le mode confidentialité est actif. Saisissez le mot de passe de votre compte pour continuer.",
+      "privacyUnlockBtn": "Vérifier et continuer"
     },
     "notifications": {
       "quotaTitle": "Alertes de budget",
@@ -568,6 +577,7 @@
         "txType": "Le type de la transaction #{idx} doit être income ou expense.",
         "txCategory": "La catégorie de la transaction #{idx} est invalide.",
         "txDate": "La date de la transaction #{idx} doit être au format AAAA-MM-JJ.",
+        "txWallet": "Le portefeuille de la transaction #{idx} est introuvable dans la liste des portefeuilles.",
         "txAmountLabel": "Montant de transaction #{idx}",
         "budgetArray": "La liste des budgets accepte jusqu'à 500 éléments.",
         "budgetCategory": "Le budget #{idx} doit avoir une catégorie valide.",

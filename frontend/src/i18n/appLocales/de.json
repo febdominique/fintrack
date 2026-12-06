@@ -93,7 +93,9 @@
     "monthPrefix": "Monat",
     "submitCreate": "Transaktion speichern",
     "submitEdit": "Änderungen speichern",
-    "defaultCash": "Bargeld"
+    "defaultCash": "Bargeld",
+    "titleRequired": "Der Transaktionstitel ist erforderlich.",
+    "categoryRequired": "Die Transaktionskategorie ist erforderlich."
   },
   "txTable": {
     "emptyTitle": "Noch keine Transaktionen",
@@ -150,6 +152,7 @@
   },
   "wallets": {
     "duplicateAlert": "Ein Konto mit diesem Namen existiert bereits.",
+    "nameRequired": "Der Kontoname ist erforderlich.",
     "minOneAlert": "Mindestens 1 aktives Konto ist erforderlich!",
     "hasTxAlert": "Dieses Konto enthält noch Transaktionen. Bitte löschen oder verschieben Sie diese zuerst.",
     "confirmDelete": "Dieses Konto löschen?",
@@ -271,6 +274,7 @@
     "saveBtn": "Budget speichern",
     "nearLimit": "Nahe am Limit",
     "duplicateAlert": "Für diese Kategorie existiert bereits ein Budget. Bitte wählen Sie eine andere Kategorie.",
+    "categoryRequired": "Die Budgetkategorie ist erforderlich.",
     "confirmDelete": "Dieses Kategoriebudget löschen?",
     "emptyTitle": "Noch keine Kategoriebudgets",
     "emptyDesc": "Legen Sie monatliche Ausgabenlimits pro Kategorie fest, um Ihren Cashflow zu kontrollieren.",
@@ -282,6 +286,7 @@
   },
   "goals": {
     "exceedAlert": "Der angesparte Betrag darf das Ziel nicht überschreiten.",
+    "titleRequired": "Der Name des Sparziels ist erforderlich.",
     "heroBadge": "Finanzielle Ziele erreichen",
     "addBtn": "Sparziel hinzufügen",
     "heroTitle": "Sparziele & Wünsche",
@@ -506,7 +511,11 @@
       "pinUpdateBtn": "PIN aktualisieren",
       "pinEnableBtn": "PIN aktivieren",
       "pinDisableBtn": "PIN deaktivieren",
-      "pinDisabled": "6-stellige Sicherheits-PIN erfolgreich deaktiviert."
+      "pinDisabled": "6-stellige Sicherheits-PIN erfolgreich deaktiviert.",
+      "privacyUnlockTitle": "Datenschutzmodus bestätigen",
+      "privacyUnlockDescPin": "Der Datenschutzmodus ist aktiv. Geben Sie Ihre 6-stellige Sicherheits-PIN ein, um fortzufahren.",
+      "privacyUnlockDescPwd": "Der Datenschutzmodus ist aktiv. Geben Sie Ihr Kontopasswort ein, um fortzufahren.",
+      "privacyUnlockBtn": "Prüfen & fortfahren"
     },
     "notifications": {
       "quotaTitle": "Budgetwarnungen",
@@ -568,6 +577,7 @@
         "txType": "Typ der Transaktion #{idx} muss income oder expense sein.",
         "txCategory": "Kategorie der Transaktion #{idx} ist ungültig.",
         "txDate": "Datum der Transaktion #{idx} muss im Format JJJJ-MM-TT sein.",
+        "txWallet": "Konto der Transaktion #{idx} wurde in der Kontenliste nicht gefunden.",
         "txAmountLabel": "Betrag der Transaktion #{idx}",
         "budgetArray": "Die Budgetliste darf maximal 500 Einträge enthalten.",
         "budgetCategory": "Budget #{idx} benötigt eine gültige Kategorie.",

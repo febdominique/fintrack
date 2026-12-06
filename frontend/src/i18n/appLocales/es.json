@@ -93,7 +93,9 @@
     "monthPrefix": "Mes",
     "submitCreate": "Guardar Transacción",
     "submitEdit": "Guardar Cambios",
-    "defaultCash": "Efectivo"
+    "defaultCash": "Efectivo",
+    "titleRequired": "El título de la transacción es obligatorio.",
+    "categoryRequired": "La categoría de la transacción es obligatoria."
   },
   "txTable": {
     "emptyTitle": "Sin transacciones aún",
@@ -150,6 +152,7 @@
   },
   "wallets": {
     "duplicateAlert": "Ya existe una cartera con ese nombre. Usa otro.",
+    "nameRequired": "El nombre de la cartera es obligatorio.",
     "minOneAlert": "¡Debe haber al menos 1 cartera activa!",
     "hasTxAlert": "Esta cartera aún tiene transacciones. Elimínalas o muévelas antes de borrar la cartera.",
     "confirmDelete": "¿Eliminar esta cartera?",
@@ -271,6 +274,7 @@
     "saveBtn": "Guardar Presupuesto",
     "nearLimit": "Cerca del límite",
     "duplicateAlert": "Ya existe un presupuesto para esta categoría. Elija otra categoría o edite el presupuesto existente.",
+    "categoryRequired": "La categoría del presupuesto es obligatoria.",
     "confirmDelete": "¿Eliminar este presupuesto de categoría?",
     "emptyTitle": "Aún no hay presupuestos",
     "emptyDesc": "Establezca límites de gasto mensual por categoría para mantener su flujo de caja bajo control.",
@@ -282,6 +286,7 @@
   },
   "goals": {
     "exceedAlert": "El monto ahorrado no puede superar la meta.",
+    "titleRequired": "El nombre de la meta de ahorro es obligatorio.",
     "heroBadge": "Alcanza tus Metas Financieras",
     "addBtn": "Agregar Meta de Ahorro",
     "heroTitle": "Metas de Ahorro",
@@ -506,7 +511,11 @@
       "pinUpdateBtn": "Actualizar PIN",
       "pinEnableBtn": "Activar PIN",
       "pinDisableBtn": "Desactivar PIN",
-      "pinDisabled": "PIN de seguridad de 6 dígitos desactivado correctamente."
+      "pinDisabled": "PIN de seguridad de 6 dígitos desactivado correctamente.",
+      "privacyUnlockTitle": "Verificar Modo Privacidad",
+      "privacyUnlockDescPin": "El Modo Privacidad está activo. Ingresa tu PIN de seguridad de 6 dígitos para continuar.",
+      "privacyUnlockDescPwd": "El Modo Privacidad está activo. Ingresa la contraseña de tu cuenta para continuar.",
+      "privacyUnlockBtn": "Verificar y continuar"
     },
     "notifications": {
       "quotaTitle": "Alertas de Presupuesto",
@@ -568,6 +577,7 @@
         "txType": "El tipo de la transacción #{idx} debe ser income o expense.",
         "txCategory": "La categoría de la transacción #{idx} no es válida.",
         "txDate": "La fecha de la transacción #{idx} debe tener formato AAAA-MM-DD.",
+        "txWallet": "La cartera de la transacción #{idx} no se encuentra en la lista de carteras.",
         "txAmountLabel": "Monto de transacción #{idx}",
         "budgetArray": "La lista de presupuestos permite hasta 500 elementos.",
         "budgetCategory": "El presupuesto #{idx} debe tener una categoría válida.",

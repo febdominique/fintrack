@@ -531,6 +531,33 @@ class AuthController extends Controller
         return response()->json($this->userPayload($user->fresh()));
     }
 
+    public function verifyPin(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $data = $request->validate([
+            'pin' => ['nullable', 'string', 'regex:/^\d{6}$/'],
+            'password' => ['nullable', 'string'],
+        ]);
+
+        if (! empty($user->pin)) {
+            SecretRateLimiter::verifyPinOrFail(
+                $user,
+                $data['pin'] ?? null,
+                ApiMessages::get('pin_required')
+            );
+        } else {
+            SecretRateLimiter::verifyPasswordOrFail(
+                $user,
+                $data['password'] ?? null,
+                'password',
+                ApiMessages::get('account_password_mismatch')
+            );
+        }
+
+        return response()->json(['verified' => true]);
+    }
+
     public function destroyPin(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -576,6 +603,8 @@ class AuthController extends Controller
         }
 
         DB::transaction(function () use ($user) {
+            User::whereKey($user->id)->lockForUpdate()->first();
+
             $user->tokens()->delete();
             if (config('session.driver') === 'database') {
                 DB::table(config('session.table', 'sessions'))

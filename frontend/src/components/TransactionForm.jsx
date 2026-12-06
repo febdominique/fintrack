@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { X, ArrowDownLeft, ArrowUpRight, Tag, CreditCard, AlignLeft, Sparkles } from 'lucide-react';
 import { localTodayStr, getCurrencySymbol, getEditableAmountStep } from '../utils/helpers';
 import { useI18n } from '../i18n/I18nContext';
+import PrivacyVerifyModal from './PrivacyVerifyModal';
 
-export default function TransactionForm({ initial, wallets, onSave, onClose }) {
+export default function TransactionForm({ initial, wallets, user, onSave, onClose }) {
   const { appT, timezone } = useI18n();
   const initialDate = localTodayStr(new Date(), timezone);
   const [initialYear, initialMonth, initialDay] = initialDate.split('-');
@@ -22,6 +23,13 @@ export default function TransactionForm({ initial, wallets, onSave, onClose }) {
   const [year, setYear] = useState(initialYear);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
+  const [privacyUnlocked, setPrivacyUnlocked] = useState(false);
+
+  useEffect(() => {
+    setPrivacyUnlocked(false);
+  }, [initial?.id]);
+
+  const needsPrivacyVerify = Boolean(initial) && Boolean(user?.privacy_mode) && !privacyUnlocked;
 
   useEffect(() => {
     if (initial && initial.date) {
@@ -64,23 +72,33 @@ export default function TransactionForm({ initial, wallets, onSave, onClose }) {
   const yearOptions = Array.from(yearSet).sort();
 
   useEffect(() => {
+    if (needsPrivacyVerify) return undefined;
     const onKeyDown = (e) => {
       if (e.key === 'Escape' && !saving) onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [saving, onClose]);
+  }, [needsPrivacyVerify, saving, onClose]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (saving) return;
+    const cleanTitle = String(formData.title || '').trim();
+    if (!cleanTitle) {
+      setFormError(appT.txForm.titleRequired);
+      return;
+    }
     const cleanCategory = String(formData.category || '').trim();
-    if (!cleanCategory) return;
+    if (!cleanCategory) {
+      setFormError(appT.txForm.categoryRequired);
+      return;
+    }
     setFormError('');
     setSaving(true);
     try {
       await onSave({
         ...formData,
+        title: cleanTitle,
         category: cleanCategory,
         amount: Number(formData.amount),
       });
@@ -93,6 +111,17 @@ export default function TransactionForm({ initial, wallets, onSave, onClose }) {
 
   const isIncome = formData.type === 'income';
   const amountStep = getEditableAmountStep(formData.amount, initial?.amount);
+
+  if (needsPrivacyVerify) {
+    return (
+      <PrivacyVerifyModal
+        open
+        user={user}
+        onVerified={() => setPrivacyUnlocked(true)}
+        onClose={onClose}
+      />
+    );
+  }
 
   return (
     <div

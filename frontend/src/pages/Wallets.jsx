@@ -8,8 +8,9 @@ import { apiErrorMessage } from '../services/api';
 import { useI18n } from '../i18n/I18nContext';
 import CinemaHeroBanner, { CINEMA_PRIMARY_BTN, CINEMA_SECONDARY_BTN } from '../components/CinemaHeroBanner';
 import ConfirmDeleteModal from '../components/ConfirmDeleteModal';
+import PrivacyVerifyModal from '../components/PrivacyVerifyModal';
 
-export default function Wallets({ data, commitGranularState, runGranularAction }) {
+export default function Wallets({ data, user, commitGranularState, runGranularAction }) {
   const { appT, tr, timezone, currentLocation } = useI18n();
   const [showModal, setShowModal] = useState(false);
   const [walletPickerCategory, setWalletPickerCategory] = useState(null);
@@ -25,6 +26,7 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
   const [transferForm, setTransferForm] = useState({ fromId: '', toId: '', amount: '' });
   const [transferSaving, setTransferSaving] = useState(false);
   const [transferError, setTransferError] = useState('');
+  const [pendingEditWallet, setPendingEditWallet] = useState(null);
 
   useEffect(() => {
     if (!showModal && !showTransferModal && !pendingDeleteWalletId) return undefined;
@@ -54,8 +56,12 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
 
   const handleSaveWallet = async (e) => {
     e.preventDefault();
-    const trimmedName = form.name.trim();
-    if (!trimmedName || loading) return;
+    if (loading) return;
+    const trimmedName = String(form.name || '').trim();
+    if (!trimmedName) {
+      setWalletError(appT.wallets.nameRequired);
+      return;
+    }
     setWalletError('');
     setLoading(true);
     try {
@@ -109,12 +115,20 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
     }
   };
 
-  const handleOpenEdit = (w) => {
+  const openEditWalletModal = (w) => {
     setEditingWalletId(w.id);
     setForm({ name: w.name, balance: w.balance });
     setWalletError('');
     setWalletPickerCategory(null);
     setShowModal(true);
+  };
+
+  const handleOpenEdit = (w) => {
+    if (user?.privacy_mode) {
+      setPendingEditWallet(w);
+      return;
+    }
+    openEditWalletModal(w);
   };
 
   const handleOpenTransfer = () => {
@@ -792,6 +806,16 @@ export default function Wallets({ data, commitGranularState, runGranularAction }
         error={deleteWalletError}
         onConfirm={handleConfirmDeleteWallet}
         onClose={() => { setPendingDeleteWalletId(null); setDeleteWalletError(''); }}
+      />
+      <PrivacyVerifyModal
+        open={Boolean(pendingEditWallet)}
+        user={user}
+        onVerified={() => {
+          const target = pendingEditWallet;
+          setPendingEditWallet(null);
+          if (target) openEditWalletModal(target);
+        }}
+        onClose={() => setPendingEditWallet(null)}
       />
     </div>
   );

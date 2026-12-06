@@ -48,16 +48,18 @@ class WalletController extends Controller
             $wallet = DB::transaction(function () use ($user, $data) {
                 User::whereKey($user->id)->lockForUpdate()->first();
 
-                $exists = $user->wallets()
-                    ->whereRaw('LOWER(name) = ?', [mb_strtolower(trim((string) $data['name']))])
-                    ->exists();
+                $existingWallets = $user->wallets()->lockForUpdate()->get(['id', 'name']);
+                $targetLower = mb_strtolower(trim((string) $data['name']));
+                $exists = $existingWallets->contains(
+                    fn ($w) => mb_strtolower(trim((string) $w->name)) === $targetLower
+                );
                 if ($exists) {
                     throw ValidationException::withMessages([
                         'name' => [ApiMessages::get('wallet_duplicate')],
                     ]);
                 }
 
-                if ($user->wallets()->lockForUpdate()->count() >= TransactionValidation::MAX_STATE_ENTITIES) {
+                if ($existingWallets->count() >= TransactionValidation::MAX_STATE_ENTITIES) {
                     throw ValidationException::withMessages([
                         'wallets' => [ApiMessages::get('wallets_max_limit', ['max' => TransactionValidation::MAX_STATE_ENTITIES])],
                     ]);
@@ -108,10 +110,12 @@ class WalletController extends Controller
             DB::transaction(function () use ($user, $wallet, $data, $updateData) {
                 User::whereKey($user->id)->lockForUpdate()->first();
 
+                $targetLower = mb_strtolower(trim((string) $data['name']));
                 $exists = $user->wallets()
                     ->where('id', '!=', $wallet->id)
-                    ->whereRaw('LOWER(name) = ?', [mb_strtolower(trim((string) $data['name']))])
-                    ->exists();
+                    ->lockForUpdate()
+                    ->get(['id', 'name'])
+                    ->contains(fn ($w) => mb_strtolower(trim((string) $w->name)) === $targetLower);
                 if ($exists) {
                     throw ValidationException::withMessages([
                         'name' => [ApiMessages::get('wallet_duplicate')],

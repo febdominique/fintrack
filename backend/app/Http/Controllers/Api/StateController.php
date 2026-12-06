@@ -218,7 +218,9 @@ class StateController extends Controller
             $renameLowerSet = array_flip(array_map(fn ($w) => mb_strtolower($w['name']), $walletsToRename));
             $upsertLowerSet = array_flip(array_map(fn ($n) => mb_strtolower($n), $upsertNames));
 
-            // Beri nama sementara pada dompet non-retained yang bertabrakan dengan target rename
+            $now = now();
+            $batchToken = uniqid();
+            $orphanConflictIds = [];
             foreach ($existingWallets as $existing) {
                 $lowerExisting = mb_strtolower($existing->name);
                 if (
@@ -226,13 +228,27 @@ class StateController extends Controller
                     && ! isset($upsertLowerSet[$lowerExisting])
                     && isset($renameLowerSet[$lowerExisting])
                 ) {
-                    $user->wallets()->where('id', $existing->id)->update([
-                        'name' => '__tmp_orphan_' . $existing->id . '_' . uniqid(),
-                    ]);
+                    $orphanConflictIds[] = $existing->id;
                 }
             }
 
-            // Hindari bentrok UNIQUE(user_id, name) saat rename/tukar nama berantai antar-dompet
+            $tempRenameRows = [];
+            if (! empty($orphanConflictIds)) {
+                // Beri nama sementara secara batch hanya pada dompet orphan yang masih tersisa (memiliki transaksi)
+                $survivingOrphans = $user->wallets()->whereIn('id', $orphanConflictIds)->get();
+                foreach ($survivingOrphans as $orphan) {
+                    $tempRenameRows[] = [
+                        'id' => $orphan->id,
+                        'user_id' => $user->id,
+                        'name' => '__tmp_orphan_' . $orphan->id . '_' . $batchToken,
+                        'balance' => $orphan->balance,
+                        'created_at' => $orphan->created_at ?? $now,
+                        'updated_at' => $now,
+                    ];
+                }
+            }
+
+            // Hindari bentrok UNIQUE(user_id, name) saat rename/tukar nama berantai antar-dompet secara batch
             $temporarilyRenamed = [];
             foreach ($walletsToRename as $w) {
                 $existing = $existingWallets->get($w['id']);
@@ -242,14 +258,24 @@ class StateController extends Controller
                 $currentLower = mb_strtolower($existing->name);
                 $targetLower = mb_strtolower($w['name']);
                 if ($currentLower !== $targetLower && isset($renameLowerSet[$currentLower])) {
-                    $user->wallets()->where('id', $w['id'])->update([
-                        'name' => '__tmp_rename_' . $w['id'] . '_' . uniqid(),
-                    ]);
+                    $tempRenameRows[] = [
+                        'id' => $w['id'],
+                        'user_id' => $user->id,
+                        'name' => '__tmp_rename_' . $w['id'] . '_' . $batchToken,
+                        'balance' => $existing->balance,
+                        'created_at' => $existing->created_at ?? $now,
+                        'updated_at' => $now,
+                    ];
                     $temporarilyRenamed[$w['id']] = true;
                 }
             }
 
-            $now = now();
+            if (! empty($tempRenameRows)) {
+                foreach (array_chunk($tempRenameRows, 500) as $chunk) {
+                    Wallet::upsert($chunk, ['id'], ['name', 'updated_at']);
+                }
+            }
+
             $toUpdateWallets = [];
             foreach ($walletsToRename as $w) {
                 $existing = $existingWallets->get($w['id']);
@@ -282,10 +308,6 @@ class StateController extends Controller
             foreach (array_chunk($walletsUpsertData, 500) as $chunk) {
                 Wallet::upsert($chunk, ['user_id', 'name'], ['balance', 'updated_at']);
             }
-        } elseif (empty($walletsToRename)) {
-            $defaultName = ApiMessages::get('default_wallet_name');
-            $user->wallets()->firstOrCreate(['name' => $defaultName], ['balance' => 0]);
-            $incomingWalletNames[] = $defaultName;
         }
 
         $userWallets = $user->wallets()->get();
@@ -356,7 +378,7 @@ class StateController extends Controller
         $toInsertTx = [];
         $transferGroups = [];
 
-        foreach ($incomingTransactions as $t) {
+        foreach ($incomingTransactions as $index => $t) {
             $walletName = trim($t['wallet'] ?? '');
             $lowerWalletName = mb_strtolower($walletName);
             $targetWalletId = null;
@@ -373,9 +395,17 @@ class StateController extends Controller
                     throw ValidationException::withMessages([
                         'transactions' => [ApiMessages::get('wallet_id_invalid', ['id' => $requestedId])],
                     ]);
+                } elseif ($lowerWalletName !== '') {
+                    throw ValidationException::withMessages([
+                        "transactions.{$index}.wallet" => [ApiMessages::get('wallet_not_found')],
+                    ]);
                 } else {
                     $targetWalletId = $fallbackWalletId;
                 }
+            } elseif ($lowerWalletName !== '') {
+                throw ValidationException::withMessages([
+                    "transactions.{$index}.wallet" => [ApiMessages::get('wallet_not_found')],
+                ]);
             } else {
                 $targetWalletId = $fallbackWalletId;
             }
@@ -540,11 +570,13 @@ class StateController extends Controller
 
     private function syncBudgets(User $user, array $budgetsData): void
     {
+        $now = now();
         $existingBudgetsByLower = [];
         foreach ($user->budgets()->get() as $eb) {
             $existingBudgetsByLower[mb_strtolower(trim($eb->category))] = $eb;
         }
-        $budgetsUpsertData = [];
+        $budgetsToUpdateById = [];
+        $budgetsToInsert = [];
         $incomingLowerCategories = [];
         foreach ($budgetsData as $index => $b) {
             $cat = trim($b['category'] ?? '');
@@ -558,27 +590,51 @@ class StateController extends Controller
                     "budgets.{$index}.category" => [ApiMessages::get('budget_duplicate_payload', ['category' => $cleanCat])],
                 ]);
             }
-            if (isset($existingBudgetsByLower[$lowerCat]) && $existingBudgetsByLower[$lowerCat]->category !== $cleanCat) {
-                $user->budgets()->where('id', $existingBudgetsByLower[$lowerCat]->id)->update(['category' => $cleanCat]);
-            }
             $incomingLowerCategories[$lowerCat] = $cleanCat;
-            $budgetsUpsertData[$lowerCat] = [
-                'user_id' => $user->id,
-                'category' => $cleanCat,
-                'limit_amount' => max(0, MoneyAmount::round($b['limit'] ?? $b['limit_amount'] ?? 0)),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ];
+            $limitAmount = max(0, MoneyAmount::round($b['limit'] ?? $b['limit_amount'] ?? 0));
+
+            if (isset($existingBudgetsByLower[$lowerCat])) {
+                $existing = $existingBudgetsByLower[$lowerCat];
+                if ($existing->category !== $cleanCat || (float) $existing->limit_amount !== (float) $limitAmount) {
+                    $budgetsToUpdateById[] = [
+                        'id' => $existing->id,
+                        'user_id' => $user->id,
+                        'category' => $cleanCat,
+                        'limit_amount' => $limitAmount,
+                        'created_at' => $existing->created_at ?? $now,
+                        'updated_at' => $now,
+                    ];
+                }
+            } else {
+                $budgetsToInsert[] = [
+                    'user_id' => $user->id,
+                    'category' => $cleanCat,
+                    'limit_amount' => $limitAmount,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
         }
 
-        if (! empty($budgetsUpsertData)) {
-            $incomingCategories = array_values($incomingLowerCategories);
-            foreach (array_chunk(array_values($budgetsUpsertData), 500) as $chunk) {
+        $budgetIdsToDelete = [];
+        foreach ($existingBudgetsByLower as $lowerKey => $existing) {
+            if (! isset($incomingLowerCategories[$lowerKey])) {
+                $budgetIdsToDelete[] = $existing->id;
+            }
+        }
+        foreach (array_chunk($budgetIdsToDelete, 500) as $chunk) {
+            $user->budgets()->whereIn('id', $chunk)->delete();
+        }
+
+        if (! empty($budgetsToUpdateById)) {
+            foreach (array_chunk($budgetsToUpdateById, 500) as $chunk) {
+                Budget::upsert($chunk, ['id'], ['category', 'limit_amount', 'updated_at']);
+            }
+        }
+        if (! empty($budgetsToInsert)) {
+            foreach (array_chunk($budgetsToInsert, 500) as $chunk) {
                 Budget::upsert($chunk, ['user_id', 'category'], ['limit_amount', 'updated_at']);
             }
-            $user->budgets()->whereNotIn('category', $incomingCategories)->delete();
-        } else {
-            $user->budgets()->delete();
         }
     }
 

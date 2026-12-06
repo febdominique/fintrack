@@ -62,6 +62,14 @@ export function setMoneyConfig(config = {}) {
   };
 }
 
+export function syncMoneyConfigFromUser(user) {
+  setMoneyConfig({
+    currency: user?.currency || 'IDR',
+    numberFormat: user?.preferences?.number_format || 'dot',
+    privacyMode: Boolean(user?.privacy_mode),
+  });
+}
+
 export function getCurrencySymbol(currency = moneyConfig.currency) {
   return CURRENCY_SYMBOLS[resolveCurrency(currency)] || 'Rp';
 }
@@ -118,6 +126,22 @@ export function normalizeEditableAmount(val, initialVal = null, currency = money
 
 export function isTransferTx(t) {
   return typeof t?.transfer_group_id === 'string' && t.transfer_group_id.trim() !== '';
+}
+
+export function isOverBudget(spent, limit) {
+  return Number(spent || 0) > Number(limit || 0) + 0.00001;
+}
+
+export function compareTransactionsDesc(a, b) {
+  const da = String(a?.date || '');
+  const db = String(b?.date || '');
+  if (db !== da) return db > da ? 1 : -1;
+  const aId = Number(a?.id);
+  const bId = Number(b?.id);
+  if (Number.isFinite(aId) && Number.isFinite(bId) && bId !== aId) return bId - aId;
+  const sa = String(a?.id || '');
+  const sb = String(b?.id || '');
+  return sb === sa ? 0 : (sb > sa ? 1 : -1);
 }
 
 export function isValidIsoDate(iso) {

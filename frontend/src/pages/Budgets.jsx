@@ -9,7 +9,7 @@ import {
   ArrowUpRight,
   ShieldCheck,
 } from 'lucide-react';
-import { getActiveCycleRange, isDateInCycleRange, isTransferTx, money, normalizeAmountInput, normalizeCategoryKey } from '../utils/helpers';
+import { getActiveCycleRange, isDateInCycleRange, isOverBudget, isTransferTx, money, normalizeAmountInput, normalizeCategoryKey } from '../utils/helpers';
 import { useI18n } from '../i18n/I18nContext';
 import CinemaHeroBanner, { CINEMA_PRIMARY_BTN } from '../components/CinemaHeroBanner';
 
@@ -164,10 +164,11 @@ export default function Budgets({ data, paydayCycle = 25, notifyBudget80 = true,
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {(data.budgets || []).map((b) => {
           const spent = spentByCategory.get(normalizeCategoryKey(b.category)) || 0;
-          const rawPercent = b.limit ? Math.round((spent / b.limit) * 100) : 0;
+          const limit = Number(b.limit || 0);
+          const rawPercent = limit ? Math.round((spent / limit) * 100) : 0;
           const barPercent = Math.min(rawPercent, 100);
-          const isOver = spent > b.limit;
-          const isNearLimit = Boolean(notifyBudget80) && !isOver && b.limit > 0 && (spent / b.limit) >= 0.8;
+          const isOver = isOverBudget(spent, limit);
+          const isNearLimit = Boolean(notifyBudget80) && !isOver && limit > 0 && (spent / limit) >= 0.8 - 1e-9;
 
           return (
             <div

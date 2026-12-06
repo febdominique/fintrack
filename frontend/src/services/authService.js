@@ -63,6 +63,11 @@ export const authService = {
     return res.data;
   },
 
+  async verifyPin(payload) {
+    const res = await api.post('/pin/verify', payload);
+    return res.data;
+  },
+
   async removePin(currentPassword) {
     const res = await api.delete('/pin', { data: { current_password: currentPassword } });
     localStorage.setItem('fintrack_user', JSON.stringify(res.data));

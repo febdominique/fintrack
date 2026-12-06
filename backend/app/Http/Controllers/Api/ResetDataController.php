@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Support\ApiMessages;
 use App\Support\SecretRateLimiter;
 use Illuminate\Http\JsonResponse;
@@ -36,6 +37,8 @@ class ResetDataController extends Controller
         }
 
         DB::transaction(function () use ($user) {
+            User::whereKey($user->id)->lockForUpdate()->first();
+
             $user->transactions()->delete();
             $user->budgets()->delete();
             $user->goals()->delete();

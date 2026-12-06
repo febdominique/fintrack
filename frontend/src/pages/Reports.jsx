@@ -7,19 +7,20 @@ import {
   ArrowUpRight,
   Calendar,
 } from 'lucide-react';
-import { aggregateCategorySpending, getActiveCycleRange, isDateInCycleRange, isTransferTx, localTodayStr, money } from '../utils/helpers';
+import { aggregateCategorySpending, compareTransactionsDesc, getActiveCycleRange, isDateInCycleRange, isTransferTx, localTodayStr, money } from '../utils/helpers';
 import { useI18n } from '../i18n/I18nContext';
 import CinemaHeroBanner, { CINEMA_PRIMARY_BTN } from '../components/CinemaHeroBanner';
 
 /**
  * Halaman Laporan Keuangan & Dokumen Cetak Resmi FinTrack.
  */
-export default function Reports({ data, user, paydayCycle = 25 }) {
+export default function Reports({ data, totals, user, paydayCycle = 25 }) {
   const { appT, tr, translateNav, translateCategory, locationId, timezone } = useI18n();
   const [periodMode, setPeriodMode] = useState('all'); // 'all' | 'cycle' | 'month'
   const [selectedMonth, setSelectedMonth] = useState(() => localTodayStr(new Date(), timezone).slice(0, 7));
   const [isPrinting, setIsPrinting] = useState(false);
   const [printRequested, setPrintRequested] = useState(false);
+  const isPrintingRef = useRef(false);
   const prevTitleRef = useRef(null);
 
   const activeCycleRange = useMemo(() => getActiveCycleRange(paydayCycle, new Date(), timezone), [paydayCycle, timezone]);
@@ -30,7 +31,7 @@ export default function Reports({ data, user, paydayCycle = 25 }) {
       const ym = String(t.date || '').slice(0, 7);
       if (/^\d{4}-\d{2}$/.test(ym)) months.add(ym);
     });
-    return Array.from(months).sort((a, b) => b.localeCompare(a));
+    return Array.from(months).sort((a, b) => (b > a ? 1 : (b < a ? -1 : 0)));
   }, [data.transactions, timezone]);
 
   const filteredTransactions = useMemo(() => {
@@ -50,23 +51,32 @@ export default function Reports({ data, user, paydayCycle = 25 }) {
       ? selectedMonth
       : (appT.reports.periodAll || 'Semua Periode');
 
-  const periodIncome = useMemo(
-    () => filteredTransactions.filter((t) => t.type === 'income' && !isTransferTx(t)).reduce((s, t) => s + Number(t.amount || 0), 0),
-    [filteredTransactions]
-  );
-  const periodExpense = useMemo(
-    () => filteredTransactions.filter((t) => t.type === 'expense' && !isTransferTx(t)).reduce((s, t) => s + Number(t.amount || 0), 0),
-    [filteredTransactions]
-  );
+  const { periodIncome, periodExpense } = useMemo(() => {
+    if (periodMode === 'all' && totals) {
+      return {
+        periodIncome: Number(totals.income || 0),
+        periodExpense: Number(totals.expense || 0),
+      };
+    }
+    let income = 0;
+    let expense = 0;
+    for (const t of filteredTransactions) {
+      if (!t || isTransferTx(t)) continue;
+      const amount = Number(t.amount || 0);
+      if (t.type === 'income') income += amount;
+      else if (t.type === 'expense') expense += amount;
+    }
+    return { periodIncome: income, periodExpense: expense };
+  }, [periodMode, totals, filteredTransactions]);
   const sortedExpenseCategories = useMemo(
     () => aggregateCategorySpending(filteredTransactions).categories.map((c) => [c.key, c.value]).sort((a, b) => b[1] - a[1]),
     [filteredTransactions]
   );
 
-  const sortedPrintTransactions = useMemo(() => {
-    if (!isPrinting) return [];
-    return [...filteredTransactions].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  }, [filteredTransactions, isPrinting]);
+  const sortedPrintTransactions = useMemo(
+    () => [...filteredTransactions].sort(compareTransactionsDesc),
+    [filteredTransactions]
+  );
 
   const printDocTitle = useMemo(() => {
     const baseLabel = String(translateNav('Laporan'))
@@ -97,9 +107,13 @@ export default function Reports({ data, user, paydayCycle = 25 }) {
   useEffect(() => {
     const handleBeforePrint = () => {
       applyPrintTitle();
-      flushSync(() => setIsPrinting(true));
+      if (!isPrintingRef.current) {
+        isPrintingRef.current = true;
+        flushSync(() => setIsPrinting(true));
+      }
     };
     const handleAfterPrint = () => {
+      isPrintingRef.current = false;
       setIsPrinting(false);
       restorePrintTitle();
     };
@@ -114,30 +128,28 @@ export default function Reports({ data, user, paydayCycle = 25 }) {
 
   useEffect(() => {
     if (!printRequested) return undefined;
-    const frame = requestAnimationFrame(() => {
-      setPrintRequested(false);
-      window.print();
+    let innerFrame = 0;
+    const outerFrame = requestAnimationFrame(() => {
+      innerFrame = requestAnimationFrame(() => {
+        setPrintRequested(false);
+        window.print();
+      });
     });
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(outerFrame);
+      if (innerFrame) cancelAnimationFrame(innerFrame);
+    };
   }, [printRequested]);
 
   const handlePrintClick = () => {
     applyPrintTitle();
+    isPrintingRef.current = true;
     setIsPrinting(true);
     setPrintRequested(true);
   };
 
-  const initialWalletsBalance = useMemo(
-    () => (data.wallets || []).reduce((s, w) => s + Number(w.balance || 0), 0),
-    [data.wallets]
-  );
-  const currentTotalBalance = useMemo(() => {
-    const allTimeNet = (data.transactions || []).reduce(
-      (s, t) => s + (t.type === 'income' ? Number(t.amount || 0) : -Number(t.amount || 0)),
-      0
-    );
-    return initialWalletsBalance + allTimeNet;
-  }, [data.transactions, initialWalletsBalance]);
+  const initialWalletsBalance = Number(totals?.initialWalletsBalance ?? 0);
+  const currentTotalBalance = Number(totals?.balance ?? 0);
   const periodNetFlow = periodIncome - periodExpense;
   const totalBalanceWithInitial = currentTotalBalance;
 

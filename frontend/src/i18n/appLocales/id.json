@@ -99,7 +99,9 @@
     "monthPrefix": "Bulan",
     "submitCreate": "Catat Transaksi",
     "submitEdit": "Simpan Perubahan",
-    "defaultCash": "Tunai"
+    "defaultCash": "Tunai",
+    "titleRequired": "Judul transaksi wajib diisi.",
+    "categoryRequired": "Kategori transaksi wajib diisi."
   },
   "txTable": {
     "emptyTitle": "Belum Ada Transaksi",
@@ -156,6 +158,7 @@
   },
   "wallets": {
     "duplicateAlert": "Nama dompet sudah ada. Gunakan nama lain.",
+    "nameRequired": "Nama dompet wajib diisi.",
     "minOneAlert": "Minimal harus ada 1 dompet aktif!",
     "hasTxAlert": "Dompet ini masih memiliki transaksi. Hapus atau pindahkan transaksinya terlebih dahulu sebelum menghapus dompet.",
     "confirmDelete": "Hapus dompet ini?",
@@ -277,6 +280,7 @@
     "saveBtn": "Simpan Anggaran",
     "nearLimit": "Mendekati Batas",
     "duplicateAlert": "Kategori anggaran sudah ada. Pilih kategori lain atau edit anggaran yang bersangkutan.",
+    "categoryRequired": "Kategori anggaran wajib diisi.",
     "confirmDelete": "Hapus anggaran kategori ini?",
     "emptyTitle": "Belum Ada Anggaran Kategori",
     "emptyDesc": "Tetapkan batas pengeluaran bulanan per kategori untuk menjaga arus kas tetap terkendali.",
@@ -288,6 +292,7 @@
   },
   "goals": {
     "exceedAlert": "Dana terkumpul tidak boleh melebihi nominal target.",
+    "titleRequired": "Nama target tabungan wajib diisi.",
     "heroBadge": "Wujudkan Impian Finansial",
     "addBtn": "Tambah Target Impian",
     "heroTitle": "Target Tabungan & Impian",
@@ -512,7 +517,11 @@
       "pinUpdateBtn": "Perbarui PIN",
       "pinEnableBtn": "Aktifkan PIN",
       "pinDisableBtn": "Nonaktifkan PIN",
-      "pinDisabled": "PIN keamanan 6-digit berhasil dinonaktifkan."
+      "pinDisabled": "PIN keamanan 6-digit berhasil dinonaktifkan.",
+      "privacyUnlockTitle": "Verifikasi Mode Privasi",
+      "privacyUnlockDescPin": "Mode Privasi sedang aktif. Masukkan PIN keamanan 6-digit Anda untuk melanjutkan.",
+      "privacyUnlockDescPwd": "Mode Privasi sedang aktif. Masukkan kata sandi akun Anda untuk melanjutkan.",
+      "privacyUnlockBtn": "Verifikasi & Lanjutkan"
     },
     "notifications": {
       "quotaTitle": "Peringatan Kuota Anggaran",
@@ -577,6 +586,7 @@
         "txType": "Tipe transaksi #{idx} harus berupa pemasukan (income) atau pengeluaran (expense).",
         "txCategory": "Kategori transaksi #{idx} tidak valid.",
         "txDate": "Tanggal transaksi #{idx} harus berformat YYYY-MM-DD.",
+        "txWallet": "Dompet transaksi #{idx} tidak ditemukan di daftar dompet.",
         "txAmountLabel": "Nominal transaksi #{idx}",
         "budgetArray": "Daftar anggaran harus berupa array maksimal 500 item.",
         "budgetCategory": "Anggaran #{idx} harus memiliki kategori yang valid.",

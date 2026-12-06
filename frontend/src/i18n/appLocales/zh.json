@@ -93,7 +93,9 @@
     "monthPrefix": "月份",
     "submitCreate": "记录交易",
     "submitEdit": "保存更改",
-    "defaultCash": "现金"
+    "defaultCash": "现金",
+    "titleRequired": "交易标题不能为空。",
+    "categoryRequired": "交易分类不能为空。"
   },
   "txTable": {
     "emptyTitle": "暂无交易记录",
@@ -150,6 +152,7 @@
   },
   "wallets": {
     "duplicateAlert": "钱包名称已存在，请使用其他名称。",
+    "nameRequired": "钱包名称不能为空。",
     "minOneAlert": "至少需要保留 1 个有效钱包！",
     "hasTxAlert": "该钱包仍有关联交易。请先删除或转移相关交易，然后再删除该钱包。",
     "confirmDelete": "确定要删除此钱包吗？",
@@ -271,6 +274,7 @@
     "saveBtn": "保存预算",
     "nearLimit": "接近上限",
     "duplicateAlert": "该类别的预算已存在，请选择其他类别或编辑现有预算。",
+    "categoryRequired": "预算分类不能为空。",
     "confirmDelete": "确定删除此类别预算吗？",
     "emptyTitle": "暂无类别预算",
     "emptyDesc": "按类别设置每月支出限额，轻松掌控现金流。",
@@ -282,6 +286,7 @@
   },
   "goals": {
     "exceedAlert": "已攒金额不能超过目标金额。",
+    "titleRequired": "储蓄目标名称不能为空。",
     "heroBadge": "实现财务梦想",
     "addBtn": "添加储蓄目标",
     "heroTitle": "储蓄目标与计划",
@@ -506,7 +511,11 @@
       "pinUpdateBtn": "更新 PIN 码",
       "pinEnableBtn": "启用 PIN 码",
       "pinDisableBtn": "停用 PIN 码",
-      "pinDisabled": "6 位安全 PIN 码已成功停用。"
+      "pinDisabled": "6 位安全 PIN 码已成功停用。",
+      "privacyUnlockTitle": "验证隐私模式",
+      "privacyUnlockDescPin": "隐私模式已开启。请输入您的 6 位安全 PIN 码以继续。",
+      "privacyUnlockDescPwd": "隐私模式已开启。请输入您的账户密码以继续。",
+      "privacyUnlockBtn": "验证并继续"
     },
     "notifications": {
       "quotaTitle": "预算额度提醒",
@@ -568,6 +577,7 @@
         "txType": "交易 #{idx} 类型必须是 income 或 expense。",
         "txCategory": "交易 #{idx} 分类无效。",
         "txDate": "交易 #{idx} 日期必须采用 YYYY-MM-DD 格式。",
+        "txWallet": "交易 #{idx} 引用的钱包不在钱包列表中。",
         "txAmountLabel": "交易 #{idx} 金额",
         "budgetArray": "预算列表必须是最多包含 500 项的数组。",
         "budgetCategory": "预算 #{idx} 必须具有有效分类。",

@@ -1,14 +1,14 @@
 import React, { useMemo } from 'react';
 import { ArrowDownLeft, ArrowUpRight, ChartNoAxesCombined, PieChart as PieChartIcon, Wallet, AlertCircle } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, Pie, PieChart as RechartsPieChart, Cell } from 'recharts';
-import { getActiveCycleRange, isDateInCycleRange, isTransferTx, money, getLowBalanceThreshold, isPrivacyMode, normalizeCategoryKey } from '../utils/helpers';
+import { compareTransactionsDesc, getActiveCycleRange, isDateInCycleRange, isOverBudget, isTransferTx, money, getLowBalanceThreshold, isPrivacyMode, normalizeCategoryKey } from '../utils/helpers';
 import TransactionTable from '../components/TransactionTable';
 import CinemaHeroBanner from '../components/CinemaHeroBanner';
 import { useI18n } from '../i18n/I18nContext';
 
 const chartColors = ['#38bdf8', '#3b82f6', '#818cf8', '#a855f7', '#06b6d4', '#f59e0b', '#ec4899'];
 
-export default function Dashboard({ data, setActive, paydayCycle = 25, notifyBudget80 = true, notifyLowBalance = true }) {
+export default function Dashboard({ data, totals, setActive, paydayCycle = 25, notifyBudget80 = true, notifyLowBalance = true }) {
   const { appT, tr, translateNav, translateCategory, locationId, timezone } = useI18n();
 
   // 1. Rentang siklus gajian aktif (seragam dengan halaman Anggaran & Pengaturan)
@@ -37,38 +37,29 @@ export default function Dashboard({ data, setActive, paydayCycle = 25, notifyBud
     return buckets;
   }, [data.transactions, appT.common.months, activeYear]);
 
-  // 3. Agregasi total keseluruhan, periode aktif, kategori pie, dan spentByCategory dalam satu pass O(T)
+  // 3. Agregasi periode aktif, kategori pie, dan spentByCategory dalam satu pass O(T)
   const {
-    totalIncomeAll,
-    totalExpenseAll,
     incomeThisMonth,
     expenseThisMonth,
     spentByCategory,
     byCategory,
   } = useMemo(() => {
-    let incAll = 0;
-    let expAll = 0;
     let incPeriod = 0;
     let expPeriod = 0;
     const catMap = new Map();
     const catLabelMap = new Map();
 
     for (const t of data.transactions || []) {
+      if (!t || isTransferTx(t) || !isDateInCycleRange(t.date, activeCycleRange)) continue;
       const amount = Number(t.amount || 0);
-      const isTransfer = isTransferTx(t);
-      const inPeriod = isDateInCycleRange(t.date, activeCycleRange);
       if (t.type === 'income') {
-        incAll += amount;
-        if (inPeriod && !isTransfer) incPeriod += amount;
+        incPeriod += amount;
       } else if (t.type === 'expense') {
-        expAll += amount;
-        if (inPeriod && !isTransfer) {
-          expPeriod += amount;
-          const rawCat = String(t.category || '').trim() || 'Lainnya';
-          const normCat = normalizeCategoryKey(rawCat) || 'lainnya';
-          if (!catLabelMap.has(normCat)) catLabelMap.set(normCat, rawCat);
-          catMap.set(normCat, (catMap.get(normCat) || 0) + amount);
-        }
+        expPeriod += amount;
+        const rawCat = String(t.category || '').trim() || 'Lainnya';
+        const normCat = normalizeCategoryKey(rawCat) || 'lainnya';
+        if (!catLabelMap.has(normCat)) catLabelMap.set(normCat, rawCat);
+        catMap.set(normCat, (catMap.get(normCat) || 0) + amount);
       }
     }
 
@@ -82,8 +73,6 @@ export default function Dashboard({ data, setActive, paydayCycle = 25, notifyBud
     });
 
     return {
-      totalIncomeAll: incAll,
-      totalExpenseAll: expAll,
       incomeThisMonth: incPeriod,
       expenseThisMonth: expPeriod,
       spentByCategory: catMap,
@@ -91,27 +80,30 @@ export default function Dashboard({ data, setActive, paydayCycle = 25, notifyBud
     };
   }, [data.transactions, activeCycleRange, translateCategory]);
 
-  const initialWalletsBalance = useMemo(
-    () => (data.wallets || []).reduce((s, w) => s + Number(w.balance || 0), 0),
-    [data.wallets]
-  );
-
-  const currentBalance = initialWalletsBalance + totalIncomeAll - totalExpenseAll;
+  const currentBalance = Number(totals?.balance ?? 0);
   const netCashFlowThisMonth = incomeThisMonth - expenseThisMonth;
 
   const lowBalanceThreshold = getLowBalanceThreshold();
   const isLowBalance = Boolean(notifyLowBalance) && currentBalance < lowBalanceThreshold;
 
-  const recentTransactions = useMemo(() => (
-    [...(data.transactions || [])]
-      .sort((a, b) => {
-        const da = String(a.date || '');
-        const db = String(b.date || '');
-        if (db !== da) return db > da ? 1 : -1;
-        return (Number(b.id) || 0) - (Number(a.id) || 0);
-      })
-      .slice(0, 5)
-  ), [data.transactions]);
+  const recentTransactions = useMemo(() => {
+    const top = [];
+    for (const t of data.transactions || []) {
+      if (!t) continue;
+      let insertAt = top.length;
+      for (let i = 0; i < top.length; i++) {
+        if (compareTransactionsDesc(t, top[i]) < 0) {
+          insertAt = i;
+          break;
+        }
+      }
+      if (insertAt < 5) {
+        top.splice(insertAt, 0, t);
+        if (top.length > 5) top.pop();
+      }
+    }
+    return top;
+  }, [data.transactions]);
 
   const budgetAlerts = useMemo(() => {
     if (!notifyBudget80) return [];
@@ -125,11 +117,11 @@ export default function Dashboard({ data, setActive, paydayCycle = 25, notifyBud
           id: b.id || b.category,
           category: translateCategory(b.category),
           percent: Math.round(ratio * 100),
-          isOver: spent > limit,
+          isOver: isOverBudget(spent, limit),
           ratio,
         };
       })
-      .filter((item) => item.ratio >= 0.8);
+      .filter((item) => item.ratio >= 0.8 - 1e-9);
   }, [data.budgets, spentByCategory, notifyBudget80, translateCategory]);
 
   const dateFormatted = new Intl.DateTimeFormat(locationId, {

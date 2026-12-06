@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import TransactionTable from '../components/TransactionTable';
 import CinemaHeroBanner, { CINEMA_PRIMARY_BTN } from '../components/CinemaHeroBanner';
-import { money } from '../utils/helpers';
+import { compareTransactionsDesc, money } from '../utils/helpers';
 import { useI18n } from '../i18n/I18nContext';
 
 const PAGE_SIZE = 25;
@@ -30,28 +30,26 @@ export default function Transactions({ data, totals, onOpenAddModal, onEdit, onD
     setPage(1);
   }, [searchTerm, typeFilter]);
 
+  const sortedTransactions = useMemo(
+    () => [...(data.transactions || [])].sort(compareTransactionsDesc),
+    [data.transactions]
+  );
+
   const filteredTransactions = useMemo(() => {
     const query = searchTerm.trim().toLowerCase();
-    return (data.transactions || [])
-      .filter((t) => {
-        const matchesSearch =
-          !query ||
-          t.title?.toLowerCase().includes(query) ||
-          t.category?.toLowerCase().includes(query) ||
-          translateCategory(t.category)?.toLowerCase().includes(query) ||
-          t.wallet?.toLowerCase().includes(query);
-        const matchesType = typeFilter === 'all' ? true : t.type === typeFilter;
-        return matchesSearch && matchesType;
-      })
-      .sort((a, b) => {
-        const dateCmp = String(b.date || '').localeCompare(String(a.date || ''));
-        if (dateCmp !== 0) return dateCmp;
-        const aId = Number(a.id);
-        const bId = Number(b.id);
-        if (Number.isFinite(aId) && Number.isFinite(bId)) return bId - aId;
-        return String(b.id || '').localeCompare(String(a.id || ''));
-      });
-  }, [data.transactions, searchTerm, typeFilter, translateCategory]);
+    if (!query && typeFilter === 'all') return sortedTransactions;
+    return sortedTransactions.filter((t) => {
+      const matchesType = typeFilter === 'all' ? true : t.type === typeFilter;
+      if (!matchesType) return false;
+      if (!query) return true;
+      return (
+        t.title?.toLowerCase().includes(query) ||
+        t.category?.toLowerCase().includes(query) ||
+        translateCategory(t.category)?.toLowerCase().includes(query) ||
+        t.wallet?.toLowerCase().includes(query)
+      );
+    });
+  }, [sortedTransactions, searchTerm, typeFilter, translateCategory]);
 
   const totalPages = Math.max(1, Math.ceil(filteredTransactions.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);

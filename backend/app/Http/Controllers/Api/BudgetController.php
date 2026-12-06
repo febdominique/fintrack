@@ -39,16 +39,18 @@ class BudgetController extends Controller
             $budget = DB::transaction(function () use ($user, $data) {
                 User::whereKey($user->id)->lockForUpdate()->first();
 
-                $exists = $user->budgets()
-                    ->whereRaw('LOWER(category) = ?', [mb_strtolower(trim((string) $data['category']))])
-                    ->exists();
+                $existingBudgets = $user->budgets()->lockForUpdate()->get(['id', 'category']);
+                $targetLower = mb_strtolower(trim((string) $data['category']));
+                $exists = $existingBudgets->contains(
+                    fn ($b) => mb_strtolower(trim((string) $b->category)) === $targetLower
+                );
                 if ($exists) {
                     throw ValidationException::withMessages([
                         'category' => [ApiMessages::get('budget_duplicate')],
                     ]);
                 }
 
-                if ($user->budgets()->lockForUpdate()->count() >= TransactionValidation::MAX_STATE_ENTITIES) {
+                if ($existingBudgets->count() >= TransactionValidation::MAX_STATE_ENTITIES) {
                     throw ValidationException::withMessages([
                         'budgets' => [ApiMessages::get('budgets_max_limit', ['max' => TransactionValidation::MAX_STATE_ENTITIES])],
                     ]);
@@ -90,10 +92,12 @@ class BudgetController extends Controller
             DB::transaction(function () use ($user, $budget, $data) {
                 User::whereKey($user->id)->lockForUpdate()->first();
 
+                $targetLower = mb_strtolower(trim((string) $data['category']));
                 $exists = $user->budgets()
                     ->where('id', '!=', $budget->id)
-                    ->whereRaw('LOWER(category) = ?', [mb_strtolower(trim((string) $data['category']))])
-                    ->exists();
+                    ->lockForUpdate()
+                    ->get(['id', 'category'])
+                    ->contains(fn ($b) => mb_strtolower(trim((string) $b->category)) === $targetLower);
                 if ($exists) {
                     throw ValidationException::withMessages([
                         'category' => [ApiMessages::get('budget_duplicate')],

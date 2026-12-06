@@ -11,11 +11,16 @@ import {
   getEditableAmountStep,
   normalizeEditableAmount,
   isValidIsoDate,
+  isDateInCycleRange,
+  isOverBudget,
+  compareTransactionsDesc,
   isTransferTx,
   aggregateCategorySpending,
   computeWalletStats,
   money,
   setMoneyConfig,
+  syncMoneyConfigFromUser,
+  isPrivacyMode,
   readResetLinkParams,
   clearResetLinkParams,
 } from '../src/utils/helpers.js';
@@ -817,4 +822,183 @@ test('readResetLinkParams and clearResetLinkParams parse and strip query or hash
     document: { title: 'FinTrack' },
   });
   assert.equal(replacedUrl, '/');
+});
+
+test('syncMoneyConfigFromUser updates formatter config synchronously and resets on null user', () => {
+  syncMoneyConfigFromUser({
+    currency: 'USD',
+    privacy_mode: true,
+    preferences: { number_format: 'comma' },
+  });
+  assert.equal(isPrivacyMode(), true);
+  assert.equal(money(1234.5), '$ •••••••');
+  assert.match(money(1234.5, { ignorePrivacy: true }), /1,234\.50/);
+
+  syncMoneyConfigFromUser(null);
+  assert.equal(isPrivacyMode(), false);
+  assert.match(money(15000), /15\.000/);
+});
+
+test('validateBackupPayload rejects transactions referencing unknown wallet name or wallet_id', () => {
+  assert.throws(
+    () => validateBackupPayload({
+      wallets: [{ id: 1, name: 'BCA', balance: 0 }],
+      transactions: [{ title: 'Kopi', type: 'expense', category: 'Makanan', amount: 20000, wallet: 'Dompet Fiktif' }],
+    }),
+    /Dompet transaksi #1/
+  );
+
+  assert.throws(
+    () => validateBackupPayload({
+      wallets: [{ id: 1, name: 'BCA', balance: 0 }],
+      transactions: [{ title: 'Kopi', type: 'expense', category: 'Makanan', amount: 20000, wallet_id: 999 }],
+    }),
+    /Dompet transaksi #1/
+  );
+
+  const valid = validateBackupPayload({
+    wallets: [{ id: 10, name: 'BCA', balance: 50000 }],
+    transactions: [
+      { title: 'Kopi', type: 'expense', category: 'Makanan', amount: 20000, wallet: 'bca', wallet_id: 10 },
+    ],
+  });
+  assert.equal(valid.transactions[0].wallet, 'bca');
+  assert.equal(valid.transactions[0].wallet_id, 10);
+});
+
+test('authService.verifyPin posts payload to /pin/verify', async () => {
+  const prevPost = api.post;
+  let captured = null;
+  try {
+    api.post = async (url, payload) => {
+      captured = { url, payload };
+      return { data: { verified: true } };
+    };
+    const res = await authService.verifyPin({ pin: '123456' });
+    assert.deepEqual(captured, { url: '/pin/verify', payload: { pin: '123456' } });
+    assert.deepEqual(res, { verified: true });
+  } finally {
+    api.post = prevPost;
+  }
+});
+
+test('validateBackupPayload enforces >500 entity caps, goal current <= target, and strips cross-account IDs', () => {
+  const wallets501 = Array.from({ length: 501 }, (_, i) => ({ name: `Wallet ${i + 1}`, balance: 0 }));
+  assert.throws(() => validateBackupPayload({ wallets: wallets501 }), /Daftar dompet tidak valid/);
+
+  const budgets501 = Array.from({ length: 501 }, (_, i) => ({ category: `Cat ${i + 1}`, limit: 100 }));
+  assert.throws(
+    () => validateBackupPayload({ wallets: [{ name: 'Utama', balance: 0 }], budgets: budgets501 }),
+    /Daftar anggaran tidak valid/
+  );
+
+  const goals501 = Array.from({ length: 501 }, (_, i) => ({ title: `Goal ${i + 1}`, target: 100, current: 0 }));
+  assert.throws(
+    () => validateBackupPayload({ wallets: [{ name: 'Utama', balance: 0 }], goals: goals501 }),
+    /Daftar target tidak valid/
+  );
+
+  assert.throws(
+    () => validateBackupPayload({
+      wallets: [{ name: 'Utama', balance: 0 }],
+      goals: [{ title: 'Laptop', target: 1000, current: 1500 }],
+    }),
+    /melebihi target/i
+  );
+
+  const exported = {
+    app: 'FinTrack',
+    source_user_id: 42,
+    data: {
+      wallets: [{ id: 10, name: 'BCA', balance: 100000 }],
+      transactions: [{ id: 99, title: 'Kopi', type: 'expense', category: 'Makanan', amount: 25000, wallet_id: 10, date: '2026-12-01' }],
+      budgets: [{ id: 5, category: 'Makanan', limit: 500000 }],
+      goals: [{ id: 7, title: 'Dana Darurat', target: 1000000, current: 200000 }],
+    },
+  };
+
+  // Same user preserves IDs
+  const sameUser = validateBackupPayload(exported, {}, { currentUserId: 42 });
+  assert.equal(sameUser.wallets[0].id, 10);
+  assert.equal(sameUser.transactions[0].id, 99);
+  assert.equal(sameUser.transactions[0].wallet_id, 10);
+  assert.equal(sameUser.budgets[0].id, 5);
+  assert.equal(sameUser.goals[0].id, 7);
+
+  // Different user strips IDs and resolves wallet name from wallet_id
+  const otherUser = validateBackupPayload(exported, {}, { currentUserId: 99 });
+  assert.equal('id' in otherUser.wallets[0], false);
+  assert.equal('id' in otherUser.transactions[0], false);
+  assert.equal('wallet_id' in otherUser.transactions[0], false);
+  assert.equal(otherUser.transactions[0].wallet, 'BCA');
+  assert.equal('id' in otherUser.budgets[0], false);
+  assert.equal('id' in otherUser.goals[0], false);
+
+  // Unknown/missing source_user_id also strips IDs when currentUserId is provided
+  const legacyNoSource = validateBackupPayload({ data: exported.data }, {}, { currentUserId: 42 });
+  assert.equal('id' in legacyNoSource.wallets[0], false);
+  assert.equal('id' in legacyNoSource.transactions[0], false);
+  assert.equal(legacyNoSource.transactions[0].wallet, 'BCA');
+});
+
+test('parseTransactionsCsv handles European 1.250,50 amounts and rejects >500 wallets, empty title, and incomplete columns', () => {
+  const euroCsv = [
+    'Date;Title;Category;Type;Amount;Wallet',
+    '2026-12-01;Hotel;Belanja;Expense;1.250,50;N26',
+  ].join('\n');
+  const euroRes = parseTransactionsCsv(euroCsv, { wallets: [{ id: 1, name: 'N26', balance: 0 }], transactions: [] }, 'EUR');
+  assert.equal(euroRes.normalizedData.transactions[0].amount, 1250.5);
+
+  const emptyTitleCsv = [
+    'Tanggal,Judul,Kategori,Tipe,Nominal,Dompet',
+    '2026-12-01,   ,Makanan,Pengeluaran,10000,Utama',
+  ].join('\n');
+  assert.throws(
+    () => parseTransactionsCsv(emptyTitleCsv, { wallets: [{ name: 'Utama', balance: 0 }], transactions: [] }, 'IDR'),
+    /Baris 2: judul transaksi tidak boleh kosong/
+  );
+
+  const incompleteCsv = [
+    'Tanggal,Judul,Kategori,Tipe,Nominal,Dompet',
+    '2026-12-01,Kopi,Makanan,Pengeluaran',
+  ].join('\n');
+  assert.throws(
+    () => parseTransactionsCsv(incompleteCsv, { wallets: [{ name: 'Utama', balance: 0 }], transactions: [] }, 'IDR'),
+    /Baris 2: format kolom CSV tidak lengkap/
+  );
+
+  const existing500Wallets = Array.from({ length: 500 }, (_, i) => ({ name: `W${i + 1}`, balance: 0 }));
+  const overWalletCsv = [
+    'Tanggal,Judul,Kategori,Tipe,Nominal,Dompet',
+    '2026-12-01,Kopi,Makanan,Pengeluaran,10000,NewWallet501',
+  ].join('\n');
+  assert.throws(
+    () => parseTransactionsCsv(overWalletCsv, { wallets: existing500Wallets, transactions: [] }, 'IDR'),
+    /500/
+  );
+});
+
+test('isDateInCycleRange treats nextStart as exclusive boundary and isOverBudget tolerates IEEE 754 float error', () => {
+  const range = { start: '2026-11-25', nextStart: '2026-12-25' };
+  assert.equal(isDateInCycleRange('2026-11-24', range), false);
+  assert.equal(isDateInCycleRange('2026-11-25', range), true);
+  assert.equal(isDateInCycleRange('2026-12-24', range), true);
+  assert.equal(isDateInCycleRange('2026-12-25', range), false);
+
+  assert.equal(isOverBudget(0.1 + 0.2, 0.3), false);
+  assert.equal(isOverBudget(0.3, 0.3), false);
+  assert.equal(isOverBudget(0.31, 0.3), true);
+});
+
+test('compareTransactionsDesc sorts by ISO date descending then numeric/string id descending', () => {
+  const list = [
+    { id: '2', date: '2026-11-20' },
+    { id: '10', date: '2026-11-20' },
+    { id: '1', date: '2026-11-25' },
+    { id: '99', date: '2026-10-01' },
+  ];
+  assert.deepEqual(
+    [...list].sort(compareTransactionsDesc).map((t) => t.id),
+    ['1', '10', '2', '99']
+  );
 });

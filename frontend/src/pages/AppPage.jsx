@@ -12,6 +12,7 @@ const Settings = lazy(pageLoaders.Pengaturan);
 const Help = lazy(pageLoaders.Bantuan);
 import { Target, SlidersHorizontal, X, Tag } from 'lucide-react';
 import ConfirmDeleteModal from '../components/ConfirmDeleteModal';
+import PrivacyVerifyModal from '../components/PrivacyVerifyModal';
 import { getCurrencySymbol, getEditableAmountStep, normalizeEditableAmount } from '../utils/helpers';
 import { stateService } from '../services/stateService';
 import { apiErrorMessage } from '../services/api';
@@ -39,6 +40,7 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
   const [pendingDelete, setPendingDelete] = useState(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  const [pendingPrivacyEdit, setPendingPrivacyEdit] = useState(null);
 
   useEffect(() => {
     return prefetchAllPages();
@@ -74,7 +76,10 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
     e.preventDefault();
     if (budgetSaving) return;
     const cleanCategory = String(budgetForm.category || '').trim();
-    if (!cleanCategory) return;
+    if (!cleanCategory) {
+      setBudgetError(appT.budgets.categoryRequired);
+      return;
+    }
     setBudgetError('');
     const limitNum = normalizeEditableAmount(budgetForm.limit, editingBudget?.limit, user?.currency);
     const existingList = data.budgets || [];
@@ -142,6 +147,11 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
   const handleSaveGoal = async (e) => {
     e.preventDefault();
     if (goalSaving) return;
+    const cleanTitle = String(goalForm.title || '').trim();
+    if (!cleanTitle) {
+      setGoalError(appT.goals.titleRequired);
+      return;
+    }
     setGoalError('');
     const targetNum = normalizeEditableAmount(goalForm.target, editingGoal?.target, user?.currency);
     const currentNum = normalizeEditableAmount(goalForm.current, editingGoal?.current, user?.currency);
@@ -157,7 +167,7 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
       let nextVersion = null;
       await runGranularAction(async () => {
         const payload = {
-          title: String(goalForm.title || '').trim(),
+          title: cleanTitle,
           target: targetNum,
           current: currentNum,
         };
@@ -185,11 +195,36 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
     }
   };
 
-  const handleOpenEditGoal = (goal) => {
+  const openEditGoalModal = (goal) => {
     setEditingGoalId(goal.id);
     setGoalForm({ title: goal.title, target: goal.target, current: goal.current });
     setGoalError('');
     setShowGoalModal(true);
+  };
+
+  const handleOpenEditGoal = (goal) => {
+    if (user?.privacy_mode) {
+      setPendingPrivacyEdit({ type: 'goal', payload: goal });
+      return;
+    }
+    openEditGoalModal(goal);
+  };
+
+  const openEditBudgetModal = (b) => {
+    setEditingBudgetId(b.id ?? null);
+    setBudgetForm({ category: b.category, limit: b.limit });
+    setBudgetError('');
+    setShowBudgetModal(true);
+  };
+
+  const openApplySuggestionModal = (category, limit) => {
+    const existing = (data.budgets || []).find(
+      (b) => String(b.category || '').trim().toLowerCase() === String(category).trim().toLowerCase()
+    );
+    setEditingBudgetId(existing?.id ?? null);
+    setBudgetForm({ category, limit: String(limit) });
+    setBudgetError('');
+    setShowBudgetModal(true);
   };
 
   const handleDeleteGoal = (id) => {
@@ -237,6 +272,7 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
           {active === 'Dashboard' && (
             <Dashboard
               data={data}
+              totals={totals}
               setActive={setActive}
               paydayCycle={user?.payday_cycle || 25}
               notifyBudget80={user?.preferences?.notify_budget_80 ?? true}
@@ -259,6 +295,7 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
           {active === 'Dompet' && (
             <Wallets
               data={data}
+              user={user}
               commitGranularState={commitGranularState}
               runGranularAction={runGranularAction}
             />
@@ -282,19 +319,18 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
                 setShowBudgetModal(true);
               }}
               onApplySuggestion={(category, limit) => {
-                const existing = (data.budgets || []).find(
-                  (b) => String(b.category || '').trim().toLowerCase() === String(category).trim().toLowerCase()
-                );
-                setEditingBudgetId(existing?.id ?? null);
-                setBudgetForm({ category, limit: String(limit) });
-                setBudgetError('');
-                setShowBudgetModal(true);
+                if (user?.privacy_mode) {
+                  setPendingPrivacyEdit({ type: 'suggestion', payload: { category, limit } });
+                  return;
+                }
+                openApplySuggestionModal(category, limit);
               }}
               onEditBudget={(b) => {
-                setEditingBudgetId(b.id ?? null);
-                setBudgetForm({ category: b.category, limit: b.limit });
-                setBudgetError('');
-                setShowBudgetModal(true);
+                if (user?.privacy_mode) {
+                  setPendingPrivacyEdit({ type: 'budget', payload: b });
+                  return;
+                }
+                openEditBudgetModal(b);
               }}
               onDeleteBudget={handleDeleteBudget}
             />
@@ -317,7 +353,7 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
 
           {/* 📈 LAPORAN KEUANGAN */}
           {active === 'Laporan' && (
-            <Reports data={data} user={user} paydayCycle={user?.payday_cycle || 25} />
+            <Reports data={data} totals={totals} user={user} paydayCycle={user?.payday_cycle || 25} />
           )}
 
           {/* ⚙️ PENGATURAN */}
@@ -624,6 +660,19 @@ export default function AppPage({ active, data, stateVersion = 1, totals, onAdd,
         error={deleteError}
         onConfirm={handleConfirmDelete}
         onClose={() => { setPendingDelete(null); setDeleteError(''); }}
+      />
+      <PrivacyVerifyModal
+        open={Boolean(pendingPrivacyEdit)}
+        user={user}
+        onVerified={() => {
+          const action = pendingPrivacyEdit;
+          setPendingPrivacyEdit(null);
+          if (!action) return;
+          if (action.type === 'budget') openEditBudgetModal(action.payload);
+          else if (action.type === 'suggestion') openApplySuggestionModal(action.payload.category, action.payload.limit);
+          else if (action.type === 'goal') openEditGoalModal(action.payload);
+        }}
+        onClose={() => setPendingPrivacyEdit(null)}
       />
     </>
   );

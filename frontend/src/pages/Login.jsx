@@ -182,7 +182,7 @@ export default function Login({ onLogin }) {
         password_confirmation: resetConfirm,
       });
       setResetSuccess(t.resetSuccessMsg);
-      window.history.replaceState({}, '', window.location.pathname);
+      clearResetLinkParams();
     } catch (err) {
       if (!err?.response) {
         setResetError(appT?.api?.networkError || t.resetFailedMsg);

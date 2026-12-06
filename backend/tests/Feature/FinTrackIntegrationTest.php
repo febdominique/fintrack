@@ -2895,8 +2895,8 @@ class FinTrackIntegrationTest extends TestCase
 
     public function test_transactions_table_has_wallet_type_index_and_transfer_computes_net_balance(): void
     {
-        $indexes = \Illuminate\Support\Facades\DB::select("PRAGMA index_list('transactions')");
-        $indexNames = array_map(fn ($idx) => $idx->name, $indexes);
+        $indexes = \Illuminate\Support\Facades\Schema::getIndexes('transactions');
+        $indexNames = array_column($indexes, 'name');
         $this->assertContains('transactions_wallet_id_type_index', $indexNames);
 
         $user = User::create([
@@ -3987,5 +3987,314 @@ class FinTrackIntegrationTest extends TestCase
 
         $this->assertDatabaseMissing('users', ['id' => $user->id]);
         $this->assertDatabaseMissing('password_reset_tokens', ['email' => 'mixedcase.user@example.com']);
+    }
+
+    public function test_state_sync_rejects_unknown_wallet_name(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+        $state = $this->actingAs($user, 'sanctum')->getJson('/api/state')->json();
+        $initialVersion = (int) $state['state_version'];
+
+        $res = $this->actingAs($user, 'sanctum')->putJson('/api/state', [
+            'base_version' => $initialVersion,
+            'pin' => '123456',
+            'wallets' => [
+                ['name' => 'BCA Utama', 'balance' => 1000000],
+            ],
+            'transactions' => [
+                [
+                    'title' => 'Dompet Tak Dikenal',
+                    'type' => 'expense',
+                    'category' => 'Makanan',
+                    'amount' => 25000,
+                    'wallet' => 'Dompet Fiktif XYZ',
+                    'date' => '2026-11-28',
+                ],
+            ],
+            'budgets' => [],
+            'goals' => [],
+        ]);
+
+        $res->assertStatus(422)
+            ->assertJsonValidationErrors(['transactions.0.wallet']);
+
+        $this->assertSame($initialVersion, (int) $user->fresh()->state_version);
+    }
+
+    public function test_verify_pin_endpoint_enforces_pin_or_password_and_shares_rate_limiter(): void
+    {
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+
+        // 1. User dengan PIN: PIN valid -> 200
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/pin/verify', ['pin' => '123456'])
+            ->assertOk()
+            ->assertJson(['verified' => true]);
+
+        // 2. PIN salah 5x -> ke-6 terkunci 429 dan berbagi bucket lockout dengan /api/preferences
+        for ($i = 0; $i < 5; $i++) {
+            $this->actingAs($user, 'sanctum')
+                ->postJson('/api/pin/verify', ['pin' => '000000'])
+                ->assertStatus(422)
+                ->assertJsonValidationErrors(['pin']);
+        }
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/pin/verify', ['pin' => '123456'])
+            ->assertStatus(429)
+            ->assertJsonStructure(['message', 'retry_after']);
+
+        // 3. User tanpa PIN: wajib kata sandi valid
+        $noPinUser = User::create([
+            'name' => 'No Pin Privacy User',
+            'username' => 'nopinprivacy',
+            'email' => 'nopinprivacy@example.com',
+            'password' => 'rahasia123',
+            'privacy_mode' => true,
+        ]);
+
+        $this->actingAs($noPinUser, 'sanctum')
+            ->postJson('/api/pin/verify', ['password' => 'salah'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['password']);
+
+        $this->actingAs($noPinUser, 'sanctum')
+            ->postJson('/api/pin/verify', ['password' => 'rahasia123'])
+            ->assertOk()
+            ->assertJson(['verified' => true]);
+    }
+
+    public function test_reset_data_and_destroy_account_lock_user_row_before_deleting_children(): void
+    {
+        $user = User::create([
+            'name' => 'Lock Order User',
+            'username' => 'lockorderuser',
+            'email' => 'lockorder@example.com',
+            'password' => 'rahasia123',
+        ]);
+        $wallet = $user->wallets()->create(['name' => 'Utama', 'balance' => 100000]);
+        $user->transactions()->create([
+            'wallet_id' => $wallet->id,
+            'title' => 'Item',
+            'type' => 'expense',
+            'category' => 'Makanan',
+            'amount' => 10000,
+            'date' => '2026-11-28',
+        ]);
+
+        \Illuminate\Support\Facades\DB::flushQueryLog();
+        \Illuminate\Support\Facades\DB::enableQueryLog();
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/reset-data', ['password' => 'rahasia123'])
+            ->assertOk();
+        $resetQueries = array_column(\Illuminate\Support\Facades\DB::getQueryLog(), 'query');
+        \Illuminate\Support\Facades\DB::disableQueryLog();
+
+        $driver = \Illuminate\Support\Facades\DB::getDriverName();
+        $expectsForUpdate = in_array($driver, ['mysql', 'mariadb', 'pgsql'], true);
+
+        $userLockIdx = null;
+        $firstDeleteIdx = null;
+        foreach ($resetQueries as $idx => $sql) {
+            $norm = str_replace(['"', '`'], '', strtolower(trim($sql)));
+            if (
+                $userLockIdx === null
+                && str_contains($norm, 'from users')
+                && str_contains($norm, 'users.id = ?')
+                && (! $expectsForUpdate || str_contains($norm, 'for update'))
+            ) {
+                $userLockIdx = $idx;
+            }
+            if ($firstDeleteIdx === null && str_starts_with($norm, 'delete from transactions')) {
+                $firstDeleteIdx = $idx;
+            }
+        }
+        $this->assertNotNull($userLockIdx, 'Expected user row lock query in ResetDataController.');
+        $this->assertNotNull($firstDeleteIdx, 'Expected child delete query in ResetDataController.');
+        $this->assertLessThan($firstDeleteIdx, $userLockIdx);
+
+        \Illuminate\Support\Facades\DB::flushQueryLog();
+        \Illuminate\Support\Facades\DB::enableQueryLog();
+        $this->actingAs($user->fresh(), 'sanctum')
+            ->deleteJson('/api/account', ['password' => 'rahasia123'])
+            ->assertOk();
+        $destroyQueries = array_column(\Illuminate\Support\Facades\DB::getQueryLog(), 'query');
+        \Illuminate\Support\Facades\DB::disableQueryLog();
+
+        $destroyUserLockIdx = null;
+        $destroyFirstChildDeleteIdx = null;
+        foreach ($destroyQueries as $idx => $sql) {
+            $norm = str_replace(['"', '`'], '', strtolower(trim($sql)));
+            if (
+                $destroyUserLockIdx === null
+                && str_contains($norm, 'from users')
+                && str_contains($norm, 'users.id = ?')
+                && (! $expectsForUpdate || str_contains($norm, 'for update'))
+            ) {
+                $destroyUserLockIdx = $idx;
+            }
+            if ($destroyFirstChildDeleteIdx === null && str_starts_with($norm, 'delete from personal_access_tokens')) {
+                $destroyFirstChildDeleteIdx = $idx;
+            }
+        }
+        $this->assertNotNull($destroyUserLockIdx, 'Expected user row lock query in destroyAccount.');
+        $this->assertNotNull($destroyFirstChildDeleteIdx, 'Expected child delete query in destroyAccount.');
+        $this->assertLessThan($destroyFirstChildDeleteIdx, $destroyUserLockIdx);
+    }
+
+    public function test_wallet_and_budget_crud_detect_non_ascii_case_insensitive_duplicates(): void
+    {
+        $user = User::create([
+            'name' => 'Accent User',
+            'username' => 'accentuser',
+            'email' => 'accent@example.com',
+            'password' => 'rahasia123',
+        ]);
+
+        // Wallet non-ASCII duplicate on store & update
+        $w1 = $this->actingAs($user, 'sanctum')
+            ->postJson('/api/wallets', ['name' => 'Crédit Agricole', 'balance' => 1000])
+            ->assertCreated()
+            ->json();
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/wallets', ['name' => 'crédit agricole', 'balance' => 500])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['name']);
+
+        $w2 = $this->actingAs($user, 'sanctum')
+            ->postJson('/api/wallets', ['name' => 'Société', 'balance' => 500])
+            ->assertCreated()
+            ->json();
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson("/api/wallets/{$w2['id']}", ['name' => 'CRÉDIT AGRICOLE', 'balance' => 500])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['name']);
+
+        // Same wallet casing update should succeed
+        $this->actingAs($user, 'sanctum')
+            ->putJson("/api/wallets/{$w1['id']}", ['name' => 'crédit agricole', 'balance' => 1000])
+            ->assertOk();
+
+        // Budget non-ASCII duplicate on store & update
+        $b1 = $this->actingAs($user, 'sanctum')
+            ->postJson('/api/budgets', ['category' => 'Éducation', 'limit' => 500])
+            ->assertCreated()
+            ->json('data');
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/budgets', ['category' => 'éducation', 'limit' => 300])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['category']);
+
+        $b2 = $this->actingAs($user, 'sanctum')
+            ->postJson('/api/budgets', ['category' => 'Santé', 'limit' => 200])
+            ->assertCreated()
+            ->json('data');
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson("/api/budgets/{$b2['id']}", ['category' => 'ÉDUCATION', 'limit' => 200])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['category']);
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson("/api/budgets/{$b1['id']}", ['category' => 'éducation', 'limit' => 600])
+            ->assertOk();
+    }
+
+    public function test_api_404_responses_are_localized_without_leaking_model_fqcn(): void
+    {
+        config(['app.debug' => false]);
+        $user = User::where('email', 'demo@fintrack.local')->firstOrFail();
+
+        $txResId = $this->actingAs($user, 'sanctum')
+            ->withHeader('Accept-Language', 'id')
+            ->getJson('/api/transactions/999999')
+            ->assertNotFound();
+        $this->assertStringNotContainsString('App\\Models', (string) $txResId->json('message'));
+        $this->assertStringNotContainsString('No query results', (string) $txResId->json('message'));
+        $txResId->assertJsonPath('message', \App\Support\ApiMessages::get('resource_not_found', [], 'id'));
+
+        $walletResEn = $this->actingAs($user, 'sanctum')
+            ->withHeader('Accept-Language', 'en')
+            ->putJson('/api/wallets/999999', ['name' => 'Nope', 'balance' => 0])
+            ->assertNotFound();
+        $this->assertStringNotContainsString('App\\Models', (string) $walletResEn->json('message'));
+        $walletResEn->assertJsonPath('message', \App\Support\ApiMessages::get('wallet_not_found', [], 'en'));
+
+        $budgetResEn = $this->actingAs($user, 'sanctum')
+            ->withHeader('Accept-Language', 'en')
+            ->deleteJson('/api/budgets/999999')
+            ->assertNotFound();
+        $budgetResEn->assertJsonPath('message', \App\Support\ApiMessages::get('resource_not_found', [], 'en'));
+    }
+
+    public function test_state_sync_handles_5000_transactions_and_500_entities_scale_and_batch_budget_casing(): void
+    {
+        $user = User::create([
+            'name' => 'Scale User',
+            'username' => 'scaleuser5k',
+            'email' => 'scale5k@example.com',
+            'password' => 'rahasia123',
+        ]);
+
+        $wallets = [];
+        for ($i = 1; $i <= 500; $i++) {
+            $wallets[] = ['name' => "Wallet {$i}", 'balance' => $i * 100];
+        }
+
+        $budgets = [];
+        for ($i = 1; $i <= 500; $i++) {
+            $budgets[] = ['category' => "Category {$i}", 'limit' => $i * 1000];
+        }
+
+        $goals = [];
+        for ($i = 1; $i <= 500; $i++) {
+            $goals[] = ['title' => "Goal {$i}", 'target' => $i * 10000, 'current' => $i * 1000];
+        }
+
+        $transactions = [];
+        for ($i = 1; $i <= 5000; $i++) {
+            $walletIdx = (($i - 1) % 500) + 1;
+            $transactions[] = [
+                'title' => "Tx {$i}",
+                'type' => $i % 2 === 0 ? 'income' : 'expense',
+                'category' => 'Makanan',
+                'amount' => 1000,
+                'wallet' => "Wallet {$walletIdx}",
+                'date' => '2026-11-28',
+            ];
+        }
+
+        $res = $this->actingAs($user, 'sanctum')->putJson('/api/state', [
+            'base_version' => (int) ($user->state_version ?? 1),
+            'wallets' => $wallets,
+            'transactions' => $transactions,
+            'budgets' => $budgets,
+            'goals' => $goals,
+        ]);
+
+        $res->assertOk();
+        $this->assertSame(500, $user->wallets()->count());
+        $this->assertSame(500, $user->budgets()->count());
+        $this->assertSame(500, $user->goals()->count());
+        $this->assertSame(5000, $user->transactions()->count());
+
+        // Batch budget casing change without per-row UPDATE errors
+        $recasedBudgets = array_map(
+            fn ($b) => ['category' => strtoupper($b['category']), 'limit' => $b['limit']],
+            array_slice($budgets, 0, 10)
+        );
+        $this->actingAs($user->fresh(), 'sanctum')->putJson('/api/state', [
+            'base_version' => (int) $user->fresh()->state_version,
+            'allow_empty' => true,
+            'wallets' => [['name' => 'Wallet 1', 'balance' => 100]],
+            'transactions' => [],
+            'budgets' => $recasedBudgets,
+            'goals' => [],
+        ])->assertOk();
+
+        $this->assertSame(10, $user->budgets()->count());
+        $this->assertDatabaseHas('budgets', ['user_id' => $user->id, 'category' => 'CATEGORY 1']);
     }
 }

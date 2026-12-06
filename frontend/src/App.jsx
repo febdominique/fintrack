@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, startTransition, useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
+import React, { Suspense, lazy, startTransition, useState, useEffect, useRef, useCallback } from 'react';
 import Sidebar from "./components/Sidebar";
 import TransactionForm from "./components/TransactionForm";
 import ConfirmDeleteModal from "./components/ConfirmDeleteModal";
@@ -7,7 +7,7 @@ import { stateService } from "./services/stateService";
 import { apiErrorMessage } from "./services/api";
 import { Menu, Loader2, CloudOff, RefreshCw, KeyRound } from 'lucide-react';
 import { useI18n } from "./i18n/I18nContext";
-import { setMoneyConfig, normalizeEditableAmount, isTransferTx, readResetLinkParams, clearResetLinkParams } from "./utils/helpers";
+import { syncMoneyConfigFromUser, normalizeEditableAmount, isTransferTx, readResetLinkParams, clearResetLinkParams } from "./utils/helpers";
 
 const Login = lazy(() => import("./pages/Login"));
 const AppPage = lazy(() => import("./pages/AppPage"));
@@ -81,6 +81,13 @@ export default function App() {
   stateVersionRef.current = stateVersion;
   const userRef = useRef(user);
   userRef.current = user;
+  const syncStatusRef = useRef(syncStatus);
+  syncStatusRef.current = syncStatus;
+  const lastCrossTabSyncRef = useRef(0);
+  const syncInFlightRef = useRef(false);
+
+  // Sinkronkan preferensi format mata uang & privasi ke formatter global sebelum child dirender
+  syncMoneyConfigFromUser(user);
   
   const [showForm, setShowForm] = useState(false);
   const [editingTransaction, setEditingTransaction] = useState(null);
@@ -88,23 +95,32 @@ export default function App() {
   const [deletingTx, setDeletingTx] = useState(false);
   const [deleteTxError, setDeleteTxError] = useState('');
 
+  const syncPendingResetLink = useCallback(() => {
+    if (!userRef.current) {
+      setPendingResetLink(false);
+      return;
+    }
+    const { token, email } = readResetLinkParams();
+    setPendingResetLink(Boolean(token && email));
+  }, []);
+
   // Bersihkan key localStorage legacy & deteksi tautan reset password
   useEffect(() => {
     ['fintrack_token', 'fintrack_wallets', 'fintrack_transactions', 'fintrack_help_tickets'].forEach((k) => {
       try { localStorage.removeItem(k); } catch {}
     });
 
-    const checkResetParams = () => {
-      const { token, email } = readResetLinkParams();
-      setPendingResetLink(Boolean(token && email));
-    };
-    checkResetParams();
-    window.addEventListener('hashchange', checkResetParams);
+    syncPendingResetLink();
+    window.addEventListener('hashchange', syncPendingResetLink);
 
-    return () => window.removeEventListener('hashchange', checkResetParams);
-  }, []);
+    return () => window.removeEventListener('hashchange', syncPendingResetLink);
+  }, [syncPendingResetLink]);
 
-  const resetSessionState = ({ preserveUrl = false } = {}) => {
+  useEffect(() => {
+    syncPendingResetLink();
+  }, [user?.id, syncPendingResetLink]);
+
+  const resetSessionState = useCallback(({ preserveUrl = false } = {}) => {
     latestDataRef.current = emptyData;
     setDataState(emptyData);
     setLoadError(null);
@@ -123,7 +139,7 @@ export default function App() {
     stateVersionRef.current = 1;
     setStateVersion(1);
     setServerErrorNotice(null);
-  };
+  }, [setActive]);
 
   // Token kedaluwarsa -> kembali ke halaman login
   useEffect(() => {
@@ -133,16 +149,83 @@ export default function App() {
     };
     window.addEventListener('fintrack:unauthorized', onUnauthorized);
     return () => window.removeEventListener('fintrack:unauthorized', onUnauthorized);
-  }, []);
+  }, [resetSessionState]);
 
-  // Sinkronkan preferensi format mata uang & privasi ke formatter global
-  useLayoutEffect(() => {
-    setMoneyConfig({
-      currency: user?.currency || 'IDR',
-      numberFormat: user?.preferences?.number_format || 'dot',
-      privacyMode: Boolean(user?.privacy_mode),
-    });
-  }, [user?.currency, user?.preferences?.number_format, user?.privacy_mode]);
+  // Sinkronisasi sesi, privacy_mode & currency lintas tab melalui event storage
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key !== null && e.key !== 'fintrack_user') return;
+      if (!e.newValue) {
+        if (userRef.current) {
+          resetSessionState();
+          setUser(null);
+        }
+        return;
+      }
+      try {
+        const nextUser = JSON.parse(e.newValue);
+        if (!nextUser || typeof nextUser !== 'object') return;
+        const prevUser = userRef.current;
+        if (!prevUser || prevUser.id !== nextUser.id) {
+          resetSessionState();
+          setUser(nextUser);
+        } else if (JSON.stringify(prevUser) !== JSON.stringify(nextUser)) {
+          setUser(nextUser);
+        }
+      } catch {}
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [resetSessionState]);
+
+  // Sinkronisasi profil & state server saat tab kembali aktif (visibilitychange / focus) dengan cooldown aman
+  useEffect(() => {
+    if (!user?.id) return undefined;
+    const SYNC_COOLDOWN_MS = 5000;
+    const syncFromServer = async () => {
+      if (!userRef.current || syncInFlightRef.current || syncStatusRef.current === 'saving') return;
+      const now = Date.now();
+      if (now - lastCrossTabSyncRef.current < SYNC_COOLDOWN_MS) return;
+      lastCrossTabSyncRef.current = now;
+      syncInFlightRef.current = true;
+      const expectedUserId = userRef.current.id;
+      try {
+        const [freshUser, serverData] = await Promise.all([
+          authService.me().catch(() => null),
+          stateService.load().catch(() => null),
+        ]);
+        if (userRef.current?.id !== expectedUserId) return;
+        if (freshUser && JSON.stringify(freshUser) !== JSON.stringify(userRef.current)) {
+          setUser(freshUser);
+        }
+        if (serverData) {
+          const nextVersion = serverData.state_version || 1;
+          if (nextVersion > stateVersionRef.current) {
+            stateVersionRef.current = nextVersion;
+            setStateVersion(nextVersion);
+            latestDataRef.current = serverData;
+            setDataState(serverData);
+            setSyncStatus('saved');
+            setServerErrorNotice(null);
+          }
+        }
+      } finally {
+        syncInFlightRef.current = false;
+      }
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') syncFromServer();
+    };
+    const onFocus = () => {
+      syncFromServer();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('focus', onFocus);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [user?.id]);
 
   // Sinkronkan tombol Back/Forward browser dengan halaman aktif
   useEffect(() => {
@@ -304,6 +387,8 @@ export default function App() {
 
   const handleLogin = (userData) => {
     setActive('Dashboard');
+    const { token, email } = readResetLinkParams();
+    setPendingResetLink(Boolean(token && email));
     setUser(userData);
   };
 
@@ -329,6 +414,7 @@ export default function App() {
   const handleProceedResetPasswordLink = async () => {
     try {
       await authService.logout();
+      setPendingResetLink(false);
       resetSessionState({ preserveUrl: true });
       setUser(null);
     } catch (err) {
@@ -434,12 +520,23 @@ export default function App() {
   };
 
   const totals = React.useMemo(() => {
-    const txs = data.transactions || [];
-    const income = txs.filter(t => t.type === 'income' && !isTransferTx(t)).reduce((s, t) => s + Number(t.amount || 0), 0);
-    const expense = txs.filter(t => t.type === 'expense' && !isTransferTx(t)).reduce((s, t) => s + Number(t.amount || 0), 0);
-    const allNet = txs.reduce((s, t) => s + (t.type === 'income' ? Number(t.amount || 0) : -Number(t.amount || 0)), 0);
-    const balance = (data.wallets || []).reduce((s, w) => s + Number(w.balance || 0), 0) + allNet;
-    return { income, expense, balance };
+    let income = 0;
+    let expense = 0;
+    let allNet = 0;
+    for (const t of data.transactions || []) {
+      if (!t) continue;
+      const amount = Number(t.amount || 0);
+      if (t.type === 'income') {
+        allNet += amount;
+        if (!isTransferTx(t)) income += amount;
+      } else if (t.type === 'expense') {
+        allNet -= amount;
+        if (!isTransferTx(t)) expense += amount;
+      }
+    }
+    const initialWalletsBalance = (data.wallets || []).reduce((s, w) => s + Number(w.balance || 0), 0);
+    const balance = initialWalletsBalance + allNet;
+    return { income, expense, balance, initialWalletsBalance };
   }, [data.transactions, data.wallets]);
 
   if (!user) {
@@ -586,6 +683,7 @@ export default function App() {
         <TransactionForm 
           initial={editingTransaction}
           wallets={data.wallets}
+          user={user}
           onSave={handleSaveTransaction}
           onClose={() => { setShowForm(false); setEditingTransaction(null); }}
         />

@@ -1,23 +1,32 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { ArrowDownLeft, ArrowUpRight, ArrowLeftRight, Edit2, Trash2, ReceiptText } from 'lucide-react';
 import { isTransferTx, money } from '../utils/helpers';
 import { useI18n } from '../i18n/I18nContext';
 
 export default function TransactionTable({ transactions, onEdit, onDelete, compact }) {
   const { appT, translateCategory, locationId } = useI18n();
+  const dateFormatter = useMemo(() => {
+    try {
+      return new Intl.DateTimeFormat(locationId || 'id-ID', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+      });
+    } catch {
+      return null;
+    }
+  }, [locationId]);
+
   const formatDate = (dateStr) => {
     if (!dateStr) return '-';
     if (typeof dateStr === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
       const [y, m, d] = dateStr.split('-').map(Number);
-      try {
-        return new Intl.DateTimeFormat(locationId || 'id-ID', {
-          day: '2-digit',
-          month: '2-digit',
-          year: 'numeric',
-        }).format(new Date(y, m - 1, d));
-      } catch {
-        return `${String(d).padStart(2, '0')}-${String(m).padStart(2, '0')}-${y}`;
+      if (dateFormatter) {
+        try {
+          return dateFormatter.format(new Date(y, m - 1, d));
+        } catch {}
       }
+      return `${String(d).padStart(2, '0')}-${String(m).padStart(2, '0')}-${y}`;
     }
     return dateStr;
   };

@@ -8,6 +8,7 @@ import { authService } from '../../services/authService';
 import { stateService } from '../../services/stateService';
 import { apiErrorMessage } from '../../services/api';
 import { useI18n } from '../../i18n/I18nContext';
+import PrivacyVerifyModal from '../PrivacyVerifyModal';
 
 export default function BackupTab({ data, stateVersion, user, onStateReplaced, onAccountDeleted }) {
   const { appT, tr, timezone } = useI18n();
@@ -24,6 +25,8 @@ export default function BackupTab({ data, stateVersion, user, onStateReplaced, o
   const [importPinError, setImportPinError] = useState('');
   const [importVerifying, setImportVerifying] = useState(false);
   const [importBaseVersion, setImportBaseVersion] = useState(null);
+
+  const [showExportPrivacyModal, setShowExportPrivacyModal] = useState(false);
 
   const [showDeleteAccountModal, setShowDeleteAccountModal] = useState(false);
   const [deletePassword, setDeletePassword] = useState('');
@@ -44,11 +47,12 @@ export default function BackupTab({ data, stateVersion, user, onStateReplaced, o
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [importPreview, importVerifying, showResetModal, resetLoading, showDeleteAccountModal, deleteLoading]);
 
-  const handleExportBackup = () => {
+  const performExportBackup = () => {
     const backupData = {
       app: 'FinTrack',
       version: '1.0.0',
       exportedAt: new Date().toISOString(),
+      source_user_id: user?.id ?? null,
       user: {
         name: user?.name || '',
         email: user?.email || '',
@@ -67,6 +71,14 @@ export default function BackupTab({ data, stateVersion, user, onStateReplaced, o
     URL.revokeObjectURL(url);
   };
 
+  const handleExportBackup = () => {
+    if (user?.privacy_mode) {
+      setShowExportPrivacyModal(true);
+      return;
+    }
+    performExportBackup();
+  };
+
   const handleImportBackup = (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -80,7 +92,7 @@ export default function BackupTab({ data, stateVersion, user, onStateReplaced, o
     reader.onload = (event) => {
       try {
         const parsed = JSON.parse(event.target.result);
-        const normalizedData = validateBackupPayload(parsed, appT.settings.backup.validation);
+        const normalizedData = validateBackupPayload(parsed, appT.settings.backup.validation, { currentUserId: user?.id });
         setImportPin('');
         setImportPinError('');
         setImportBaseVersion(null);
@@ -650,6 +662,16 @@ export default function BackupTab({ data, stateVersion, user, onStateReplaced, o
         </div>,
         document.body
       )}
+
+      <PrivacyVerifyModal
+        open={showExportPrivacyModal}
+        user={user}
+        onVerified={() => {
+          setShowExportPrivacyModal(false);
+          performExportBackup();
+        }}
+        onClose={() => setShowExportPrivacyModal(false)}
+      />
     </div>
   );
 }

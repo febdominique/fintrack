@@ -93,7 +93,9 @@
     "monthPrefix": "月",
     "submitCreate": "取引を記録",
     "submitEdit": "変更を保存",
-    "defaultCash": "現金"
+    "defaultCash": "現金",
+    "titleRequired": "取引タイトルを入力してください。",
+    "categoryRequired": "取引カテゴリを入力してください。"
   },
   "txTable": {
     "emptyTitle": "取引がまだありません",
@@ -150,6 +152,7 @@
   },
   "wallets": {
     "duplicateAlert": "ウォレット名は既に存在します。別の名前を使用してください。",
+    "nameRequired": "ウォレット名を入力してください。",
     "minOneAlert": "有効なウォレットが最低1つ必要です！",
     "hasTxAlert": "このウォレットにはまだ取引が含まれています。ウォレットを削除する前に取引を削除または移動してください。",
     "confirmDelete": "このウォレットを削除しますか？",
@@ -271,6 +274,7 @@
     "saveBtn": "予算を保存",
     "nearLimit": "上限間近",
     "duplicateAlert": "このカテゴリの予算は既に存在します。別のカテゴリを選択してください。",
+    "categoryRequired": "予算カテゴリを入力してください。",
     "confirmDelete": "このカテゴリ予算を削除しますか？",
     "emptyTitle": "予算がまだ設定されていません",
     "emptyDesc": "カテゴリごとの月間支出上限を設定して、キャッシュフローを管理しましょう。",
@@ -282,6 +286,7 @@
   },
   "goals": {
     "exceedAlert": "積立額が目標金額を超えることはできません。",
+    "titleRequired": "貯蓄目標名を入力してください。",
     "heroBadge": "財務目標の実現",
     "addBtn": "目標を追加",
     "heroTitle": "貯蓄目標・プラン",
@@ -506,7 +511,11 @@
       "pinUpdateBtn": "PINを更新",
       "pinEnableBtn": "PINを有効化",
       "pinDisableBtn": "PINを無効化",
-      "pinDisabled": "6桁のセキュリティPINを無効化しました。"
+      "pinDisabled": "6桁のセキュリティPINを無効化しました。",
+      "privacyUnlockTitle": "プライバシーモードの確認",
+      "privacyUnlockDescPin": "プライバシーモードが有効です。続行するには6桁のセキュリティPINを入力してください。",
+      "privacyUnlockDescPwd": "プライバシーモードが有効です。続行するにはアカウントパスワードを入力してください。",
+      "privacyUnlockBtn": "確認して続行"
     },
     "notifications": {
       "quotaTitle": "予算枠アラート",
@@ -568,6 +577,7 @@
         "txType": "取引 #{idx} の種別は income または expense である必要があります。",
         "txCategory": "取引 #{idx} のカテゴリが無効です。",
         "txDate": "取引 #{idx} の日付は YYYY-MM-DD 形式である必要があります。",
+        "txWallet": "取引 #{idx} のウォレットがウォレット一覧に見つかりません。",
         "txAmountLabel": "取引 #{idx} 金額",
         "budgetArray": "予算一覧は最大 500 件の配列である必要があります。",
         "budgetCategory": "予算 #{idx} には有効なカテゴリが必要です。",

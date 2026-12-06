@@ -99,7 +99,9 @@
     "monthPrefix": "Month",
     "submitCreate": "Save Transaction",
     "submitEdit": "Save Changes",
-    "defaultCash": "Cash"
+    "defaultCash": "Cash",
+    "titleRequired": "Transaction title is required.",
+    "categoryRequired": "Transaction category is required."
   },
   "txTable": {
     "emptyTitle": "No Transactions Yet",
@@ -156,6 +158,7 @@
   },
   "wallets": {
     "duplicateAlert": "Wallet name already exists. Please choose another name.",
+    "nameRequired": "Wallet name is required.",
     "minOneAlert": "At least 1 active wallet is required!",
     "hasTxAlert": "This wallet still has transactions. Delete or move them before deleting the wallet.",
     "confirmDelete": "Delete this wallet?",
@@ -277,6 +280,7 @@
     "saveBtn": "Save Budget",
     "nearLimit": "Near Limit",
     "duplicateAlert": "A budget for this category already exists. Please choose another category or edit the existing budget.",
+    "categoryRequired": "Budget category is required.",
     "confirmDelete": "Delete this category budget?",
     "emptyTitle": "No Category Budgets Yet",
     "emptyDesc": "Set monthly spending limits per category to keep your cash flow under control.",
@@ -288,6 +292,7 @@
   },
   "goals": {
     "exceedAlert": "Saved amount cannot exceed the target amount.",
+    "titleRequired": "Savings goal title is required.",
     "heroBadge": "Achieve Your Financial Goals",
     "addBtn": "Add Savings Goal",
     "heroTitle": "Savings Goals & Targets",
@@ -512,7 +517,11 @@
       "pinUpdateBtn": "Update PIN",
       "pinEnableBtn": "Enable PIN",
       "pinDisableBtn": "Disable PIN",
-      "pinDisabled": "6-digit security PIN disabled successfully."
+      "pinDisabled": "6-digit security PIN disabled successfully.",
+      "privacyUnlockTitle": "Verify Privacy Mode",
+      "privacyUnlockDescPin": "Privacy Mode is active. Enter your 6-digit security PIN to continue.",
+      "privacyUnlockDescPwd": "Privacy Mode is active. Enter your account password to continue.",
+      "privacyUnlockBtn": "Verify & Continue"
     },
     "notifications": {
       "quotaTitle": "Budget Quota Alerts",
@@ -577,6 +586,7 @@
         "txType": "Transaction #{idx} type must be income or expense.",
         "txCategory": "Transaction #{idx} category is invalid.",
         "txDate": "Transaction #{idx} date must use YYYY-MM-DD format.",
+        "txWallet": "Transaction #{idx} references a wallet not found in the wallets list.",
         "txAmountLabel": "Transaction #{idx} amount",
         "budgetArray": "Budgets list must be an array of up to 500 items.",
         "budgetCategory": "Budget #{idx} must have a valid category.",

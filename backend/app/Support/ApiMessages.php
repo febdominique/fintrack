@@ -56,6 +56,7 @@ class ApiMessages
             'wallets_max_limit' => 'Jumlah dompet telah mencapai batas maksimal (:max).',
             'budgets_max_limit' => 'Jumlah anggaran telah mencapai batas maksimal (:max).',
             'goals_max_limit' => 'Jumlah target tabungan telah mencapai batas maksimal (:max).',
+            'resource_not_found' => 'Data atau endpoint yang diminta tidak ditemukan.',
         ],
         'en' => [
             'default_wallet_name' => 'Main',
@@ -105,6 +106,7 @@ class ApiMessages
             'wallets_max_limit' => 'Maximum wallet limit (:max) has been reached.',
             'budgets_max_limit' => 'Maximum budget limit (:max) has been reached.',
             'goals_max_limit' => 'Maximum savings goal limit (:max) has been reached.',
+            'resource_not_found' => 'The requested resource was not found.',
         ],
         'zh' => [
             'default_wallet_name' => '主账户',
@@ -154,6 +156,7 @@ class ApiMessages
             'wallets_max_limit' => '钱包数量已达到上限（:max 个）。',
             'budgets_max_limit' => '预算数量已达到上限（:max 个）。',
             'goals_max_limit' => '储蓄目标数量已达到上限（:max 个）。',
+            'resource_not_found' => '未找到请求的资源。',
         ],
         'fr' => [
             'default_wallet_name' => 'Principal',
@@ -203,6 +206,7 @@ class ApiMessages
             'wallets_max_limit' => 'La limite maximale de portefeuilles (:max) a été atteinte.',
             'budgets_max_limit' => 'La limite maximale de budgets (:max) a été atteinte.',
             'goals_max_limit' => "La limite maximale d'objectifs d'épargne (:max) a été atteinte.",
+            'resource_not_found' => 'La ressource demandée est introuvable.',
         ],
         'es' => [
             'default_wallet_name' => 'Principal',
@@ -252,6 +256,7 @@ class ApiMessages
             'wallets_max_limit' => 'Se ha alcanzado el límite máximo de billeteras (:max).',
             'budgets_max_limit' => 'Se ha alcanzado el límite máximo de presupuestos (:max).',
             'goals_max_limit' => 'Se ha alcanzado el límite máximo de metas de ahorro (:max).',
+            'resource_not_found' => 'No se encontró el recurso solicitado.',
         ],
         'de' => [
             'default_wallet_name' => 'Hauptkonto',
@@ -301,6 +306,7 @@ class ApiMessages
             'wallets_max_limit' => 'Das maximale Limit von :max Konten wurde erreicht.',
             'budgets_max_limit' => 'Das maximale Limit von :max Budgets wurde erreicht.',
             'goals_max_limit' => 'Das maximale Limit von :max Sparzielen wurde erreicht.',
+            'resource_not_found' => 'Die angeforderte Ressource wurde nicht gefunden.',
         ],
         'ja' => [
             'default_wallet_name' => 'メイン',
@@ -350,6 +356,7 @@ class ApiMessages
             'wallets_max_limit' => 'ウォレット数の上限（:max件）に達しました。',
             'budgets_max_limit' => '予算数の上限（:max件）に達しました。',
             'goals_max_limit' => '貯蓄目標数の上限（:max件）に達しました。',
+            'resource_not_found' => '要求されたリソースが見つかりません。',
         ],
     ];
 

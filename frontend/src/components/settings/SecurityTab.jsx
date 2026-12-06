@@ -9,6 +9,7 @@ export default function SecurityTab({ user, setUser }) {
 
   const [privacyMode, setPrivacyMode] = useState(Boolean(user?.privacy_mode));
   const [privacyVerifyPin, setPrivacyVerifyPin] = useState('');
+  const [privacyVerifyPwd, setPrivacyVerifyPwd] = useState('');
   const [privacySaving, setPrivacySaving] = useState(false);
   const [privacyMsg, setPrivacyMsg] = useState('');
   const [privacyMsgType, setPrivacyMsgType] = useState('success');
@@ -32,10 +33,17 @@ export default function SecurityTab({ user, setUser }) {
 
   const handleSavePrivacy = async () => {
     clearTimeout(privacyTimerRef.current);
-    const disablingPrivacyWithPin = Boolean(user?.privacy_mode) && !privacyMode && Boolean(user?.has_pin);
+    const disablingPrivacy = Boolean(user?.privacy_mode) && !privacyMode;
+    const disablingPrivacyWithPin = disablingPrivacy && Boolean(user?.has_pin);
+    const disablingPrivacyWithPwd = disablingPrivacy && !Boolean(user?.has_pin);
     if (disablingPrivacyWithPin && !/^\d{6}$/.test(privacyVerifyPin)) {
       setPrivacyMsgType('error');
       setPrivacyMsg(appT.settings.security.privacyDisablePinRequired);
+      return;
+    }
+    if (disablingPrivacyWithPwd && !privacyVerifyPwd) {
+      setPrivacyMsgType('error');
+      setPrivacyMsg(appT.settings.backup.resetConfirmPwdErr);
       return;
     }
     setPrivacySaving(true);
@@ -44,9 +52,11 @@ export default function SecurityTab({ user, setUser }) {
       const updated = await authService.updatePreferences({
         privacy_mode: Boolean(privacyMode),
         ...(disablingPrivacyWithPin ? { pin: privacyVerifyPin } : {}),
+        ...(disablingPrivacyWithPwd ? { current_password: privacyVerifyPwd } : {}),
       });
       if (setUser) setUser(updated);
       setPrivacyVerifyPin('');
+      setPrivacyVerifyPwd('');
       setPrivacyMsgType('success');
       setPrivacyMsg(appT.settings.preferences.savedSuccess);
       clearTimeout(privacyTimerRef.current);
@@ -149,7 +159,10 @@ export default function SecurityTab({ user, setUser }) {
               checked={privacyMode}
               onChange={(e) => {
                 setPrivacyMode(e.target.checked);
-                if (e.target.checked) setPrivacyVerifyPin('');
+                if (e.target.checked) {
+                  setPrivacyVerifyPin('');
+                  setPrivacyVerifyPwd('');
+                }
               }}
               className="h-4 w-4 rounded border-white/20 bg-transparent text-blue-600 focus:ring-blue-500 cursor-pointer"
             />
@@ -170,6 +183,23 @@ export default function SecurityTab({ user, setUser }) {
                 onChange={(e) => setPrivacyVerifyPin(e.target.value.replace(/\D/g, ''))}
                 placeholder="••••••"
                 className="w-full rounded-xl border border-amber-500/30 bg-white/[0.06] px-3.5 py-2 text-center tracking-[0.4em] font-bold text-white focus:border-amber-400 focus:outline-none"
+              />
+            </div>
+          )}
+
+          {Boolean(user?.privacy_mode) && !privacyMode && !Boolean(user?.has_pin) && (
+            <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3.5 space-y-2">
+              <label htmlFor="setting-privacy-password" className="block font-semibold text-amber-200">
+                {appT.settings.backup.accountPwdLabel}
+              </label>
+              <input
+                id="setting-privacy-password"
+                type="password"
+                autoComplete="current-password"
+                value={privacyVerifyPwd}
+                onChange={(e) => setPrivacyVerifyPwd(e.target.value)}
+                placeholder={appT.settings.backup.accountPwdPlaceholder}
+                className="w-full rounded-xl border border-amber-500/30 bg-white/[0.06] px-3.5 py-2 text-white placeholder-slate-400 focus:border-amber-400 focus:outline-none"
               />
             </div>
           )}

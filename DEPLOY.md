@@ -40,10 +40,15 @@ npm run serve
    - Upload dan ekstrak file `backend/` ke dalam `/home/username/fintrack_core`
    - Pindahkan seluruh isi folder `backend/public/` (termasuk `.htaccess` yang sudah mengatur `DirectoryIndex index.php`) ke dalam `/home/username/public_html/`
 4. Edit file `public_html/index.php`:
-   Ubah baris path autoload dan app bootstrap agar mengarah ke folder core:
+   Ubah baris path maintenance, autoload, app bootstrap, dan `publicPath` agar mengarah ke folder core serta mengenali `public_html` sebagai direktori publik (penting agar `public_path('index.html')` di `routes/web.php` memuat SPA):
    ```php
+   if (file_exists($maintenance = __DIR__.'/../fintrack_core/storage/framework/maintenance.php')) {
+       require $maintenance;
+   }
+
    require __DIR__.'/../fintrack_core/vendor/autoload.php';
    $app = require_once __DIR__.'/../fintrack_core/bootstrap/app.php';
+   $app->usePublicPath(__DIR__);
    ```
 
 ### Langkah B: Konfigurasi Database & Lingkungan (.env)
@@ -155,6 +160,10 @@ Tambahkan Cron Job di cPanel (frekuensi setiap menit `* * * * *`) agar penjadwal
 
        location = /index.html {
            rewrite ^ /index.php last;
+       }
+
+       location ~ /\.(?!well-known).* {
+           deny all;
        }
 
        location ^~ /assets/ {

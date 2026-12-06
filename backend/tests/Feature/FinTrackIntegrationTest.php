@@ -4297,4 +4297,91 @@ class FinTrackIntegrationTest extends TestCase
         $this->assertSame(10, $user->budgets()->count());
         $this->assertDatabaseHas('budgets', ['user_id' => $user->id, 'category' => 'CATEGORY 1']);
     }
+
+    public function test_disabling_privacy_mode_without_pin_requires_password_and_rate_limits(): void
+    {
+        $user = User::create([
+            'name' => 'No Pin Privacy',
+            'username' => 'nopinprivacy',
+            'email' => 'nopinprivacy@example.com',
+            'password' => 'secret123',
+            'pin' => null,
+            'privacy_mode' => true,
+        ]);
+
+        // Tanpa current_password -> ditolak 422
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/preferences', ['privacy_mode' => false])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['current_password']);
+        $this->assertTrue((bool) $user->fresh()->privacy_mode);
+
+        // 5x password salah -> ditolak 422, percobaan ke-6 -> terkunci 429
+        for ($i = 0; $i < 5; $i++) {
+            $this->actingAs($user, 'sanctum')
+                ->putJson('/api/preferences', [
+                    'privacy_mode' => false,
+                    'current_password' => 'salah123',
+                ])
+                ->assertStatus(422)
+                ->assertJsonValidationErrors(['current_password']);
+        }
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/preferences', [
+                'privacy_mode' => false,
+                'current_password' => 'secret123',
+            ])
+            ->assertStatus(429)
+            ->assertJsonStructure(['message', 'retry_after']);
+        $this->assertTrue((bool) $user->fresh()->privacy_mode);
+
+        // Akun tanpa PIN dengan password benar -> berhasil 200
+        $other = User::create([
+            'name' => 'No Pin Privacy Valid',
+            'username' => 'nopinprivacyok',
+            'email' => 'nopinprivacyok@example.com',
+            'password' => 'secret123',
+            'pin' => null,
+            'privacy_mode' => true,
+        ]);
+
+        $this->actingAs($other, 'sanctum')
+            ->putJson('/api/preferences', [
+                'privacy_mode' => false,
+                'current_password' => 'secret123',
+            ])
+            ->assertOk()
+            ->assertJsonPath('privacy_mode', false);
+        $this->assertFalse((bool) $other->fresh()->privacy_mode);
+    }
+
+    public function test_scheduled_cleanup_prunes_expired_reset_tokens_and_database_cache(): void
+    {
+        $schedule = app(\Illuminate\Console\Scheduling\Schedule::class);
+        $events = collect($schedule->events());
+
+        $this->assertTrue(
+            $events->contains(fn ($event) => is_string($event->command) && str_contains($event->command, 'auth:clear-resets'))
+        );
+
+        $cachePruneEvent = $events->first(fn ($event) => $event->description === 'cache:prune-expired-database');
+        $this->assertNotNull($cachePruneEvent);
+
+        \Illuminate\Support\Facades\DB::table('cache')->insert([
+            ['key' => 'expired-key', 'value' => '1', 'expiration' => time() - 60],
+            ['key' => 'fresh-key', 'value' => '1', 'expiration' => time() + 600],
+        ]);
+
+        $prevStore = config('cache.default');
+        config(['cache.default' => 'database']);
+        try {
+            $cachePruneEvent->run(app());
+        } finally {
+            config(['cache.default' => $prevStore]);
+        }
+
+        $this->assertDatabaseMissing('cache', ['key' => 'expired-key']);
+        $this->assertDatabaseHas('cache', ['key' => 'fresh-key']);
+    }
 }

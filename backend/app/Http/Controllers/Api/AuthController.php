@@ -458,6 +458,7 @@ class AuthController extends Controller
             'payday_cycle' => ['sometimes', 'integer', 'between:1,31'],
             'privacy_mode' => ['sometimes', 'boolean'],
             'pin' => ['nullable', 'string', 'regex:/^\d{6}$/'],
+            'current_password' => ['nullable', 'string'],
             'preferences' => ['sometimes', 'array:' . implode(',', self::ALLOWED_PREFERENCE_KEYS)],
             'preferences.number_format' => ['sometimes', 'string', 'in:dot,comma'],
             'preferences.ratio_needs' => ['sometimes', 'integer', 'min:0', 'max:100'],
@@ -480,13 +481,21 @@ class AuthController extends Controller
             array_key_exists('privacy_mode', $data)
             && (bool) $user->privacy_mode
             && ! (bool) $data['privacy_mode']
-            && ! empty($user->pin)
         ) {
-            SecretRateLimiter::verifyPinOrFail(
-                $user,
-                $data['pin'] ?? null,
-                ApiMessages::get('pin_required_privacy')
-            );
+            if (! empty($user->pin)) {
+                SecretRateLimiter::verifyPinOrFail(
+                    $user,
+                    $data['pin'] ?? null,
+                    ApiMessages::get('pin_required_privacy')
+                );
+            } else {
+                SecretRateLimiter::verifyPasswordOrFail(
+                    $user,
+                    $data['current_password'] ?? null,
+                    'current_password',
+                    ApiMessages::get('account_password_mismatch')
+                );
+            }
         }
 
         $updates = [];

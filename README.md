@@ -81,10 +81,11 @@ fintrack/
 │   │   ├── Models/ (User, Wallet, Transaction, Budget, Goal)
 │   │   └── Support/ (ApiMessages, MoneyAmount, SecretRateLimiter, TransactionValidation)
 │   ├── database/
-│   │   ├── migrations/ (15 file migrasi: users, cache, jobs, wallets, transactions,
+│   │   ├── migrations/ (16 file migrasi: users, cache, jobs, wallets, transactions,
 │   │   │                budgets, goals, state_version, personal_access_tokens,
 │   │   │                ekspansi pin, preferences, kolom moneter desimal,
-│   │   │                transfer_group_id, drop two_factor, index wallet_id transaksi)
+│   │   │                transfer_group_id, drop two_factor, index wallet_id transaksi,
+│   │   │                index user_id goals)
 │   │   └── seeders/DatabaseSeeder.php
 │   ├── public/ (hasil build produksi frontend + logo dompet + robots.txt + llms.txt)
 │   ├── routes/
@@ -178,9 +179,9 @@ node --test scripts/test.mjs
 npm run build
 ```
 Hasil verifikasi terakhir:
-- **PHPUnit**: `111 passed` (`875 assertions`).
-- **Frontend**: `check.mjs` lulus (`7 locales + 7 appLocales`), `test.mjs` `20/20` lulus.
-- **Build Produksi (`npm run build`)**: Sukses (`2103 modules transformed`, output di `backend/public/`).
+- **PHPUnit**: `122 passed` (`991 assertions`).
+- **Frontend**: `check.mjs` lulus (`7 locales + 7 appLocales`), `test.mjs` `33/33` lulus.
+- **Build Produksi (`npm run build`)**: Sukses (`2105 modules transformed`, output di `backend/public/`).
 
 ---
 

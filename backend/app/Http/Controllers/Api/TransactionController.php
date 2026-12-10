@@ -44,8 +44,8 @@ class TransactionController extends Controller
             $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $filters['q']);
             $term = '%'.$escaped.'%';
             $query->where(fn ($w) => $w
-                ->whereRaw("title LIKE ? ESCAPE '!'", [$term])
-                ->orWhereRaw("category LIKE ? ESCAPE '!'", [$term]));
+                ->whereRaw("LOWER(title) LIKE LOWER(?) ESCAPE '!'", [$term])
+                ->orWhereRaw("LOWER(category) LIKE LOWER(?) ESCAPE '!'", [$term]));
         }
 
         $perPage = (int) ($filters['per_page'] ?? 50);

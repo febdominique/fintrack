@@ -182,3 +182,42 @@ Tambahkan Cron Job di cPanel (frekuensi setiap menit `* * * * *`) agar penjadwal
        }
    }
    ```
+
+
+---
+
+## 4. Deployment Gratis ke Render + Neon / Supabase (Docker)
+
+Repositori sudah dilengkapi `Dockerfile`, `.dockerignore`, `docker/nginx.conf`, dan `docker/entrypoint.sh` untuk deploy full-stack (React SPA + Laravel API) di **Render Free** tanpa kartu kredit.
+
+> **Penting:** Jangan gunakan `DB_CONNECTION=sqlite` di Render Free karena disk container bersifat *ephemeral* (terhapus saat container *sleep* atau redeploy). Gunakan PostgreSQL gratis dari **Neon** atau **Supabase**.
+
+### Langkah A: Siapkan Database PostgreSQL (Pilih Salah Satu)
+1. **Neon (Disarankan):** Buat project baru di Neon, lalu salin connection string `postgresql://...` (pastikan ada `?sslmode=require`).
+2. **Supabase:** Buat project baru, buka **Connect → Session pooling (port `5432`)**, lalu salin connection string `postgresql://...` (jangan pakai *Direct connection* karena Render membutuhkan koneksi IPv4).
+
+### Langkah B: Deploy Web Service di Render
+1. Push repositori ini ke GitHub.
+2. Buka dashboard Render → **New + → Web Service** → pilih repo GitHub Anda.
+3. Atur konfigurasi:
+   - **Language / Runtime:** `Docker` (Render otomatis mendeteksi `Dockerfile` di root repo)
+   - **Instance Type:** `Free`
+   - **Health Check Path:** `/up`
+4. Tambahkan **Environment Variables** berikut di Render:
+   ```env
+   APP_NAME=FinTrack
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_KEY=base64:ISI_DENGAN_HASIL_php_artisan_key_generate_--show
+   SESSION_SECURE_COOKIE=true
+   SESSION_HTTP_ONLY=true
+   SESSION_SAME_SITE=lax
+   TRUSTED_PROXIES=*
+   LOG_CHANNEL=stderr
+   QUEUE_CONNECTION=sync
+   DB_CONNECTION=pgsql
+   DB_URL=postgresql://USER:PASSWORD@HOST:5432/DB_NAME?sslmode=require
+   DB_SSLMODE=require
+   ```
+   *(Opsional: setelah layanan Render aktif dan mendapat domain `https://nama-app.onrender.com`, isi `APP_URL` dan `FRONTEND_URL` secara eksplisit; jika dibiarkan kosong, `docker/entrypoint.sh` otomatis memakai `RENDER_EXTERNAL_URL` bawaan Render).*
+5. Klik **Deploy Web Service**. Container otomatis mem-build `frontend`, menjalankan `php artisan migrate --force`, meng-cache konfigurasi, dan menjalankan Nginx + PHP-FPM.

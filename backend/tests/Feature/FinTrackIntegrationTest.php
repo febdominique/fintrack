@@ -1332,6 +1332,12 @@ class FinTrackIntegrationTest extends TestCase
             ->assertOk();
         $titlesUnderscore = array_column($underscoreSearch->json('data'), 'title');
         $this->assertEquals(['Underscore_Item'], $titlesUnderscore);
+
+        $caseInsensitiveSearch = $this->actingAs($user, 'sanctum')
+            ->getJson('/api/transactions?q=' . urlencode('normal lunch'))
+            ->assertOk();
+        $titlesCase = array_column($caseInsensitiveSearch->json('data'), 'title');
+        $this->assertEquals(['Normal Lunch'], $titlesCase);
     }
 
     public function test_state_sync_allows_empty_transactions_with_allow_empty_true(): void

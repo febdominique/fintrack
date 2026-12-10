@@ -16,7 +16,9 @@ if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ]; then
     chown www-data:www-data database database/database.sqlite
 fi
 
-php artisan optimize:clear
+php artisan config:clear
+php artisan route:clear
+php artisan view:clear
 php artisan migrate --force
 php artisan config:cache
 php artisan route:cache

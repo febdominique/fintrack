@@ -7,7 +7,7 @@ RUN npm ci
 COPY frontend/ ./
 RUN mkdir -p /app/backend/public && npm run build
 
-FROM php:8.3-fpm-alpine
+FROM php:8.4-fpm-alpine
 
 RUN apk add --no-cache nginx libpq icu-libs \
     && apk add --no-cache --virtual .build-deps postgresql-dev icu-dev \

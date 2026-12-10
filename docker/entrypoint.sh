@@ -9,7 +9,7 @@ if [ -z "${FRONTEND_URL:-}" ] && [ -n "${APP_URL:-}" ]; then
     export FRONTEND_URL="$APP_URL"
 fi
 
-mkdir -p /run/nginx storage/framework/sessions storage/framework/views storage/framework/cache/data storage/logs bootstrap/cache
+mkdir -p /run/nginx resources/views storage/framework/sessions storage/framework/views storage/framework/cache/data storage/logs bootstrap/cache
 
 if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ]; then
     touch database/database.sqlite
